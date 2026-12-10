@@ -1,6 +1,6 @@
 ---
 title: Homework
-description: 'HW2: Language Models'
+description: 'HW3: Language Models'
 ---
 
 # Homework
@@ -27,38 +27,12 @@ INIT = '[INIT]'
 3. Use [smoothing with normalization](smoothing.md#normalization) such that all probabilities must sum to 1.0 for any given previous word.
 4. Unknown word probabilities should be retrieved using the `UNKNOWN` key for both the previous word ($$w_{i-1}$$) and the current word ($$w_i$$).
 
-## Task 2: Sequence Generation
+## Task 2: Sequence Probability and Perplexity
 
-Your goal is to write a function that takes a word and generates a sequence that includes the input as the initial word.
+Under [**language\_models.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/language_models.py), define the following functions:
 
-### Implementation
-
-Under [**language\_models.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/language_models.py), define a function named `sequence_generator()` that takes the following parameters:
-
-* A bigram model (the resulting dictionary of Task 1)
-* The initial word (the first word to appear in the sequence)
-* The length of the sequence (the number of tokens in the sequence)
-
-This function aims to generate a sequence of tokens that adheres to the following criteria:
-
-* It must have the precise number of tokens as specified.
-* Not more than 20% of the tokens can be punctuation. For instance, if the sequence length is 20, a maximum of 4 punctuation tokens are permitted within the sequence. Use floor of 20% (e.g., if the sequence length is 21, a maximum of $$\mathrm{floor}(21 / 5) = 4$$ puncuation tokens are permitted).
-* Excluding punctuation, there should be no redundant tokens in the sequence.
-
-The goal of this task is not to discover a sequence that maximizes the overall [sequence probability](maximum-likelihood-estimation.md#sequence-probability), but rather to optimize individual bigram probabilities. Hence, it entails a greedy search approach rather than an exhaustive one. Given the input word $$w$$, a potential strategy is as follows:
-
-1. Identify the next word $$w'$$ where the bigram probability $$P(w′∣w)$$ is maximized.
-2. If $$w′$$ fulfills all the stipulated conditions, include it in the sequence and proceed. Otherwise, search for the next word whose bigram probability is the second highest. Repeat this process until you encounter a word that meets all the specified conditions.
-3. Make $$w = w'$$ and repeat the #1 until you reach the specific sequence length.
-
-Finally, the function returns a tuple comprising the following two elements:
-
-* The list of tokens in the sequence
-* The log-likelihood estimating the sequence probability using the bigram model. Use the logarithmic function to the base $$e$$, provided as the `math.log()` function in Python.
-
-### Extra Credit
-
-Create a function called `sequence_generator_plus()` that takes the same input parameters as the existing `sequence_generator()` function. This new function should generate sequences with higher probability scores and better semantic coherence compared to the original implementation.
+* `sequence_probability()` takes a bigram model (the result of Task 1) and a list of words, and returns the log-likelihood of the sequence using the natural logarithm (`math.log()`). Include the probability of the first word following the `INIT` token, and use the `UNKNOWN` probabilities for unseen words.
+* `perplexity()` takes a bigram model and a file path, and returns the [perplexity](entropy-and-perplexity.md#perplexity) of the model on that file. Treat each line as an independent sequence, and normalize by the total number of words.
 
 ## Submission
 
@@ -67,5 +41,5 @@ Commit and push the **language\_models.py** file to your GitHub repository.
 ## Rubric
 
 * Task 1: Bigram Modeling (5 points)
-* Task 2: Sequence Generator (4.6 points), Extra Credit (2 points)
+* Task 2: Sequence Probability and Perplexity (4.6 points)
 * Concept Quiz (2.4 points)

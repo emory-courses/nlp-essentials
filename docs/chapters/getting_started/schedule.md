@@ -1,42 +1,43 @@
 ---
 title: Schedule
-description: 'CS|DATASCI|LING-329: Computational Linguistics (Spring 2026)'
+description: 'CS|DATASCI|LING-329: Computational Linguistics (Spring 2027)'
 ---
 
 # Schedule
 
-| Date | Topic | Assignment |
-|:---:|:---:|:---:|
-| 01/14 | [Getting Started](/chapters/getting_started/overview) | [Homework 0](/chapters/getting_started/homework) |
-| 01/19 | Martin Luther King Day | |
-| 01/21 | [Text Processing](/chapters/text_processing/overview) | |
-| 01/26 | (continue) | |
-| 01/28 | (continue) | |
-| 02/02 | (continue) | [Homework 1](/chapters/text_processing/homework) |
-| 02/04 | [Speed Dating](/projects/activities/speed-dating) | [Team Formation](/projects/activities/team-formation) |
-| 02/09 | [Language Models](/chapters/language_models/overview) | |
-| 02/11 | (continue) | |
-| 02/16 | (continue) | |
-| 02/18 | (continue) | [Homework 2](/chapters/language_models/homework) |
-| 02/23 | [Vector Space Models](/chapters/vector_space_models/overview) | [Project Pitch](/projects/activities/project-pitch) |
-| 02/25 | (continue) | [Proposal Report](/projects/activities/proposal-report) |
-| 03/02 | (continue) | |
-| 03/04 | (continue) | [Homework 3](/chapters/vector_space_models/homework) |
-| 03/09 | Spring Break | |
-| 03/11 | Spring Break | |
-| 03/16 | [**Project Pitches**](/projects/team_projects/current-projects) | |
-| 03/18 | [**Project Pitches**](/projects/team_projects/current-projects) | |
-| 03/23 | [Distributional Semantics](/chapters/distributional_semantics/overview) | |
-| 03/25 | (continue) | |
-| 03/30 | (continue) | |
-| 04/01 | (continue) | [Homework 4](/chapters/distributional_semantics/homework) |
-| 04/06 | [Contextual Encoding](/chapters/contextual_encoding/overview) | [Live Demonstration](/projects/activities/live-demonstration) |
-| 04/08 | (continue) | [Final Report](/projects/activities/final-report) |
-| 04/13 | (continue) | |
-| 04/15 | (continue) | [Homework 5](/chapters/contextual_encoding/homework) |
-| 04/20 | [**Live Demonstrations**](/projects/team_projects/current-projects) | |
-| 04/22 | [**Live Demonstrations**](/projects/team_projects/current-projects) | |
-| 04/27 | Modern NLP |  |
+| Date | Topic | Homework | Project |
+|:---:|:---:|:---:|:---:|
+| 01/11 | [Getting Started](/chapters/getting_started/overview) | [Homework 0](/chapters/getting_started/homework) |  |
+| 01/13 | [Large Language Models](/chapters/large_language_models/overview) |  | [Project Ideas](/projects/activities/project-ideas) |
+| 01/18 | Martin Luther King Day |  |  |
+| 01/20 | (continue) |  |  |
+| 01/25 | (continue) | [Homework 1](/chapters/large_language_models/homework) |  |
+| 01/27 | [Tokenization](/chapters/text_processing/overview) |  | [Team Formation](/projects/activities/team-formation) |
+| 02/01 | (continue) |  |  |
+| 02/03 | (continue) | [Homework 2](/chapters/text_processing/homework) |  |
+| 02/08 | [Language Models](/chapters/language_models/overview) |  |  |
+| 02/10 | (continue) |  |  |
+| 02/15 | (continue) | [Homework 3](/chapters/language_models/homework) |  |
+| 02/17 | [Project Design](/projects/activities/project-design) |  | [Project Pitch](/projects/activities/project-pitch) |
+| 02/22 | [Decoding Strategies](/chapters/decoding_strategies/overview) |  |  |
+| 02/24 | (continue) | [Homework 4](/chapters/decoding_strategies/homework) |  |
+| 03/01 | [Vector Space Models](/chapters/vector_space_models/overview) |  | [Proposal Report](/projects/activities/proposal-report) |
+| 03/03 | (continue) |  |  |
+| 03/08 | Spring Break |  |  |
+| 03/10 | Spring Break |  |  |
+| 03/15 | [**Project Pitches**](/projects/team_projects/current-projects) |  |  |
+| 03/17 | [**Project Pitches**](/projects/team_projects/current-projects) |  |  |
+| 03/22 | (continue) | [Homework 5](/chapters/vector_space_models/homework) |  |
+| 03/24 | [Distributional Semantics](/chapters/distributional_semantics/overview) |  |  |
+| 03/29 | (continue) |  |  |
+| 03/31 | (continue) | [Homework 6](/chapters/distributional_semantics/homework) |  |
+| 04/05 | [Sequence Modeling](/chapters/contextual_encoding/overview) |  | [Live Demonstration](/projects/activities/live-demonstration) |
+| 04/07 | (continue) |  |  |
+| 04/12 | (continue) | [Homework 7](/chapters/contextual_encoding/homework) |  |
+| 04/14 | [Towards Agentic AI](/chapters/transformers_to_llms/overview) |  | [Final Report](/projects/activities/final-report) |
+| 04/19 | [**Live Demonstrations**](/projects/team_projects/current-projects) |  |  |
+| 04/21 | [**Live Demonstrations**](/projects/team_projects/current-projects) |  |  |
+| 04/26 | (continue) |  |  |
 
 :::tip
 💡 Attendance is mandatory for all <span style={{color: '#A05729'}}>**Project Pitches**</span> and <span style={{color: '#A05729'}}>**Live Demonstrations**</span> sessions.

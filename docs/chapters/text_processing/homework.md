@@ -1,6 +1,6 @@
 ---
 title: Homework
-description: 'HW1: Text Processing'
+description: 'HW2: Tokenization'
 ---
 
 # Homework

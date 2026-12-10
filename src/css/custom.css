@@ -31,9 +31,10 @@
   color: #ffffff;
 }
 
+/* A much lighter shade of the link green, so that it stands out on the dark navbar */
 .navbar--dark .navbar__link:hover,
 .navbar--dark .navbar__link--active {
-  color: #4fddbf;
+  color: #7ddca6;
 }
 
 .navbar--dark .navbar__title {
@@ -79,6 +80,59 @@
 .wrap-text pre code {
   white-space: pre-wrap !important;
   word-break: break-word;
+}
+
+/* Tables: rounded frame, dark gray header, thin lines, and alternate row colors */
+.markdown table {
+  /* stays a block so that wide tables can scroll on small screens */
+  width: fit-content;
+  max-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1.5px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  overflow: auto;
+}
+
+.markdown table tr {
+  background-color: transparent;
+  border: none;
+}
+
+.markdown table th,
+.markdown table td {
+  border: none;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  padding: 0.55rem 1rem;
+}
+
+.markdown table th + th,
+.markdown table td + td {
+  border-left: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.markdown table thead th {
+  background-color: #4b5563;
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.markdown table tbody tr:nth-child(even) {
+  background-color: var(--ifm-color-emphasis-100);
+}
+
+.markdown table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Link under a heading that points to the relevant chapter */
+.chapter-tag {
+  display: block;
+  margin-top: calc(-0.75 * var(--ifm-h2-vertical-rhythm-bottom, 1) * 1rem);
+  margin-bottom: var(--ifm-paragraph-margin-bottom);
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
 /* Figure captions */

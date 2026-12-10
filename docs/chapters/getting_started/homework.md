@@ -5,7 +5,7 @@ description: 'HW0: Getting Started'
 
 # Homework
 
-## Task 1: Environmental Setup
+## Environmental Setup
 
 In this assignment, you will:
 
@@ -115,10 +115,6 @@ Once you set up the [development environment](development-environment):
    1. Visit your GitHub repository in a web browser.
    2. Confirm that all files are properly present and contain the correct content.
 
-## Task 2: Project Ideas
-
-Share your team project concept by filling out the form in Canvas (about 100-150 words). Your description will be posted on the Project Ideas page to help classmates discover shared interests and form teams.
-
 ## Rubric
 
 * **GitHub Setup** (0.2 points):
@@ -133,5 +129,3 @@ Share your team project concept by filling out the form in Canvas (about 100-150
 * **Code Implementation** (0.3 points):
   * The program executes without errors.
   * Produces correct tokenizer output.
-* **Project Ideas** (1 point)
-  * Is the team project idea well described?

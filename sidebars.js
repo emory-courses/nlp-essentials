@@ -27,7 +27,21 @@ const sidebars = {
     },
     {
       type: 'category',
-      label: 'Text Processing',
+      label: 'Large Language Models',
+      items: [
+        'chapters/large_language_models/overview',
+        'chapters/large_language_models/llm-foundations',
+        'chapters/large_language_models/how-llms-are-built',
+        'chapters/large_language_models/comparing-models',
+        'chapters/large_language_models/using-the-api',
+        'chapters/large_language_models/prompting',
+        'chapters/large_language_models/evaluation',
+        'chapters/large_language_models/homework',
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Tokenization',
       items: [
         'chapters/text_processing/overview',
         'chapters/text_processing/frequency-analysis',
@@ -47,6 +61,16 @@ const sidebars = {
         'chapters/language_models/maximum-likelihood-estimation',
         'chapters/language_models/entropy-and-perplexity',
         'chapters/language_models/homework',
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Decoding Strategies',
+      items: [
+        'chapters/decoding_strategies/overview',
+        'chapters/decoding_strategies/search',
+        'chapters/decoding_strategies/sampling',
+        'chapters/decoding_strategies/homework',
       ],
     },
     {
@@ -76,7 +100,7 @@ const sidebars = {
     },
     {
       type: 'category',
-      label: 'Contextual Encoding',
+      label: 'Sequence Modeling',
       items: [
         'chapters/contextual_encoding/overview',
         'chapters/contextual_encoding/subword-tokenization',
@@ -85,15 +109,17 @@ const sidebars = {
         'chapters/contextual_encoding/encoder-decoder-framework',
         'chapters/contextual_encoding/homework',
       ],
-    }
-    // {
-    //   type: 'category',
-    //   label: 'Large Language Models',
-    //   items: [
-    //     'chapters/large_language_models/overview',
-    //     'chapters/large_language_models/homework',
-    //   ],
-    // }
+    },
+    {
+      type: 'category',
+      label: 'Towards Agentic AI',
+      items: [
+        'chapters/transformers_to_llms/overview',
+        'chapters/transformers_to_llms/scaling',
+        'chapters/transformers_to_llms/instructions',
+        'chapters/transformers_to_llms/agents',
+      ],
+    },
   ],
   projectsSidebar: [
     {
@@ -101,8 +127,9 @@ const sidebars = {
       label: 'Activities',
       items: [
         'projects/activities/overview',
-        'projects/activities/speed-dating',
+        'projects/activities/project-ideas',
         'projects/activities/team-formation',
+        'projects/activities/project-design',
         'projects/activities/project-pitch',
         'projects/activities/proposal-report',
         'projects/activities/live-demonstration',

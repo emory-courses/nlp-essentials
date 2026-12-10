@@ -1,6 +1,6 @@
 ---
 title: Homework
-description: 'HW5: Contextual Encoding'
+description: 'HW7: Sequence Modeling'
 ---
 
 # Homework

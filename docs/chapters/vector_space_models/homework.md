@@ -1,6 +1,6 @@
 ---
 title: Homework
-description: 'HW3: Vector Space Models'
+description: 'HW5: Vector Space Models'
 ---
 
 # Homework

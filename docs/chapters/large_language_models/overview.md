@@ -6,7 +6,14 @@ title: Overview
 
 Large language models (LLMs) have transformed how we interact with AI systems, enabling natural language conversations and complex reasoning tasks. Understanding how to effectively communicate with these models is fundamental to leveraging their capabilities and developing advanced AI systems.
 
-This section introduces you to practical techniques for interacting with LLMs, focusing on how to formulate effective prompts, structure conversations, and understand model behavior. These skills will serve as a foundation for the more technical topics that follow in this course.
+This chapter requires no background in natural language processing or machine learning. You will learn how LLMs work, use one through an API, and measure how well it performs. It also introduces the questions that the rest of the book answers, starting with [LLM Foundations](llm-foundations).
 
 ## Contents
 
+* [LLM Foundations](llm-foundations)
+* [How LLMs Are Built](how-llms-are-built)
+* [Comparing Models](comparing-models)
+* [Using the API](using-the-api)
+* [Prompting](prompting)
+* [Evaluation](evaluation)
+* [Homework](homework)

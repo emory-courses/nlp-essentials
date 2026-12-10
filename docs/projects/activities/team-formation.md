@@ -4,12 +4,12 @@ title: Team Formation
 
 # Team Formation
 
-Following our Project Ideas submissions and [Speed Dating](speed-dating) session, it is time to form your project teams. Each team will consist of 3-4 members.
+Following our [Project Ideas](project-ideas) submissions, it is time to form your project teams. Each team will consist of 3-4 members.
 
 ## Formation
 
 1. Review project ideas from your classmates. Consider which projects align with your interests and skills.
-2. Reflect on your interactions during the speed dating session. Think about:
+2. Reflect on your interactions with your classmates so far. Think about:
    * Who shared complementary skills to yours?
    * Which classmates did you communicate well with?
    * Whose working style seemed compatible with yours?

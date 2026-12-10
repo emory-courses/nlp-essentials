@@ -2,7 +2,7 @@
 title: Overview
 ---
 
-# Contextual Encoding
+# Sequence Modeling
 
 **Contextual representations** are representations of words, phrases, or sentences within the context of the surrounding text. Unlike word embeddings from [Word2Vec](/chapters/distributional_semantics/neural-language-models) where each word is represented by a fixed vector regardless of its context, contextual representations capture the meaning of a word or sequence of words based on their context in a particular document such that the representation of a word can vary depending on the words surrounding it, allowing for a more nuanced understanding of meaning in natural language processing tasks.
 

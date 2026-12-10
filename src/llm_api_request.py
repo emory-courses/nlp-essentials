@@ -20,34 +20,34 @@ import os
 
 from dotenv import load_dotenv
 from openai import OpenAI
-from openai.types.chat import ChatCompletion
+from openai.types.responses import Response
 
 load_dotenv()
 
 
-def single_interaction(client: OpenAI) -> ChatCompletion:
-    return client.chat.completions.create(
-        model="gpt-5-nano",
-        messages=[
+def single_interaction(client: OpenAI) -> Response:
+    return client.responses.create(
+        model="gpt-6-luna",
+        input=[
             {"role": "user", "content": "Who are you?"}
         ]
     )
 
 
-def multi_turn_interactions_0(client: OpenAI) -> ChatCompletion:
-    return client.chat.completions.create(
-        model="gpt-5-nano",
-        messages=[
-            {"role": "system", "content": "You are a calculator."},
+def multi_turn_interactions_0(client: OpenAI) -> Response:
+    return client.responses.create(
+        model="gpt-6-luna",
+        input=[
+            {"role": "developer", "content": "You are a calculator."},
             {"role": "user", "content": "What is (2 + 3) * 4?"}
         ]
     )
 
-def multi_turn_interactions_1(client: OpenAI) -> ChatCompletion:
-    return client.chat.completions.create(
-        model="gpt-5-nano",
-        messages=[
-            {"role": "system", "content": "You are a calculator."},
+def multi_turn_interactions_1(client: OpenAI) -> Response:
+    return client.responses.create(
+        model="gpt-6-luna",
+        input=[
+            {"role": "developer", "content": "You are a calculator."},
             {"role": "user", "content": "What is (2 + 3) * 4?"},
             {"role": "assistant", "content": "20"},
             {"role": "user", "content": "Can you show me the full derivation?"}
@@ -58,10 +58,10 @@ if __name__ == "__main__":
     c = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
     # r = single_interaction(c)
-    # print(r.choices[0].message.content)
+    # print(r.output_text)
 
     # r = multi_turn_interactions_0(c)
-    # print(r.choices[0].message.content)
+    # print(r.output_text)
 
     r = multi_turn_interactions_1(c)
-    print(r.choices[0].message.content)
+    print(r.output_text)

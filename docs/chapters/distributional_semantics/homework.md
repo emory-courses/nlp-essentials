@@ -1,6 +1,6 @@
 ---
 title: Homework
-description: 'HW4: Distributional Semantics'
+description: 'HW6: Distributional Semantics'
 ---
 
 # Homework

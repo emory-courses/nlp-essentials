@@ -2,9 +2,9 @@
 title: Overview
 ---
 
-# Text Processing
+# Tokenization
 
-**Text processing** refers to the manipulation and analysis of textual data through techniques applied to raw text, making it more structured, understandable, and suitable for various applications.
+**Tokenization** is the process of breaking raw text into smaller units called **tokens**, such as words, pieces of words, and punctuation marks. It is the first step in preparing text for a language model.
 
 ## Contents
 

@@ -8,8 +8,9 @@ This section outlines the team project activities that span the second half of t
 
 ## Contents
 
-* [Speed Dating](speed-dating)
+* [Project Ideas](project-ideas)
 * [Team Formation](team-formation)
+* [Project Design](project-design)
 * [Project Pitch](project-pitch)
 * [Proposal Report](proposal-report)
 * [Live Demonstration](live-demonstration)

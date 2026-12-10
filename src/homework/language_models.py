@@ -36,38 +36,30 @@ def bigram_model(filepath: str) -> Bigram:
     return dict()
 
 
-def sequence_generator(bigram_probs: Bigram, init_word: str, length: int = 20) -> tuple[list[str], float]:
+def sequence_probability(bigram_probs: Bigram, words: list[str]) -> float:
     """
-    Generate a sequence of specified length starting with given word.
+    Estimate the probability of a sequence, including the probability of its first word following INIT.
 
     :param bigram_probs: Bigram probabilities from bigram_model().
-    :param init_word: First word in sequence.
-    :param length: Number of words to generate.
-    :return: Tuple containing:
-             - list[str]: Generated sequence
-             - float: Log probability of sequence using natural log
+    :param words: The sequence of words.
+    :return: Log probability of the sequence using natural log.
     """
     # TODO: Task 2
-    return ([], 0.0)
+    return 0.0
 
 
-def sequence_generator_plus(bigram_probs: Bigram, init_word: str, length: int = 20) -> tuple[list[str], float]:
+def perplexity(bigram_probs: Bigram, filepath: str) -> float:
     """
-        Generate a sequence of specified length starting with given word, which generates sequences with
-        higher probability scores and better semantic coherence compared to sequence_generator().
-
-        :param bigram_probs: Bigram probabilities from bigram_model().
-        :param init_word: First word in sequence.
-        :param length: Number of words to generate.
-        :return: Tuple containing:
-                 - list[str]: Generated sequence
-                 - float: Log probability of sequence using natural log
-        """
-    # TODO: Extra Credit
-    return ([], 0.0)
+    :param bigram_probs: Bigram probabilities from bigram_model().
+    :param filepath: Path to a text file, where each line is a sequence.
+    :return: Perplexity of the model on the file.
+    """
+    # TODO: Task 2
+    return 0.0
 
 
 if __name__ == '__main__':
     filepath = 'dat/chronicles_of_narnia.txt'
     bigram_probs = bigram_model(filepath)
-    sequence_generator(bigram_probs, 'You')
+    sequence_probability(bigram_probs, ['You', 'are', 'here', '.'])
+    perplexity(bigram_probs, filepath)
