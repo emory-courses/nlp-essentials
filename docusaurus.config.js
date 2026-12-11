@@ -28,7 +28,7 @@ const config = {
   onBrokenLinks: 'warn',
 
   // Saves quiz answers to quizzes/ when the site runs locally
-  plugins: ['./plugins/quiz-answers.js'],
+  plugins: ['./website/quiz-answers.js'],
 
   markdown: {
     hooks: {
@@ -66,12 +66,12 @@ const config = {
           // Remove this to remove the "edit this page" links.
           editUrl:
             'https://github.com/emory-courses/nlp-essentials/tree/main/',
-          remarkPlugins: [remarkMath],
+          remarkPlugins: [remarkMath, require('./website/remark-quiz')],
           rehypePlugins: [rehypeKatex],
         },
         blog: false, // Disable blog
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: './website/css/custom.css',
         },
       }),
     ],

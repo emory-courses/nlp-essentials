@@ -6,11 +6,8 @@ on:
       - main
     paths:
       - 'docs/**'
-      - 'src/css/**'
       - 'static/**'
-      - 'src/components/**'
-      - 'src/theme/**'
-      - 'plugins/**'
+      - 'website/**'
       - 'docusaurus.config.js'
       - 'sidebars.js'
       - '.github/workflows/**'
