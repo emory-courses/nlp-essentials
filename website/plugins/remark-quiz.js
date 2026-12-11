@@ -1,5 +1,5 @@
 // Makes <Quiz> available on every page without an import: adds the import to any page that uses it.
-const SOURCE = '@site/website/components/Quiz';
+const SOURCE = '@site/src/components/Quiz';
 
 function usesQuiz(node) {
   if ((node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') && node.name === 'Quiz') return true;

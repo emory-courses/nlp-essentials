@@ -40,7 +40,7 @@ function handler(siteDir) {
 
     const topic = new URL(req.url, 'http://localhost').searchParams.get('topic') ?? '';
     if (!TOPIC.test(topic)) return send(res, 400, {error: 'Invalid topic'});
-    const file = path.join(siteDir, 'quizzes', `${topic}.json`);
+    const file = path.join(siteDir, '..', 'quizzes', `${topic}.json`);
 
     const reply = (update) => {
       let data;

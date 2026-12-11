@@ -6,10 +6,7 @@ on:
       - main
     paths:
       - 'docs/**'
-      - 'static/**'
       - 'website/**'
-      - 'docusaurus.config.js'
-      - 'sidebars.js'
       - '.github/workflows/**'
 
 permissions:
@@ -30,17 +27,20 @@ jobs:
         with:
           node-version: 26
           cache: npm
+          cache-dependency-path: website/package-lock.json
 
       - name: Install dependencies
+        working-directory: website
         run: npm ci
         
       - name: Build website
+        working-directory: website
         run: npm run build
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./build
+          publish_dir: ./website/build
           user_name: github-actions[bot]
           user_email: github-actions[bot]@users.noreply.github.com

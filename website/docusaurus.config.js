@@ -28,7 +28,7 @@ const config = {
   onBrokenLinks: 'warn',
 
   // Saves quiz answers to quizzes/ when the site runs locally
-  plugins: ['./website/quiz-answers.js'],
+  plugins: ['./plugins/quiz-answers.js'],
 
   markdown: {
     hooks: {
@@ -60,18 +60,19 @@ const config = {
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
         docs: {
+          path: '../docs', // The book lives in the repository's top-level docs/ folder
           routeBasePath: '/', // Serve docs at the site's root
           sidebarPath: './sidebars.js',
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/emory-courses/nlp-essentials/tree/main/',
-          remarkPlugins: [remarkMath, require('./website/remark-quiz')],
+          editUrl: ({docPath}) =>
+            `https://github.com/emory-courses/nlp-essentials/tree/main/docs/${docPath}`,
+          remarkPlugins: [remarkMath, require('./plugins/remark-quiz')],
           rehypePlugins: [rehypeKatex],
         },
         blog: false, // Disable blog
         theme: {
-          customCss: './website/css/custom.css',
+          customCss: './src/css/custom.css',
         },
       }),
     ],

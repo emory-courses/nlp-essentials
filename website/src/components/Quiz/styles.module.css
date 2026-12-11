@@ -19,3 +19,8 @@
   font-size: 0.8rem;
   color: var(--ifm-color-emphasis-700);
 }
+
+/* The gap between the question and the box is the space between two lines of text */
+p:has(+ .answer) {
+  margin-bottom: calc((var(--ifm-line-height-base) - 1) * 1rem);
+}
