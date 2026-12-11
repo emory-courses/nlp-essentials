@@ -32,9 +32,11 @@ Some models are also trained to produce intermediate steps before the final answ
 * **Variation**: the same input can produce different outputs.
 * **Context limit**: there is a maximum number of tokens the model can read at once, called the **context window**.
 
-:::warning
+<Quiz topic="large_language_models" id="Q7">
+
 **Q7**: Which of these four problems could be reduced by adding more information to the input, and which could not?
-:::
+
+</Quiz>
 
 ## References
 

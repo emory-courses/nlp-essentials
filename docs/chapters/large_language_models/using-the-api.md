@@ -81,9 +81,11 @@ response = client.responses.create(
 
 The API can also store the conversation for you through the `previous_response_id` parameter.
 
-:::warning
+<Quiz topic="large_language_models" id="Q10">
+
 **Q10**: If every turn is sent again with each request, how does the cost of a conversation grow as it gets longer?
-:::
+
+</Quiz>
 
 ## Common Parameters
 

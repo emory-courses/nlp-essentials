@@ -9,7 +9,7 @@ description: 'HW0: Getting Started'
 
 In this assignment, you will:
 
-1. Set up your development environment,
+1. Complete the course setup,
 2. Install your first Python package using pip within a virtual environment,
 3. Run a test program to verify the installation and environment configuration, and
 4. Commit your changes and push them to your GitHub repository.
@@ -18,11 +18,9 @@ This will ensure your development workspace is properly configured for this cour
 
 ### Package Installation
 
-Once you set up the [development environment](development-environment):
+Once you complete the [course setup](course-setup):
 
-1. Open Terminal in PyCharm:
-   1. Click the Terminal icon at the bottom left, or
-   2. Select the `[View] > [Tool Windows] > [Terminal]` menu).
+1. Open a terminal in VS Code with `[Terminal] > [New Terminal]`, and confirm that its prompt begins with `(.venv)`.
 2. Update [pip](https://pypi.org/project/pip/) to the latest version (if necessary):
 
    ```bash
@@ -48,7 +46,7 @@ Once you set up the [development environment](development-environment):
 1. Create the project structure:
    1. Create a new Python package called [**src**](https://github.com/emory-courses/nlp-essentials/tree/main/src) in your **nlp-essentials** directory.
    2. Inside **src**, create a [**homework**](https://github.com/emory-courses/nlp-essentials/tree/main/src/homework) package.
-   3. PyCharm will automatically create **\_\_init\_\_.py** files in both directories to mark them as Python packages.
+   3. Each directory has an **\_\_init\_\_.py** file, which marks it as a Python package. Your copy of the course repository already contains both directories, so only create what is missing.
 2. Create your first program:
 
    1. Create a Python file called [**getting\_started.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/getting_started.py) inside `homework`.
@@ -67,8 +65,8 @@ Once you set up the [development environment](development-environment):
 
 3. Run the program:
 
-   1. Choose the `[Run] > [Run 'getting_started']` menu, or
-   2. Use the green run button next to the main block.
+   1. Click the `[Run Python File]` button at the top right of the editor, or
+   2. Run `python -m src.homework.getting_started` in the terminal.
 
 4. Verify the output; your program is working correctly if you see this output:
 
@@ -79,37 +77,17 @@ Once you set up the [development environment](development-environment):
 
 ### Commit & Push
 
-1. Create a [**.gitignore**](https://github.com/emory-courses/nlp-essentials/blob/main/.gitignore) file:
+1. Confirm that your **.gitignore** file, which came with the course repository, excludes at least the following:
 
-   1. Create the file in your **nlp-essentials** root directory
-   2. Add the following lines to exclude unnecessary files:
+   ```bash
+   .venv/
+   .env
+   /src/__pycache__/
+   /src/*/__pycache__/
+   ```
 
-      ```bash
-      .idea/
-      .venv/
-      .env
-      /src/__pycache__/
-      /src/*/__pycache__/
-      ```
-
-2. Stage your files for commit:
-   1. Add the following files to Git by right-clicking them and selecting `[Git] > [Add]`:
-
-      ```
-      .gitignore
-      src/__init__.py
-      src/homework/__init__.py
-      src/homework/getting_started.py
-      ```
-
-   2. Files should turn green when successfully added. If files do not change color, restart PyCharm and try again.
-
-3. Commit and push your changes:
-   1. Right-click the **nlp-essentials** directory.
-   2. Select `[Git] > [Commit Directory]`.
-   3. Write a descriptive commit message (e.g., "Initial setup and tokenizer test")
-   4. Click `[Commit and Push]` (not just `Commit`)
-   5. Click `[Push]` in the next dialog to upload to your GitHub repository.
+2. Open the `[Source Control]` view in VS Code and stage your changed files by clicking `+` next to each one.
+3. Write a descriptive commit message (e.g., "Initial setup and tokenizer test"), click `[Commit]`, and then click `[Sync Changes]` to push to your GitHub repository.
 
 4. Verify your submission:
    1. Visit your GitHub repository in a web browser.

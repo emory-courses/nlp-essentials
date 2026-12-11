@@ -15,9 +15,11 @@ The model names, prices, and scores on this page were recorded on **December 9, 
 * A **closed** model is used through its provider's service. Examples are [GPT](https://developers.openai.com/api/docs/models) (OpenAI), [Claude](https://platform.claude.com/docs/en/about-claude/models/overview) (Anthropic), and [Gemini](https://aistudio.google.com/docs/models) (Google).
 * An **open-weight** model can be downloaded and run on your own hardware. Examples include [Llama](https://www.llama.com/) (Meta), [Qwen](https://github.com/QwenLM) (Alibaba), [Gemma](https://ai.google.dev/gemma) (Google), and [gpt-oss](https://openai.com/open-models/) (OpenAI).
 
-:::warning
+<Quiz topic="large_language_models" id="Q8">
+
 **Q8**: You are building a tool that summarizes patient records. What would make you prefer an open-weight model, and what would make you prefer a closed one?
-:::
+
+</Quiz>
 
 ## Price and Context Window
 
@@ -72,6 +74,8 @@ Before trusting a score, ask:
 
 The most reliable benchmark for your application is a test set you build from your own task, which is the subject of [Evaluation](evaluation).
 
-:::warning
+<Quiz topic="large_language_models" id="Q9">
+
 **Q9**: Why can a model that ranks first on a benchmark still be a poor choice for your application?
-:::
+
+</Quiz>

@@ -73,14 +73,7 @@ print(f'# of word types: {n_types}')
 # of word types: 180
 ```
 
-When running this program, you may encounter [FileNotFoundError](https://docs.python.org/3/library/exceptions.html#FileNotFoundError). To fix this error, follow these steps to set up your working directory:
-
-1. Go to  `[Run] > [Edit Configurations]` in the menu.
-2. Select "frequency\_analysis" from the sidebar.
-3. Change the working directory to the top-level "nlp-essentials" directory.
-4. Click `[OK]` to save the changes.
-
-![Configure the working directory](/img/text_processing/pycharm3.png)
+When running this program, you may encounter [FileNotFoundError](https://docs.python.org/3/library/exceptions.html#FileNotFoundError). The path to the corpus is relative to your working directory, so open the top-level **nlp-essentials** folder in VS Code and run the program from a terminal there.
 
 
 ## Word Frequency

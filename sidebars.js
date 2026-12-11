@@ -21,7 +21,7 @@ const sidebars = {
         'chapters/getting_started/overview',
         'chapters/getting_started/syllabus',
         'chapters/getting_started/schedule',
-        'chapters/getting_started/development-environment',
+        'chapters/getting_started/course-setup',
         'chapters/getting_started/homework',
       ],
     },

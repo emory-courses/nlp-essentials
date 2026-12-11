@@ -63,12 +63,45 @@
   display: none;
 }
 
-/* Add custom icons with CSS */
+/* Add custom icons with CSS, in their own column so that wrapped lines align with the text */
+.theme-admonition {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  --ifm-alert-padding-vertical: 0.6rem;
+  --ifm-alert-padding-horizontal: 0.75rem;
+}
+
 .theme-admonition::before {
-  font-size: 1.2rem;
-  margin-right: 0.5rem;
-  display: inline-block;
-  vertical-align: middle;
+  /* a box as tall as one line of text, with the icon centered in it */
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: calc(var(--ifm-line-height-base) * 1rem);
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.theme-admonition > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.theme-admonition-tip::before {
+  content: '☝️';
+}
+
+.theme-admonition-danger::before {
+  content: '👎';
+}
+
+.theme-admonition-info::before {
+  content: '👉';
+}
+
+.theme-admonition-warning::before {
+  content: '✍️';
 }
 
 /* info, note, tip, caution, warning, and danger */
@@ -124,6 +157,21 @@
 
 .markdown table tbody tr:last-child td {
   border-bottom: none;
+}
+
+/* Lists: the same gap between all items and the blocks inside them. Without this, a list
+   with a callout or code block gets wider gaps, and sub-lists start with no gap. */
+.markdown {
+  --ifm-list-item-margin: 0.4rem;
+}
+
+.markdown li > :is(p, ul, ol, div, pre, table, .theme-admonition) {
+  margin-top: var(--ifm-list-item-margin);
+  margin-bottom: 0;
+}
+
+.markdown li > p:first-child {
+  margin-top: 0;
 }
 
 /* Link under a heading that points to the relevant chapter */

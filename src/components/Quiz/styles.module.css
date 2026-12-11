@@ -1,0 +1,21 @@
+.answer {
+  display: block; /* no extra space under the box */
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  resize: vertical;
+}
+
+.status:empty {
+  display: none; /* no blank line under an unanswered box */
+}
+
+.status {
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-700);
+}

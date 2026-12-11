@@ -12,6 +12,10 @@
 /node_modules
 /build
 
+# Course site downloaded by scripts/course_site.py
+.site/
+.site.new/
+
 # Docusaurus
 .docusaurus
 .cache-loader

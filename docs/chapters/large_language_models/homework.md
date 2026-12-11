@@ -53,6 +53,10 @@ Create **reports/hw1.pdf** (at most 2 pages) containing:
 
 ## Quiz
 
+Write your answers in the boxes below each question on your local course site, which you run as described in [Course Setup](/chapters/getting_started/course-setup). Your answers are saved as you type to **quizzes/large_language_models.json**. The boxes do not appear on the public site.
+
+Saving the file does not submit it. Commit and push it to your repository with the rest of your homework.
+
 1. Answer Q1 to Q6 from [LLM Foundations](llm-foundations). (0.75 pts)
 2. Answer Q7 from [How LLMs Are Built](how-llms-are-built). (0.25 pts)
 3. Answer Q8 and Q9 from [Comparing Models](comparing-models). (0.25 pts)
@@ -68,6 +72,7 @@ Commit and push the following to your GitHub repository:
 * **src/homework/large_language_models.py**
 * **dat/llm_cache.json**, the cache of responses produced by your final program
 * **reports/hw1.pdf**
+* **quizzes/large_language_models.json**, your quiz answers
 
 Do **not** commit your **.env** file. Submissions containing an API key lose points, and the key must be revoked.
 

@@ -48,9 +48,11 @@ Then read the mistakes. Are they between neighboring labels? Do they involve sar
 * On a small set, a few examples change the score noticeably: with 100 examples, each one is worth 1 point.
 * The same prompt can give different answers on different runs.
 
-:::warning
+<Quiz topic="large_language_models" id="Q12">
+
 **Q12**: Prompt A scores 62% and prompt B scores 64% on 100 examples. Can you conclude that B is better? What would you do to find out?
-:::
+
+</Quiz>
 
 ## Where This Goes Next
 

@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Get course updates",
+      "type": "process",
+      "command": "git",
+      "args": ["pull", "--no-rebase", "--no-edit", "https://github.com/emory-courses/nlp-essentials.git", "main"],
+      "problemMatcher": []
+    }
+  ]
+}
