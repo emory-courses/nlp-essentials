@@ -5,17 +5,12 @@ description: 'HW0: Getting Started'
 
 # Homework
 
-## Environmental Setup
+## Task: Getting Started
 
-In this assignment, you will:
+In this homework, you will install a Python package, finish and run a small test program, answer a quiz question about its output, and submit your work through your GitHub repository.
 
-1. Complete the course setup.
-2. Install a Python package using pip within a virtual environment.
-3. Run a test program to verify the installation and environment configuration.
-4. Answer a quiz question on your local course site.
-5. Commit and push changes to your GitHub repository.
 
-### 1-2. Package Installation
+### Package Installation
 
 Once you complete the [course setup](course-setup):
 
@@ -26,10 +21,10 @@ Once you complete the [course setup](course-setup):
    python -m pip install --upgrade pip
    ```
 
-3. Install [setuptools](https://pypi.org/project/setuptools/) (if necessary):
+3. Install [setuptools](https://pypi.org/project/setuptools/), version 80 or earlier, because the ELIT Tokenizer needs its `pkg_resources` module, which newer versions removed:
 
    ```bash
-   pip install setuptools
+   pip install "setuptools<81"
    ```
 
 4. Install the [ELIT Tokenizer](https://github.com/emorynlp/elit-tokenizer):
@@ -42,68 +37,69 @@ Once you complete the [course setup](course-setup):
 
 ### Test Program
 
-Your copy of the course repository already contains the test program, [**src/homework/getting_started.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/getting_started.py). It tokenizes a short text with the ELIT Tokenizer you just installed.
+Your copy of the course repository already contains a partial test program, [**src/homework/getting_started.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/getting_started.py). It defines a short text and imports the ELIT Tokenizer you just installed, but it does not tokenize anything yet.
 
-1. Open **src/homework/getting_started.py** in VS Code and read through the code.
-2. Run the program:
+1. Open **src/homework/getting_started.py** in VS Code.
+2. Copy the following code and paste it in place of the `# TODO` line, keeping the same indentation:
+
+   ```python showLineNumbers
+   tokenizer = EnglishTokenizer()
+   sentence = tokenizer.decode(text)
+   print(sentence.tokens)
+   print(sentence.offsets)
+   ```
+
+3. Save the file and run the program:
 
    1. Click the `[Run Python File]` button at the top right of the editor, or
    2. Run `python -m src.homework.getting_started` in the terminal.
 
-3. Verify the output; your program is working correctly if you see this output:
-
-   ```
-   ['Emory', 'NLP', 'is', 'a', 'research', 'lab', 'in', 'Atlanta', ',', 'GA', '.', 'It', 'was', 'founded', 'by', 'Jinho', 'D.', 'Choi', 'in', '2014', '.', 'Dr.', 'Choi', 'is', 'a', 'professor', 'at', 'Emory', 'University', '.']
-   [(0, 5), (6, 9), (10, 12), (13, 14), (15, 23), (24, 27), (28, 30), (31, 38), (38, 39), (40, 42), (42, 43), (44, 46), (47, 50), (51, 58), (59, 61), (62, 67), (68, 70), (71, 75), (76, 78), (79, 83), (83, 84), (85, 88), (89, 93), (94, 96), (97, 98), (99, 108), (109, 111), (112, 117), (118, 128), (128, 129)]
-   ```
+:::info
+You may see a `UserWarning` about `pkg_resources` above the output. It is harmless; the program prints two more lines below it, the tokens and their offsets.
+:::
 
 ### Quiz
 
-Write your answers in the boxes below each question on your local course site, which you run as described in [Course Setup](course-setup). Your answers are saved as you type to **quizzes/getting_started.json**. The boxes do not appear on the public site.
-
-Saving the file does not submit it. Commit and push it together with the rest of your homework.
+Copy the two lines of output that the program printed in the terminal (the tokens and the offsets, not the warning), and paste them into the box below the question on your local course site. What you paste (or type) is saved automatically in your local **quizzes/getting_started.json**, which needs to be committed and pushed to your GitHub repository.
 
 <Quiz topic="getting_started" id="Q1">
 
-**Q1**: Why do we install packages inside a virtual environment instead of installing them globally on your computer?
+**Q1**: Paste the two lines (tokens and offsets) that the program printed to the terminal.
 
 </Quiz>
 
-<Quiz topic="getting_started" id="Q2">
-
-**Q2**: What is the difference between committing your changes and pushing them?
-
-</Quiz>
+:::tip
+The answer box appears only on your local course site, not on the public one. If you do not see it, run `python scripts/course_site.py` in the VS Code terminal and open the page from there.
+:::
 
 ### Commit & Push
 
-1. Confirm that your **.gitignore** file, which came with the course repository, excludes at least the following:
+1. Confirm that your [**.gitignore**](https://github.com/emory-courses/nlp-essentials/blob/main/.gitignore) file, which came with the course repository, excludes at least the following:
 
    ```bash
    .venv/
    .env
-   /src/__pycache__/
-   /src/*/__pycache__/
+   .site/
+   __pycache__/
    ```
 
 2. Open the `[Source Control]` view in VS Code and stage your changed files by clicking `+` next to each one.
 3. Write a descriptive commit message (e.g., "Initial setup and tokenizer test"), click `[Commit]`, and then click `[Sync Changes]` to push to your GitHub repository.
-4. Make sure **quizzes/getting_started.json** is among the files you commit.
+4. Make sure **src/homework/getting_started.py** and **quizzes/getting_started.json** are among the files you commit.
 5. Verify your submission:
    1. Visit your GitHub repository in a web browser.
    2. Confirm that all files are properly present and contain the correct content.
 
 ## Rubric
 
-* **GitHub Setup** (0.2 points):
-  * Private repository created.
-  * All instructors added as collaborators.
-* **Project Organization** (0.2 points):
-  * Correct directory structure.
-  * No unnecessary files committed
-* **Version Control** (0.3 points):
-  * All required files committed and successfully pushed to GitHub.
-  * Content of the files are correct.
-* **Code Implementation** (0.3 points):
-  * The program executes without errors.
-  * Produces correct tokenizer output.
+* **GitHub Setup** (0.3 points):
+  * The repository is private.
+  * All instructors are added as collaborators.
+  * The repository is a copy of the course repository (the course files are present).
+* **Submission** (0.3 points):
+  * **src/homework/getting_started.py** is updated, committed and pushed to GitHub.
+  * **quizzes/getting_started.json** is created, committed and pushed to GitHub.
+  * **.venv/**, **.env**, **.site/**, and **\_\_pycache\_\_/** are not committed.
+* **Test Program Output** (0.4 points):
+  * The tokens line is correct, pasted as printed in the Q1 answer.
+  * The offsets line is correct, pasted as printed in the Q1 answer.
