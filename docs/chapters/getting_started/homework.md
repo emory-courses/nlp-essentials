@@ -9,18 +9,17 @@ description: 'HW0: Getting Started'
 
 In this assignment, you will:
 
-1. Complete the course setup,
-2. Install your first Python package using pip within a virtual environment,
-3. Run a test program to verify the installation and environment configuration, and
-4. Commit your changes and push them to your GitHub repository.
+1. Complete the course setup.
+2. Install a Python package using pip within a virtual environment.
+3. Run a test program to verify the installation and environment configuration.
+4. Answer a quiz question on your local course site.
+5. Commit and push changes to your GitHub repository.
 
-This will ensure your development workspace is properly configured for this course.
-
-### Package Installation
+### 1-2. Package Installation
 
 Once you complete the [course setup](course-setup):
 
-1. Open a terminal in VS Code with `[Terminal] > [New Terminal]`, and confirm that its prompt begins with `(.venv)`.
+1. Open a terminal in VS Code, and confirm that its prompt begins with `(.venv)`.
 2. Update [pip](https://pypi.org/project/pip/) to the latest version (if necessary):
 
    ```bash
@@ -43,37 +42,38 @@ Once you complete the [course setup](course-setup):
 
 ### Test Program
 
-1. Create the project structure:
-   1. Create a new Python package called [**src**](https://github.com/emory-courses/nlp-essentials/tree/main/src) in your **nlp-essentials** directory.
-   2. Inside **src**, create a [**homework**](https://github.com/emory-courses/nlp-essentials/tree/main/src/homework) package.
-   3. Each directory has an **\_\_init\_\_.py** file, which marks it as a Python package. Your copy of the course repository already contains both directories, so only create what is missing.
-2. Create your first program:
+Your copy of the course repository already contains the test program, [**src/homework/getting_started.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/getting_started.py). It tokenizes a short text with the ELIT Tokenizer you just installed.
 
-   1. Create a Python file called [**getting\_started.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/getting_started.py) inside `homework`.
-   2. Copy the following code into the file:
-
-      ```python showLineNumbers
-      from elit_tokenizer import EnglishTokenizer
-
-      if __name__ == '__main__':
-         text = 'Emory NLP is a research lab in Atlanta, GA. It was founded by Jinho D. Choi in 2014. Dr. Choi is a professor at Emory University.'
-         tokenizer = EnglishTokenizer()
-         sentence = tokenizer.decode(text)
-         print(sentence.tokens)
-         print(sentence.offsets)
-      ```
-
-3. Run the program:
+1. Open **src/homework/getting_started.py** in VS Code and read through the code.
+2. Run the program:
 
    1. Click the `[Run Python File]` button at the top right of the editor, or
    2. Run `python -m src.homework.getting_started` in the terminal.
 
-4. Verify the output; your program is working correctly if you see this output:
+3. Verify the output; your program is working correctly if you see this output:
 
    ```
    ['Emory', 'NLP', 'is', 'a', 'research', 'lab', 'in', 'Atlanta', ',', 'GA', '.', 'It', 'was', 'founded', 'by', 'Jinho', 'D.', 'Choi', 'in', '2014', '.', 'Dr.', 'Choi', 'is', 'a', 'professor', 'at', 'Emory', 'University', '.']
    [(0, 5), (6, 9), (10, 12), (13, 14), (15, 23), (24, 27), (28, 30), (31, 38), (38, 39), (40, 42), (42, 43), (44, 46), (47, 50), (51, 58), (59, 61), (62, 67), (68, 70), (71, 75), (76, 78), (79, 83), (83, 84), (85, 88), (89, 93), (94, 96), (97, 98), (99, 108), (109, 111), (112, 117), (118, 128), (128, 129)]
    ```
+
+### Quiz
+
+Write your answers in the boxes below each question on your local course site, which you run as described in [Course Setup](course-setup). Your answers are saved as you type to **quizzes/getting_started.json**. The boxes do not appear on the public site.
+
+Saving the file does not submit it. Commit and push it together with the rest of your homework.
+
+<Quiz topic="getting_started" id="Q1">
+
+**Q1**: Why do we install packages inside a virtual environment instead of installing them globally on your computer?
+
+</Quiz>
+
+<Quiz topic="getting_started" id="Q2">
+
+**Q2**: What is the difference between committing your changes and pushing them?
+
+</Quiz>
 
 ### Commit & Push
 
@@ -88,8 +88,8 @@ Once you complete the [course setup](course-setup):
 
 2. Open the `[Source Control]` view in VS Code and stage your changed files by clicking `+` next to each one.
 3. Write a descriptive commit message (e.g., "Initial setup and tokenizer test"), click `[Commit]`, and then click `[Sync Changes]` to push to your GitHub repository.
-
-4. Verify your submission:
+4. Make sure **quizzes/getting_started.json** is among the files you commit.
+5. Verify your submission:
    1. Visit your GitHub repository in a web browser.
    2. Confirm that all files are properly present and contain the correct content.
 
