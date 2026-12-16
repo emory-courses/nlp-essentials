@@ -41,7 +41,7 @@ Regex provides **metacharacters** with specific meanings, making it convenient t
     > e.g., `\bis\b` matches "is", but does not match "island" nor searches for "is" in "basis".
 
 :::info
-☝️ The terms "_match_" and "_search_" in the above examples have different meanings. "**match**" means that the pattern must be found at the beginning of the text, while "**search**" means that the pattern can be located anywhere in the text. We will discuss these two functions in more detail in the [following section](#functions).
+The terms "_match_" and "_search_" in the above examples have different meanings. "**match**" means that the pattern must be found at the beginning of the text, while "**search**" means that the pattern can be located anywhere in the text. We will discuss these two functions in more detail in the [following section](#functions).
 :::
 
 ### Repetitions

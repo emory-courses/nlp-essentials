@@ -11,8 +11,7 @@ This chapter requires no background in natural language processing or machine le
 ## Contents
 
 * [LLM Foundations](llm-foundations)
-* [How LLMs Are Built](how-llms-are-built)
-* [Comparing Models](comparing-models)
+* [Model Comparisons](model-comparisons)
 * [Using the API](using-the-api)
 * [Prompting](prompting)
 * [Evaluation](evaluation)

@@ -14,5 +14,5 @@ This chapter introduces you to the course structure, learning objectives, and co
 * [Homework](homework)
 
 :::tip
-💡 If you are new to programming environments, don't worry! The [Course Setup](course-setup) guide provides step-by-step instructions to help you through the setup process.
+If you are new to programming environments, don't worry! The [Course Setup](course-setup) guide provides step-by-step instructions to help you through the setup process.
 :::

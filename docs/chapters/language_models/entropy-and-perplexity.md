@@ -49,7 +49,7 @@ $$
 The [Shannon-McMillan-Breiman theorem](https://www.sciencedirect.com/science/article/pii/088523089190016J?via=ihub) implies that if the language is both stationary and ergodic, considering a single sequence that is sufficiently long can be as effective as summing over all possible sequences to measure $$H(\mathcal{L})$$ because a long sequence of words naturally contains numerous shorter sequences, and each of these shorter sequences reoccurs within the longer sequence according to their respective probabilities.
 
 :::info
-☝️ The [bigram model](n-gram-models.md) in the previous section is **stationary** because all probabilities rely on the same condition, $$P(w_{i+1}, w_i)$$. In reality, however, this assumption does not hold. The probability of a word's occurrence often depends on a range of other words in the context, and this contextual influence can vary significantly from one word to another.
+The [bigram model](n-gram-models.md) in the previous section is **stationary** because all probabilities rely on the same condition, $$P(w_{i+1}, w_i)$$. In reality, however, this assumption does not hold. The probability of a word's occurrence often depends on a range of other words in the context, and this contextual influence can vary significantly from one word to another.
 :::
 
 By applying this theorem, $$H(\mathcal{L})$$ can be approximated:

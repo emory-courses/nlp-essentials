@@ -1,0 +1,115 @@
+---
+title: Model Comparisons
+---
+
+# Model Comparisons
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ScatterChart from '@site/src/components/ScatterChart';
+
+Many LLMs are available, and no single one is best for every purpose.
+
+:::info
+The model names and prices on this page were recorded on **December 16, 2026**, and the benchmark data comes from Epoch AI's December 16 update. They change often; check the linked sources for current values.
+:::
+
+## Closed and Open-Weight Models
+
+* A **closed** model is used through its provider's service. Examples are [GPT](https://developers.openai.com/api/docs/models) (OpenAI), [Claude](https://platform.claude.com/docs/en/about-claude/models/overview) (Anthropic), and [Gemini](https://aistudio.google.com/docs/models) (Google).
+* An **open-weight** model can be downloaded and run on your own hardware. Examples include [Qwen](https://github.com/QwenLM) (Alibaba), [Gemma](https://ai.google.dev/gemma) (Google), [GPT-OSS](https://openai.com/open-models/) (OpenAI), and [Llama](https://www.llama.com/) (Meta).
+
+:::info
+An open-weight model is not necessarily open-source. The weights are released, but the training data, training code, or license terms may not be.
+:::
+
+Neither kind is better in general. Each trades strengths against costs.
+
+<table>
+<thead><tr><th></th><th>Closed</th><th>Open-weight</th></tr></thead>
+<tbody>
+<tr><td><b>Pros</b></td><td><ul><li>Usually the strongest models available.</li><li>Nothing to set up: one API call and you are running.</li><li>The provider handles hardware, scaling, and updates.</li><li>Cost is pay-as-you-go, with no upfront investment.</li></ul></td><td><ul><li>Your data stays on your own machines.</li><li>You can fine-tune the model on your own data.</li><li>The model never changes unless you change it, so results are reproducible.</li><li>Cost per request can be low at high volume, and you can inspect and modify the model.</li></ul></td></tr>
+<tr><td><b>Cons</b></td><td><ul><li>Your inputs are sent to a third party.</li><li>The provider can update or retire a model, which may change your results.</li><li>Costs grow with usage, and prices and rate limits are set by the provider.</li><li>You cannot inspect or modify the model.</li></ul></td><td><ul><li>You need GPUs and the expertise to serve the model.</li><li>The strongest open-weight models are often a step behind the strongest closed ones.</li><li>Hardware costs are paid whether or not the model is busy.</li><li>You are responsible for scaling, updates, and safety.</li></ul></td></tr>
+</tbody>
+</table>
+
+A common approach is to prototype with a closed model, then move to an open-weight one if privacy, cost at scale, or control becomes the deciding factor.
+
+<Quiz topic="large_language_models" id="Q7">
+
+**Q7**: For what kinds of experiments would you choose an open-weight model over a closed one, and vice versa, from the research perspective?
+
+</Quiz>
+
+## Price and Context Window
+
+Providers charge by the token, with separate prices for input and output. The table shows standard prices in US dollars per one million tokens.
+
+| Provider | Model | Input | Output | Context window |
+|---|---|---:|---:|---:|
+| OpenAI | GPT-6.3 Astra | 8.00 | 40.00 | 1.05M |
+| OpenAI | GPT-6.2 Sol | 2.00 | 10.00 | 1.05M |
+| OpenAI | GPT-6.1 Terra | 1.00 | 5.00 | 1.05M |
+| OpenAI | GPT-6 Luna | 0.10 | 0.50 | 1.05M |
+| Anthropic | Claude Fable 5.2 | 8.00 | 40.00 | 1M |
+| Anthropic | Claude Opus 5.5 | 4.00 | 20.00 | 1M |
+| Anthropic | Claude Sonnet 5.5 | 2.00 | 10.00 | 1M |
+| Anthropic | Claude Haiku 5.5 | from 0.10 | from 0.50 | 1M |
+| Google | Gemini 4 Carbon | 4.00 | 20.00 | 1M |
+| Google | Gemini 4 Neon | 3.00 | 15.00 | 1M |
+| Google | Gemini 4 Hydrogen | 1.50 | 7.50 | 1M |
+| Google | Gemini 3.8 Flash | 0.75 | 3.75 | (not listed) |
+
+Sources: [OpenAI](https://developers.openai.com/api/docs/pricing), [Anthropic](https://platform.claude.com/docs/en/about-claude/models/overview), [Google](https://aistudio.google.com/docs/pricing). The Gemini 3.8 Flash price is scheduled to double on January 1, 2027.
+
+## Benchmarks
+
+A **benchmark** is a fixed set of tasks with a scoring rule, used to compare models. Different benchmarks measure different things:
+
+* [Epoch Capabilities Index](https://epoch.ai/eci) (Overall): a single score that combines many benchmarks, so models can be compared over several years.
+* [FrontierCode](https://epoch.ai/benchmarks/frontiercode) (Coding): hard issues from real open-source projects, where a model's fix is graded against hidden tests and a rubric written by the project's maintainers.
+* [GPQA Diamond](https://epoch.ai/benchmarks/gpqa-diamond) (Science): graduate-level science multiple-choice questions.
+* [ARC-AGI-2](https://arcprize.org/leaderboard) (Puzzle): puzzles that require inferring a new rule from a few examples.
+
+Each chart shows one dot per model at the date it was released; hover over a dot to see the model.
+
+<Tabs>
+<TabItem value="eci" label="Overall" default>
+
+<ScatterChart name="eci" start="2024-10-01" yLabel="Epoch Capabilities Index" />
+
+</TabItem>
+<TabItem value="coding" label="Coding">
+
+<ScatterChart name="coding" scale={100} yLabel="FrontierCode score" />
+
+</TabItem>
+<TabItem value="knowledge" label="Science">
+
+<ScatterChart name="knowledge" scale={100} unit="%" start="2024-01-01" yLabel="GPQA Diamond score" />
+
+</TabItem>
+<TabItem value="arc" label="Puzzle">
+
+<ScatterChart name="puzzle" scale={100} unit="%" start="2025-03-01" yLabel="ARC-AGI-2 score" />
+
+</TabItem>
+</Tabs>
+
+The charts use data from [Epoch AI](https://epoch.ai/data) (CC BY 4.0). The leader differs from one tab to the next. Each dot is the model's best score across the settings Epoch tested. A higher reasoning effort typically uses more tokens, so the best score is often the most expensive one to get; compare it with the prices above.
+
+## Reading a Benchmark
+
+Before trusting a score, ask:
+
+1. **What is tested?** A high score on puzzles says little about writing a polite email. This is why the leader changes from tab to tab above.
+2. **How is it scored?** Exact-match answers, human votes, and model-graded answers have different weaknesses.
+3. **Could the model have seen the test?** Public questions can end up in training data.
+4. **What did it cost?** A small gain may not justify a much higher price. The scores in the charts are each model's best, which may need the most expensive setting.
+5. **Is the difference large enough to matter?** Close scores may reverse on another day. On the Science tab, the top seven models are within one point of each other, so the benchmark can no longer tell them apart.
+
+<Quiz topic="large_language_models" id="Q8">
+
+**Q8**: The Coding and Science tabs have different leaders, and you can pay for only one model. How would you decide, and what would you need that none of these charts gives you?
+
+</Quiz>

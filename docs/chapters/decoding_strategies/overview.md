@@ -14,6 +14,6 @@ The same model can produce repetitive, careful, or surprising text depending on 
 * [Sampling](sampling)
 * [Homework](homework)
 
-:::tip
-💡 All examples in this chapter use the bigram model from [N-gram Models](/chapters/language_models/n-gram-models), estimated from [dat/chronicles_of_narnia.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/chronicles_of_narnia.txt), without smoothing. The source is [decoding_strategies.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/decoding_strategies.py).
+:::info
+All examples in this chapter use the bigram model from [N-gram Models](/chapters/language_models/n-gram-models), estimated from [dat/chronicles_of_narnia.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/chronicles_of_narnia.txt), without smoothing. The source is [decoding_strategies.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/decoding_strategies.py).
 :::

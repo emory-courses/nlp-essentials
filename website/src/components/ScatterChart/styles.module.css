@@ -1,0 +1,74 @@
+.chart {
+  margin: 1rem 0;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.grid {
+  stroke: var(--ifm-color-emphasis-300);
+  stroke-width: 1;
+}
+
+.tick {
+  fill: var(--ifm-color-emphasis-700);
+  font-size: 11px;
+}
+
+.axis {
+  fill: var(--ifm-color-emphasis-700);
+  font-size: 12px;
+}
+
+.max {
+  stroke: var(--ifm-color-emphasis-600);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+
+.maxLabel {
+  fill: var(--ifm-color-emphasis-700);
+  font-size: 11px;
+}
+
+.best {
+  text-align: center;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.top {
+  font-weight: 600;
+  margin-left: 0.9rem;
+  white-space: nowrap;
+}
+
+.dot:hover {
+  fill-opacity: 1;
+  stroke: var(--ifm-font-color-base);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  display: inline-block;
+}

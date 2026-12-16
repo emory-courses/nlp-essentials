@@ -42,9 +42,9 @@ Review: Entertains by providing good, lively company.
 Label:
 ```
 
-<Quiz topic="large_language_models" id="Q11">
+<Quiz topic="large_language_models" id="Q10">
 
-**Q11**: What can examples tell a model that a description of the task cannot? How could a poor choice of examples hurt?
+**Q10**: What can examples tell a model that a description of the task cannot? How could a poor choice of examples hurt?
 
 </Quiz>
 

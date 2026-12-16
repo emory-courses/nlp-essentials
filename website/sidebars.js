@@ -31,8 +31,7 @@ const sidebars = {
       items: [
         'chapters/large_language_models/overview',
         'chapters/large_language_models/llm-foundations',
-        'chapters/large_language_models/how-llms-are-built',
-        'chapters/large_language_models/comparing-models',
+        'chapters/large_language_models/model-comparisons',
         'chapters/large_language_models/using-the-api',
         'chapters/large_language_models/prompting',
         'chapters/large_language_models/evaluation',

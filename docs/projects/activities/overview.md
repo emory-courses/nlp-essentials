@@ -17,5 +17,5 @@ This section outlines the team project activities that span the second half of t
 * [Final Report](final-report)
 
 :::tip
-💡 Team projects are collaborative efforts that require planning, communication, and consistent progress. Start early, communicate regularly with your teammates, and don't hesitate to reach out to the instructor if you encounter challenges.
+Team projects are collaborative efforts that require planning, communication, and consistent progress. Start early, communicate regularly with your teammates, and don't hesitate to reach out to the instructor if you encounter challenges.
 :::

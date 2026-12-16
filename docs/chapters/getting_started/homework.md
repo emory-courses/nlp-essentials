@@ -54,7 +54,7 @@ Your copy of the course repository already contains a partial test program, [**s
    1. Click the `[Run Python File]` button at the top right of the editor, or
    2. Run `python -m src.homework.getting_started` in the terminal.
 
-:::info
+:::tip
 You may see a `UserWarning` about `pkg_resources` above the output. It is harmless; the program prints two more lines below it, the tokens and their offsets.
 :::
 

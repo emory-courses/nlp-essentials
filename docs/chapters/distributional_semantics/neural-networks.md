@@ -127,8 +127,8 @@ Softmax regression always predicts $$m$$ values so that it is represented by an 
 
 With this new formulation, softmax regression can be defined as $$\mathrm{y} = \mathrm{softmax}(\mathrm{x} \cdot \mathrm{W}^T)$$, and the optimal prediction can be achieved as $$\mathrm{argmax}(\mathrm{y})$$, which returns a set of labels with the highest probabilities.
 
-:::info
-What are the limitations of the softmax regression model?
+:::warning
+**Q10**: What are the limitations of the **softmax regression model**?
 :::
 
 ## Multilayer Perceptron
@@ -153,7 +153,7 @@ $$
 </figure>
 
 :::warning
-**Q10**: Notice that the above equation for MLP does not include bias terms. How are **biases** handled in light of this formulation?
+**Q11**: Notice that the above equation for MLP does not include bias terms. How are **biases** handled in light of this formulation?
 :::
 
 Consider a corpus comprising the following five sentences the corresponding labels ($$\Rightarrow$$):
@@ -184,7 +184,7 @@ y1, y2, y3, y4, y5 = 0, 1, 2, 3, 4
 ```
 
 :::warning
-**Q11**: What would be the weight assigned to the **feature "**_**truly**_**"** learned by softmax regression for the above example?
+**Q12**: What would be the weight assigned to the **feature "**_**truly**_**"** learned by softmax regression for the above example?
 :::
 
 The first weight matrix $$\mathrm{W}_x \in \mathbb{R}^{7 \times 5}$$ can be trained by an MLP as follows:
@@ -263,7 +263,7 @@ y5 = softmax(o5) = [0.03, 0.35, 0.03, 0.03, 0.57]
 The prediction can be made by taking the argmax of each $$\mathrm{y}_i$$.
 
 :::warning
-**Q12**: What are the limitations of a **multilayer perceptron**?
+**Q13**: What are the limitations of a **multilayer perceptron**?
 :::
 
 ## References

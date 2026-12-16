@@ -21,7 +21,7 @@ When examining the [dat/word\_types.txt](https://github.com/emory-courses/nlp-es
 * centers.\[21]\[22] → `['centers', '.', '[21]', '[22]']`
 
 :::info
-☝️ Depending on the task, you may want to tokenize "\[26]" into `['[', '26', ']']` for more generalization. In this case, however, we consider "\[26]" as a unique identifier for the corresponding reference rather than as the number "26" surrounded by square brackets. Thus, we aim to recognize it as a single token.
+Depending on the task, you may want to tokenize "\[26]" into `['[', '26', ']']` for more generalization. In this case, however, we consider "\[26]" as a unique identifier for the corresponding reference rather than as the number "26" surrounded by square brackets. Thus, we aim to recognize it as a single token.
 :::
 
 ## Delimiters

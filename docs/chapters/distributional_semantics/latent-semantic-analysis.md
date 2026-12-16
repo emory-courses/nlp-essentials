@@ -175,7 +175,7 @@ print_np(Vt)
 ```
 
 :::info
-☝️ The last two singular values in $$\Sigma$$ are actually non-negative values, $$3.72393692 \times 10^{−16}$$ and $$2.29674157 \times 10^{−16}$$, respectively.
+The last two singular values in $$\Sigma$$ are actually non-negative values, $$3.72393692 \times 10^{−16}$$ and $$2.29674157 \times 10^{−16}$$, respectively.
 :::
 
 The first four singular values in $$\Sigma$$ appear to be sufficiently larger than the others; thus, let us reduce their dimensions to $$k = 4$$ such that $$U' \in \mathbb{R}^{8 \times 4}$$, $$\Sigma' \in \mathbb{R}^{4 \times 4}$$, and $$V'^{T} \in \mathbb{R}^{4 \times 6}$$:

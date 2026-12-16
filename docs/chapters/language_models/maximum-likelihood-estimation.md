@@ -7,7 +7,7 @@ title: Maximum Likelihood Estimation
 **Maximum likelihood estimation** (MLE) is a statistical method used to estimate the parameters of a probability distribution based on observed data. MLE aims to find the values of the model's parameters that make the observed data most probable under the assumed statistical model.
 
 :::info
-☝️ In the [previous section](n-gram-models.md), you have already used MLE to estimate unigram and bigram probabilities. In this section, we will apply MLE to estimate sequence probabilities.
+In the [previous section](n-gram-models.md), you have already used MLE to estimate unigram and bigram probabilities. In this section, we will apply MLE to estimate sequence probabilities.
 :::
 
 ## Sequence Probability
@@ -77,7 +77,7 @@ P(the|w_0) < P(The|w_0)
 $$
 
 :::info
-☝️ This is not necessarily true if the model is trained on informal writings, such as social media data, where conventional capitalization is often neglected.
+This is not necessarily true if the model is trained on informal writings, such as social media data, where conventional capitalization is often neglected.
 :::
 
 Thus, to predict a more probable initial word, it is better to consider the bigram probability $$P(w_1 | w_0)$$ rather than the unigram probability $$P(w_1)$$ when measuring sequence probability:

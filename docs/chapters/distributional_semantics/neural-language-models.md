@@ -37,7 +37,7 @@ $$
 Thus, each dimension in $$\mathrm{y}$$ represents the probability of the corresponding word being $$w_k$$ given the set of context words $$I$$.
 
 :::warning
-**Q13**: What are the advantages of using **discriminative models** like CBOW for constructing language models compared to **generative models** like n-gram models?
+**Q14**: What are the advantages of using **discriminative models** like CBOW for constructing language models compared to **generative models** like n-gram models?
 :::
 
 ### Skip-gram
@@ -56,7 +56,7 @@ $$
 Let $$\mathrm{x} \in \mathbb{R}^{1 \times n}$$ be an input vector, where only the dimension representing $$w_k$$ is set to $$1$$; all the other dimensions have the value of $$0$$ (thus, $$\mathrm{x}$$ in Skip-gram is the same as $$\mathrm{y}$$ in CBOW). Let $$\mathrm{y} \in \mathbb{R}^{1 \times n}$$ be an output vector, where only the dimension representing $$w_j \in I$$ is set to $$1$$; all the other dimensions have the value of $$0$$. All the other components, such as the hidden layer $$\mathrm{h} \in \mathbb{R}^{1 \times d}$$ and the weight matrices  $$\mathrm{W}_x \in \mathbb{R}^{n \times d}$$ and $$\mathrm{W}_h \in \mathbb{R}^{n \times d}$$, stay the same as the ones in CBOW.
 
 :::warning
-**Q14**: What are the advantages of **CBOW** models compared to **Skip-gram** models, and vice versa?
+**Q15**: What are the advantages of **CBOW** models compared to **Skip-gram** models, and vice versa?
 :::
 
 ### Distributional Embeddings
@@ -74,11 +74,11 @@ What about the other weight matrix $$\mathrm{W}_h$$? The $$j$$'th column vector 
 On the other hand, the $$i$$'th row vector $$\mathrm{rh}_i = \mathrm{W}_x[i,:]  \in \mathbb{R}^{1 \times d}$$ denotes the weights of all features for the $$i$$'th word in the vocabulary, enabling it to be utilized as an embedding for  $$w_i \in V$$. However, in practice, only the row vectors of the first weight matrix $$\mathrm{W}_x$$ are employed as word embeddings because the weights in $$\mathrm{W}_h$$ are often optimized for the downstream task, in this case predicting $$w_k$$, whereas the weights in $$\mathrm{W}_x$$ are optimized for finding representations that are generalizable across various tasks.
 
 :::warning
-**Q15**: What are the implications of the **weight matrices** $$\mathrm{W}_x$$ and $$\mathrm{W}_h$$ in the Skip-gram model?
+**Q16**: What are the implications of the **weight matrices** $$\mathrm{W}_x$$ and $$\mathrm{W}_h$$ in the Skip-gram model?
 :::
 
 :::warning
-**Q16**: What limitations does the **Word2Vec** model have, and how can these limitations be addressed?
+**Q17**: What limitations does the **Word2Vec** model have, and how can these limitations be addressed?
 :::
 
 ## References

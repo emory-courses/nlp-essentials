@@ -6,7 +6,7 @@ title: LLM Foundations
 
 A language model predicts what comes next in a piece of text. A **large language model** (LLM) is a language model with billions of adjustable parameters, learned from a massive amount of text.
 
-:::info
+:::tip
 This page follows one sentence, "_The students brainstormed trailblazing ideas._", through the ideas that led to LLMs. Each step ends with a question, and the rest of the book answers these questions in detail.
 :::
 

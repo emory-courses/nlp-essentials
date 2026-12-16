@@ -15,5 +15,5 @@ title: Overview
 * [Homework](homework)
 
 :::tip
-💡 If you are not acquainted with Python programming, we strongly recommend going through all the examples in this section, as they provide detailed explanations of packages and functions commonly used for language processing.
+If you are not acquainted with Python programming, we strongly recommend going through all the examples in this section, as they provide detailed explanations of packages and functions commonly used for language processing.
 :::
