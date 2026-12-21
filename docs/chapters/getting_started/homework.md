@@ -1,6 +1,7 @@
 ---
-title: Homework
-description: 'HW0: Getting Started'
+title: "HW0: Getting Started"
+sidebar_label: Homework
+status: done
 ---
 
 # Homework
@@ -37,7 +38,7 @@ Once you complete the [course setup](course-setup):
 
 ### Test Program
 
-Your copy of the course repository already contains a partial test program, [**src/homework/getting_started.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/getting_started.py). It defines a short text and imports the ELIT Tokenizer you just installed, but it does not tokenize anything yet.
+Your copy of the course repository already contains a partial test program, [src/homework/getting_started.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/getting_started.py). It defines a short text and imports the ELIT Tokenizer you just installed, but it does not tokenize anything yet.
 
 1. Open **src/homework/getting_started.py** in VS Code.
 2. Copy the following code and paste it in place of the `# TODO` line, keeping the same indentation:

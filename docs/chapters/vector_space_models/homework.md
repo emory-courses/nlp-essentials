@@ -1,6 +1,6 @@
 ---
-title: Homework
-description: 'HW5: Vector Space Models'
+title: "HW5: Vector Space Models"
+sidebar_label: Homework
 ---
 
 # Homework

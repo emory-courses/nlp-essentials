@@ -1,6 +1,6 @@
 ---
-title: Homework
-description: 'HW6: Distributional Semantics'
+title: "HW6: Distributional Semantics"
+sidebar_label: Homework
 ---
 
 # Homework

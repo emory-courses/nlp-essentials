@@ -204,3 +204,9 @@ figcaption {
   --ifm-color-primary-lightest: #4fddbf;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }
+
+/* Wrap long lines by default in a code block placed inside <div className="wrap-code"> */
+.wrap-code code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -15,7 +15,7 @@ This class session helps your team turn an idea into a project that can be built
 
 ## Prototyping
 
-Get one example working from input to output as early as possible. You can start with an [LLM API](/chapters/large_language_models/using-the-api), then replace or add parts as you learn what works. If your system needs to search, run code, or take other actions, consider building it as an [agent](/chapters/transformers_to_llms/agents).
+Get one example working from input to output as early as possible. You can start with an [LLM API](/chapters/large_language_models/llm-api), then replace or add parts as you learn what works. If your system needs to search, run code, or take other actions, consider building it as an [agent](/chapters/transformers_to_llms/agents).
 
 ## Evaluation
 

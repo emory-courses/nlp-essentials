@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Vector Space Models: Overview"
+sidebar_label: Overview
 ---
 
 # Vector Space Models

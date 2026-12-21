@@ -30,7 +30,8 @@ Learning assessment combines concept quizzes to reinforce theoretical understand
 
 ## Projects
 
-* [2026](/projects/team_projects/current-projects),
+* [2027](/projects/team_projects/current-projects),
+  [2026](/projects/team_projects/projects-2026),
   [2025](/projects/team_projects/projects-2025),
   [2024](/projects/team_projects/projects-2024),
   [2023](/projects/team_projects/projects-2023),

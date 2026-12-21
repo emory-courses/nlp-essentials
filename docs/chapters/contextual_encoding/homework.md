@@ -1,6 +1,6 @@
 ---
-title: Homework
-description: 'HW7: Sequence Modeling'
+title: "HW7: Sequence Modeling"
+sidebar_label: Homework
 ---
 
 # Homework

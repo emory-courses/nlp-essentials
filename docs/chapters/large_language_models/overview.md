@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Large Language Models: Overview"
+sidebar_label: Overview
 ---
 
 # Large Language Models
@@ -12,7 +13,9 @@ This chapter requires no background in natural language processing or machine le
 
 * [LLM Foundations](llm-foundations)
 * [Model Comparisons](model-comparisons)
-* [Using the API](using-the-api)
+* [LLM API](llm-api)
+* [Reasoning](reasoning)
+* [Multi-turn Interactions](multi-turn-interactions)
 * [Prompting](prompting)
 * [Evaluation](evaluation)
 * [Homework](homework)

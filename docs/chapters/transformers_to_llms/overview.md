@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Towards Agentic AI: Overview"
+sidebar_label: Overview
 ---
 
 # Towards Agentic AI

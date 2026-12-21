@@ -1,5 +1,6 @@
 ---
 title: Course Setup
+status: done
 ---
 
 # Course Setup

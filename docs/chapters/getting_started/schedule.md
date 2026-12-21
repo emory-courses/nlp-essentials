@@ -1,6 +1,7 @@
 ---
-title: Schedule
-description: 'CS|DATASCI|LING-329: Computational Linguistics (Spring 2027)'
+title: Schedule (Spring 2027)
+sidebar_label: Schedule
+status: done
 ---
 
 # Schedule
@@ -8,14 +9,14 @@ description: 'CS|DATASCI|LING-329: Computational Linguistics (Spring 2027)'
 | Date | Topic | Homework | Project |
 |:---:|:---:|:---:|:---:|
 | 01/11 | [Getting Started](/chapters/getting_started/overview) | [Homework 0](/chapters/getting_started/homework) |  |
-| 01/13 | [Large Language Models](/chapters/large_language_models/overview) |  | [Project Ideas](/projects/activities/project-ideas) |
+| 01/13 | [Large Language Models](/chapters/large_language_models/overview) |  |  |
 | 01/18 | Martin Luther King Day |  |  |
 | 01/20 | (continue) |  |  |
 | 01/25 | (continue) | [Homework 1](/chapters/large_language_models/homework) |  |
-| 01/27 | [Tokenization](/chapters/text_processing/overview) |  | [Team Formation](/projects/activities/team-formation) |
+| 01/27 | [Tokenization](/chapters/text_processing/overview) |  | [Project Ideas](/projects/activities/project-ideas) |
 | 02/01 | (continue) |  |  |
 | 02/03 | (continue) | [Homework 2](/chapters/text_processing/homework) |  |
-| 02/08 | [Language Models](/chapters/language_models/overview) |  |  |
+| 02/08 | [Language Models](/chapters/language_models/overview) |  | [Team Formation](/projects/activities/team-formation) |
 | 02/10 | (continue) |  |  |
 | 02/15 | (continue) | [Homework 3](/chapters/language_models/homework) |  |
 | 02/17 | [Project Design](/projects/activities/project-design) |  | [Project Pitch](/projects/activities/project-pitch) |
@@ -40,5 +41,5 @@ description: 'CS|DATASCI|LING-329: Computational Linguistics (Spring 2027)'
 | 04/26 | (continue) |  |  |
 
 :::tip
-💡 Attendance is mandatory for all <span style={{color: '#A05729'}}>**Project Pitches**</span> and <span style={{color: '#A05729'}}>**Live Demonstrations**</span> sessions.
+Attendance is mandatory for all <span style={{color: '#A05729'}}>**Project Pitches**</span> and <span style={{color: '#A05729'}}>**Live Demonstrations**</span> sessions.
 :::

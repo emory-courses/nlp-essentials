@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Tokenization: Overview"
+sidebar_label: Overview
 ---
 
 # Tokenization

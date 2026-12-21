@@ -1,6 +1,6 @@
 ---
-title: Syllabus
-description: 'CS|DATASCI|LING-329: Computational Linguistics (Spring 2026)'
+title: Syllabus (Spring 2027)
+sidebar_label: Syllabus
 ---
 
 # Syllabus

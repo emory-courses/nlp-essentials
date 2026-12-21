@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Activities: Overview"
+sidebar_label: Overview
 ---
 
 # Overview

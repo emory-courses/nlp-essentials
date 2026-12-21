@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Distributional Semantics: Overview"
+sidebar_label: Overview
 ---
 
 # Distributional Semantics

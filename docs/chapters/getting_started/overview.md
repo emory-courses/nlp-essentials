@@ -1,10 +1,12 @@
 ---
-title: Overview
+title: "Getting Started: Overview"
+sidebar_label: Overview
+status: done
 ---
 
 # Getting Started
 
-This chapter introduces you to the course structure, learning objectives, and course setup. You will learn about course policies, grading criteria, and the tools you'll use throughout the semester. By the end of this chapter, you will have a fully configured computer and be ready to start building natural language processing applications.
+This chapter covers the course syllabus and schedule, the environment you will use throughout the semester, and the homework that gets you started. You will install Python, Git, and VS Code, then confirm your setup by running a test program and pushing it to your own GitHub repository.
 
 ## Contents
 
@@ -12,7 +14,3 @@ This chapter introduces you to the course structure, learning objectives, and co
 * [Schedule](schedule)
 * [Course Setup](course-setup)
 * [Homework](homework)
-
-:::tip
-If you are new to programming environments, don't worry! The [Course Setup](course-setup) guide provides step-by-step instructions to help you through the setup process.
-:::

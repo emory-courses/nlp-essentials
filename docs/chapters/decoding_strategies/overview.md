@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Decoding Strategies: Overview"
+sidebar_label: Overview
 ---
 
 # Decoding Strategies

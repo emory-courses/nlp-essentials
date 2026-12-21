@@ -32,7 +32,9 @@ const sidebars = {
         'chapters/large_language_models/overview',
         'chapters/large_language_models/llm-foundations',
         'chapters/large_language_models/model-comparisons',
-        'chapters/large_language_models/using-the-api',
+        'chapters/large_language_models/llm-api',
+        'chapters/large_language_models/reasoning',
+        'chapters/large_language_models/multi-turn-interactions',
         'chapters/large_language_models/prompting',
         'chapters/large_language_models/evaluation',
         'chapters/large_language_models/homework',
@@ -140,6 +142,7 @@ const sidebars = {
       label: 'Team Projects',
       items: [
         'projects/team_projects/current-projects',
+        'projects/team_projects/projects-2026',
         'projects/team_projects/projects-2025',
         'projects/team_projects/projects-2024',
         'projects/team_projects/projects-2023',

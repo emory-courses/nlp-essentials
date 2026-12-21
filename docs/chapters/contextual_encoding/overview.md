@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Sequence Modeling: Overview"
+sidebar_label: Overview
 ---
 
 # Sequence Modeling

@@ -1,6 +1,6 @@
 ---
-title: Homework
-description: 'HW4: Decoding Strategies'
+title: "HW4: Decoding Strategies"
+sidebar_label: Homework
 ---
 
 # Homework

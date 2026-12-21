@@ -1,6 +1,6 @@
 ---
-title: Homework
-description: 'HW3: Language Models'
+title: "HW3: Language Models"
+sidebar_label: Homework
 ---
 
 # Homework

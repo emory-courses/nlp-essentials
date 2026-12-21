@@ -10,6 +10,4 @@ assignees: ''
 **Chapter**: chapter title
 **Section**: section title
 
-### Issue
-
-To be filled.
+Issues te filled.

@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Language Models: Overview"
+sidebar_label: Overview
 ---
 
 # Language Models

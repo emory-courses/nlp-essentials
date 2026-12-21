@@ -1,6 +1,6 @@
 ---
-title: Homework
-description: 'HW2: Tokenization'
+title: "HW2: Tokenization"
+sidebar_label: Homework
 ---
 
 # Homework
