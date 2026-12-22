@@ -4,7 +4,7 @@ title: Multi-turn Interactions
 
 # Multi-turn Interactions
 
-The model keeps no memory between requests. To hold a conversation, you keep the list of messages so far and send all of it with every request. This page shows how to mark each message with a role, how to build a simple conversation, and why a long conversation costs more. The examples use the `client` created in [LLM API](llm-api).
+The model keeps no memory between requests. To hold a conversation, you keep the list of messages so far and send all of it with every request. This page shows how to mark each message with a role, how to build a simple conversation, and why a long conversation costs more.
 
 ## Roles
 
@@ -20,12 +20,20 @@ response = client.responses.create(
         {'role': 'user', 'content': 'Now say goodbye.'}
     ]
 )
+```
 
+* `developer`: written by you, the developer who builds the application. It gives the same kind of guidance as `instructions`, but as a message in the conversation, and it takes priority over `user` messages. The API also accepts `system` for the same purpose.
+* `user`: written by the person using the application.
+* `assistant`: written by the model in an earlier turn.
+
+<Run>
+
+```python
 print(response.output_text)
 print(response.usage)
 ```
 
-```json title="Output"
+```json
 Fair winds and goodbye, matey!
 ResponseUsage(
     input_tokens=35,
@@ -35,9 +43,7 @@ ResponseUsage(
     output_tokens_details=OutputTokensDetails(reasoning_tokens=0))
 ```
 
-* `developer`: written by you, the developer who builds the application. It gives the same kind of guidance as `instructions`, but as a message in the conversation, and it takes priority over `user` messages. The API also accepts `system` for the same purpose.
-* `user`: written by the person using the application.
-* `assistant`: written by the model in an earlier turn.
+</Run>
 
 Use `instructions` when you send a single request. When you send a conversation, put the guidance in the first `developer` message so that it is sent again with every turn. The API can also store the conversation for you through the `previous_response_id` parameter, but it does not carry `instructions` over to the next request, while a `developer` message stays in the conversation.
 
@@ -45,14 +51,15 @@ Use `instructions` when you send a single request. When you send a conversation,
 
 A conversation is a list of messages, which we call the **history**. For each turn, the program adds the user's message to the history, sends the whole history, and adds the model's answer to it. The first message in the history is a long `developer` message that holds the beginning of [The Chronicles of Narnia](https://github.com/emory-courses/nlp-essentials/blob/main/dat/chronicles_of_narnia.txt), so that the model can answer questions about it:
 
-```python showLineNumbers title="src/multi_turn_interactions.py"
+```python showLineNumbers
+from openai.types.responses import Response
+
 def developer_message(path: str = 'dat/chronicles_of_narnia.txt', length: int = 6000) -> dict:
     with open(path) as fin:
         story = fin.read()[:length].rsplit('\n', 1)[0]
 
     content = 'You are a reading assistant. Answer questions using only the story below, in one sentence.\n\n' + story
     return {'role': 'developer', 'content': content}
-
 
 def reply(client: OpenAI, history: list[dict], message: str) -> Response:
     history.append({'role': 'user', 'content': message})
@@ -64,8 +71,14 @@ def reply(client: OpenAI, history: list[dict], message: str) -> Response:
     )
     history.append({'role': 'assistant', 'content': response.output_text})
     return response
+```
 
+* `developer_message()`: Build the first message, which tells the model what to do and gives it the first 6,000 characters of the story.
+* `reply()`: Add the user's message to the history, send the history, and add the answer to the history as an `assistant` message.
 
+<Run>
+
+```python
 history = [developer_message()]
 
 while True:
@@ -77,11 +90,7 @@ while True:
     print(response.usage)
 ```
 
-* `developer_message()`: Build the first message, which tells the model what to do and gives it the first 6,000 characters of the story.
-* `reply()`: Add the user's message to the history, send the history, and add the answer to the history as an `assistant` message.
-* The loop reads a question, prints the answer and its usage, and stops at an empty line.
-
-```json title="Output"
+```json
 You: Who are the four children?
 Bot: The four children are Peter, Susan, Edmund, and Lucy.
 ResponseUsage(
@@ -109,11 +118,15 @@ ResponseUsage(
 You:
 ```
 
+</Run>
+
+* The loop reads a question, prints the answer and its usage, and stops at an empty line.
+
 The `input_tokens` of the three turns are 1,406, 1,434 and 1,462.
 
-<Quiz topic="large_language_models" id="Q12">
+<Quiz topic="large_language_models" id="Q13">
 
-**Q12**: If every turn is sent again with each request, how does the cost of a conversation grow as it gets longer?
+**Q13**: If every turn is sent again with each request, how does the cost of a conversation grow as it gets longer?
 
 </Quiz>
 

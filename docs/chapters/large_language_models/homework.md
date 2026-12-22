@@ -58,12 +58,11 @@ Write your answers in the boxes below each question on your local course site, w
 Saving the file does not submit it. Commit and push it to your repository with the rest of your homework.
 
 1. Answer Q1 to Q6 from [LLM Foundations](llm-foundations). (0.75 pts)
-2. Answer Q7 and Q8 from [Model Comparisons](model-comparisons). (0.25 pts)
+2. Answer Q7 and Q8 from [LLM Comparisons](llm-comparisons). (0.25 pts)
 3. Answer Q9 and Q10 from [LLM API](llm-api). (0.5 pts)
 4. Answer Q11 from [Reasoning](reasoning). (0.25 pts)
-5. Answer Q12 from [Multi-turn Interactions](multi-turn-interactions). (0.25 pts)
-6. Answer Q13 from [Prompting](prompting). (0.25 pts)
-7. Answer Q14 from [Evaluation](evaluation). (0.25 pts)
+5. Answer Q12 from [Prompting](prompting). (0.25 pts)
+6. Answer Q13 from [Multi-turn Interactions](multi-turn-interactions). (0.25 pts)
 
 ## Submission
 

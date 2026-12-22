@@ -1,8 +1,8 @@
 ---
-title: Model Comparisons
+title: LLM Comparisons
 ---
 
-# Model Comparisons
+# LLM Comparisons
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';

@@ -41,18 +41,20 @@ response = client.responses.create(
     model='gpt-6-luna',
     input='Say hello.'
 )
-
-print(response.output_text)
-print(response.usage)
 ```
 
 * L4: Read the key from **.env** into the environment.
 * L5: Create a client, which finds the key in the environment.
 * L7-10: Send a request with the name of the model and the input text.
-* L12: Print the text of the response.
-* L13: Print the number of input and output tokens, which determines the cost.
 
-```json title="Output"
+<Run>
+
+```python
+print(response.output_text)
+print(response.usage)
+```
+
+```json
 Hello!
 ResponseUsage(
     input_tokens=9,
@@ -61,6 +63,15 @@ ResponseUsage(
     input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
     output_tokens_details=OutputTokensDetails(reasoning_tokens=0))
 ```
+
+</Run>
+
+* Print the text of the response.
+* Print the number of input and output tokens, which determines the cost.
+
+:::tip
+The examples in the rest of this chapter reuse this `client`.
+:::
 
 The first line is the model's answer, `Hello!`. The second line is `response.usage`. Notice that the one-word answer is counted as 6 output tokens, and the two-word prompt as 9 input tokens. The usage counts [tokens](/chapters/text_processing/overview), the units the model reads and writes:
 
@@ -72,13 +83,11 @@ The first line is the model's answer, `Hello!`. The second line is `response.usa
 | `input_tokens_details` | A breakdown of the input tokens, mostly about [caching](multi-turn-interactions#caching). All the counts are 0 here because this short, first-time request has nothing to reuse. |
 | `output_tokens_details` | A breakdown of the output tokens. `reasoning_tokens` counts those spent on [reasoning](reasoning) before the answer, which are billed as output but do not appear in `output_text`. It is 0 in this request. |
 
-The cost of a request is its tokens times the price per token. GPT-6 Luna charges \$0.10 per million input tokens and \$0.50 per million output tokens (see [Price and Context Window](model-comparisons#price-and-context-window)), so this request costs:
+The cost of a request is its tokens times the price per token. GPT-6 Luna charges \$0.10 per million input tokens and \$0.50 per million output tokens (see [Price and Context Window](llm-comparisons#price-and-context-window)), so this request costs:
 
 * Input: 9 x \$0.10 / 1,000,000 = \$0.0000009
 * Output: 6 x \$0.50 / 1,000,000 = \$0.0000030
 * Total: \$0.0000009 + \$0.0000030 = \$0.0000039, or about 256,000 such requests for one dollar.
-
-The examples in the rest of this page reuse this `client`.
 
 ## Instructions
 
@@ -90,12 +99,16 @@ response = client.responses.create(
     instructions='You are a pirate.',
     input='Say hello.'
 )
+```
 
+<Run>
+
+```python
 print(response.output_text)
 print(response.usage)
 ```
 
-```json title="Output"
+```json
 Ahoy there! 👋
 ResponseUsage(
     input_tokens=18,
@@ -104,6 +117,8 @@ ResponseUsage(
     input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
     output_tokens_details=OutputTokensDetails(reasoning_tokens=0))
 ```
+
+</Run>
 
 The model answers in character, as the instructions asked. The input is 18 tokens, twice as many as the previous request, because the instructions are sent as a message of their own: `You are a pirate.` takes 5 tokens, `Say hello.` takes 3, and each of the two messages adds about 5 fixed tokens. The output is 10 tokens because the answer, `Ahoy there! 👋`, takes 6 tokens and the fixed tokens add about 4 more.
 
@@ -135,15 +150,22 @@ response = client.responses.create(
 )
 
 founding = json.loads(response.output_text)
-print(founding)
 ```
 
 * L3-7: Send the request. The form of the answer is described only in words.
 * L9: Convert the JSON text of the answer into a Python dictionary.
 
-```json title="Output"
+<Run>
+
+```python
+print(founding)
+```
+
+```json
 {'name': 'Emory University', 'year': 1836, 'city': 'Atlanta'}
 ```
+
+</Run>
 
 JSON mode guarantees that the answer is valid JSON, but not that it has the fields you asked for.
 
@@ -176,18 +198,25 @@ response = client.responses.create(
 )
 
 founding = json.loads(response.output_text)
-print(founding)
-print(founding['year'])
 ```
 
 * L3-12: Define the form of the answer, with the name and the type of each field. With `strict`, every field must be listed in `required` and `additionalProperties` must be `False`, or the API returns an error.
 * L14-18: Send the request with the schema in the `format`. `strict` makes the model follow the schema exactly.
 * L20: Convert the JSON text of the answer into a Python dictionary.
 
-```json title="Output"
+<Run>
+
+```python
+print(founding)
+print(founding['year'])
+```
+
+```json
 {'name': 'Emory University', 'year': 1836, 'city': 'Atlanta'}
 1836
 ```
+
+</Run>
 
 ### Pydantic
 
@@ -206,23 +235,30 @@ response = client.responses.parse(
     input='Emory University was founded in 1836 and is located in Atlanta.',
     text_format=Founding
 )
+```
 
+* L3-6: Define the form of the answer, with the name and the type of each field.
+* L8-12: Send the request with the class as the `text_format`.
+
+<Run>
+
+```python
 print(response.output_parsed)
 print(response.output_parsed.year)
 print(response.output_parsed.model_dump())
 ```
 
-* L3-6: Define the form of the answer, with the name and the type of each field.
-* L8-12: Send the request with the class as the `text_format`.
-* L14: `output_parsed` is an object of the class.
-* L15: Its fields are attributes with the types you defined, so `year` is the integer `1836`.
-* L16: `model_dump()` converts the object into a dictionary, like the one from the JSON schema.
-
-```json title="Output"
+```json
 name='Emory University' year=1836 city='Atlanta'
 1836
 {'name': 'Emory University', 'year': 1836, 'city': 'Atlanta'}
 ```
+
+</Run>
+
+* `output_parsed` is an object of the class.
+* Its fields are attributes with the types you defined, so `year` is the integer `1836`.
+* `model_dump()` converts the object into a dictionary, like the one from the JSON schema.
 
 <Quiz topic="large_language_models" id="Q10">
 

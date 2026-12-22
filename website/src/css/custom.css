@@ -210,3 +210,130 @@ figcaption {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* All code blocks share one frame: a thin border, no shadow, and a compact title bar */
+div[class*='codeBlockContainer'] {
+  border: 1px solid #d0d7de;
+  box-shadow: none;
+}
+
+div[class*='codeBlockContainer'] div[class*='codeBlockTitle'] {
+  padding: 0.4rem 1rem;
+  font-size: 0.85rem;
+  color: #57606a;
+  background-color: #eaeef2;
+  border-bottom: 1px solid #d0d7de;
+}
+
+/* Output blocks (title="Output") are plain text on pale lavender so that they
+   are not mistaken for source code, which uses the light GitHub theme (docusaurus.config.js). The "Output" title
+   bar is hidden because the pane is recognizable by its look. */
+.output-block {
+  --ifm-pre-background: #f6f2fd;
+  --prism-color: #2e2b3b;
+  --prism-background-color: #f6f2fd;
+}
+
+.output-block [class*='codeBlockContainer'] {
+  background-color: #f6f2fd;
+  color: #2e2b3b;
+  border: 1px solid #e3dbf3;
+}
+
+.output-block [class*='codeBlockTitle'] {
+  display: none;
+}
+
+.output-block pre,
+.output-block pre code {
+  background-color: #f6f2fd !important;
+}
+
+/* Output is prose or short text, so wrap long lines and drop the syntax colors */
+.output-block pre code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.output-block pre code span {
+  color: #2e2b3b !important;
+}
+
+.output-block button[class*='copyButton'] {
+  color: #2e2b3b;
+  background: #ece6f9;
+}
+
+/* An output block that directly follows a code block is joined to it, so the code and its output look like one pane */
+.theme-code-block:has(+ .output-block) {
+  margin-bottom: 0;
+  border-bottom: none;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.theme-code-block + .output-block div[class*='codeBlockContainer'] {
+  border-top: 1px solid #d0d7de;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* <Run>: a code block and its output in one modern card. The inner code blocks lose their own frames, and their
+   padding is smaller than the default. */
+.run-pane {
+  margin-bottom: var(--ifm-leading);
+  border: 1px solid #d0d7de;
+  border-radius: var(--ifm-code-border-radius);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+}
+
+.run-pane div[class*='codeBlockContainer'] {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.run-pane__code div[class*='codeBlockContainer'] {
+  --prism-background-color: #f6f8fa;
+}
+
+/* Smaller vertical padding. It is set on the code lines, not on --ifm-pre-padding, which Docusaurus also uses for
+   each line of a numbered block. */
+.run-pane [class*='codeBlockLines'] {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.run-pane__output--alone {
+  border-top: none;
+}
+
+/* The output half: pale lavender, plain wrapped text, and a hairline between the halves */
+.run-pane__output {
+  position: relative;
+  border-top: 1px solid #e6e0f5;
+  background: #f8f5fe;
+}
+
+.run-pane__output div[class*='codeBlockContainer'] {
+  --prism-color: #2e2b3b;
+  --prism-background-color: #f8f5fe;
+  background: #f8f5fe;
+}
+
+.run-pane__output pre,
+.run-pane__output pre code {
+  background: #f8f5fe !important;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.run-pane__output pre code span {
+  color: #2e2b3b !important;
+}
+
+.run-pane__output [class*='codeBlockTitle'] {
+  display: none;
+}

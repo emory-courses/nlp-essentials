@@ -1,4 +1,4 @@
-"""Build the data behind the benchmark charts in the Model Comparisons page.
+"""Build the data behind the benchmark charts in the LLM Comparisons page.
 
 The scores come from Epoch AI (https://epoch.ai/data), licensed CC BY 4.0. Each model
 keeps its best score on a benchmark. Run from the repository root to refresh the data:

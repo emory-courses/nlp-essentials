@@ -19,7 +19,7 @@ Get one example working from input to output as early as possible. You can start
 
 ## Evaluation
 
-Decide early how you will show that the system works. Collect a small set of test examples, define what counts as correct, and choose a simpler approach to compare against. The [Evaluation](/chapters/large_language_models/evaluation) page shows how.
+Decide early how you will show that the system works. Collect a small set of test examples, define what counts as correct, and choose a simpler approach to compare against.
 
 ## Past Projects
 

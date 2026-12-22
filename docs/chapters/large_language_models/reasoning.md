@@ -7,10 +7,6 @@ status: done
 
 A **reasoning model** thinks before it answers. This thinking is made of **reasoning tokens**, which are counted as output but do not appear in the response. The requests in [LLM API](llm-api) were simple, so their `reasoning_tokens` counts were 0. This page shows how to control reasoning and what it costs.
 
-:::tip
-The examples in this section use the `client` created in [LLM API](llm-api).
-:::
-
 ## Effort
 
 The **effort** controls how much the model reasons. GPT accepts `none`, `low`, `medium`, `high`, `xhigh`, and `max`; the higher the effort, the more the model reasons before answering. If you do not set it, the default is `medium`. The examples on this page use a calculation that needs reasoning:
@@ -21,12 +17,16 @@ response = client.responses.create(
     instructions='You are a calculator. Reply with a number only.',
     input='What is (17 * 24 - 9) / 13?'
 )
+```
 
+<Run>
+
+```python
 print(response.output_text)
 print(response.usage)
 ```
 
-```json title="Output"
+```json
 399/13
 ResponseUsage(
     input_tokens=36,
@@ -35,6 +35,8 @@ ResponseUsage(
     input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
     output_tokens_details=OutputTokensDetails(reasoning_tokens=85))
 ```
+
+</Run>
 
 Of the 94 output tokens, 85 are reasoning tokens, which are billed as output although they are not in the response. The answer is correct: $399 / 13 \approx 30.69$. To turn reasoning off, set the effort to `none`:
 
@@ -45,12 +47,16 @@ response = client.responses.create(
     input='What is (17 * 24 - 9) / 13?',
     reasoning={'effort': 'none'}
 )
+```
 
+<Run>
+
+```python
 print(response.output_text)
 print(response.usage)
 ```
 
-```json title="Output"
+```json
 435/13
 ResponseUsage(
     input_tokens=36,
@@ -59,6 +65,8 @@ ResponseUsage(
     input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
     output_tokens_details=OutputTokensDetails(reasoning_tokens=0))
 ```
+
+</Run>
 
 There are no reasoning tokens, so the request is cheap, but this time the answer is wrong: $(17 \times 24 - 9) / 13 = 399 / 13 \approx 30.69$, not $435 / 13$. Reasoning helps with harder problems.
 
@@ -78,14 +86,18 @@ response = client.responses.create(
     reasoning={'effort': 'high'},
     max_output_tokens=16
 )
+```
 
+<Run>
+
+```python
 print(response.status)
 print(response.incomplete_details)
 print(repr(response.output_text))
 print(response.usage)
 ```
 
-```json title="Output"
+```json
 incomplete
 IncompleteDetails(reason='max_output_tokens')
 ''
@@ -96,6 +108,8 @@ ResponseUsage(
     input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
     output_tokens_details=OutputTokensDetails(reasoning_tokens=16))
 ```
+
+</Run>
 
 The request is `incomplete` because of `max_output_tokens`, and `output_text` is empty: the limit was used up by reasoning before the model wrote the answer. Always check the status, and leave room for reasoning when you set the limit.
 
@@ -118,16 +132,20 @@ response = client.responses.create(
 summary = [part.text
            for item in response.output if item.type == 'reasoning'
            for part in item.summary]
-
-print('\n'.join(summary))
-print(response.output_text)
-print(response.usage)
 ```
 
 * L5: Ask for a summary of the reasoning, in addition to setting the effort.
 * L8-10: `response.output` is a list of items, such as the reasoning and the message with the answer. Use a [list comprehension](https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions) to keep the text of every part of the summary from the items of type `reasoning`.
 
-```json title="Output"
+<Run>
+
+```python
+print('\n'.join(summary))
+print(response.output_text)
+print(response.usage)
+```
+
+```json
 **Calculating numbers**
 
 I'm working through some math here. First, I compute 408 minus 9, which equals 399. Then, I divide that by 13, and it gives me approximately 30.6923076923, which seems to repeat. I notice that when I multiply 13 by 30, I get 390, with a remainder of 9. So, it looks like I’m confirming that the repeating decimal is indeed linked to the calculations I’m performing.
@@ -140,11 +158,15 @@ ResponseUsage(
     output_tokens_details=OutputTokensDetails(reasoning_tokens=41))
 ```
 
+</Run>
+
 The summary is a short description of the reasoning, written by the model. The full reasoning is not available. The `summary` value can be `'auto'`, `'concise'`, or `'detailed'`; without it, no summary is returned. A summary is not guaranteed: for a very simple request like the earlier calculation, the summary may come back empty.
 
 To compare, change `'low'` to `'high'` and run the same code:
 
-```json title="Output"
+<Run>
+
+```json
 **Calculating decimal values**
 
 I need to calculate 17 times 24, which equals 408. Then, I subtract 9, which gives me 399. Dividing that by 13 results in approximately 30.6923076923, which is a repeating decimal. When I multiply 13 by 30, I get 390 and have a remainder of 9. So I can express this as 30 plus 9 over 13, which aligns with my previous decimal finding. I might clarify that the result is purely numerical.
@@ -156,6 +178,8 @@ ResponseUsage(
     input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
     output_tokens_details=OutputTokensDetails(reasoning_tokens=78))
 ```
+
+</Run>
 
 The answer is the same, but the model used 78 reasoning tokens instead of 41.
 
