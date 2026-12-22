@@ -1,10 +1,11 @@
 ---
 title: Prompting
+status: done
 ---
 
 # Prompting
 
-A **prompt** is the input given to a model, including any instructions. **Prompting** is writing that input so that the model does what you intend. The model cannot ask what you meant, so everything it needs must be in the prompt. 
+A **prompt** is the input given to a model, including any instructions. **Prompting** is writing that input so that the model does what you intend. The model cannot ask what you meant, so everything it needs must be in the prompt.
 
 ## Writing a Clear Prompt
 
