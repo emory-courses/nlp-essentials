@@ -1,14 +1,42 @@
 ---
 title: Reasoning
+status: done
 ---
 
 # Reasoning
 
-A **reasoning model** thinks before it answers. This thinking is made of **reasoning tokens**, which are billed as output but do not appear in the response. The requests in [LLM API](llm-api) were simple, so their `reasoning_tokens` counts were 0. This page shows how to control reasoning and what it costs. The examples use the `client` created in [LLM API](llm-api).
+A **reasoning model** thinks before it answers. This thinking is made of **reasoning tokens**, which are counted as output but do not appear in the response. The requests in [LLM API](llm-api) were simple, so their `reasoning_tokens` counts were 0. This page shows how to control reasoning and what it costs.
+
+:::tip
+The examples in this section use the `client` created in [LLM API](llm-api).
+:::
 
 ## Effort
 
-The **effort** controls how much the model reasons. You can turn reasoning off by setting it to `none`. The examples on this page use a calculation that needs reasoning:
+The **effort** controls how much the model reasons. GPT accepts `none`, `low`, `medium`, `high`, `xhigh`, and `max`; the higher the effort, the more the model reasons before answering. If you do not set it, the default is `medium`. The examples on this page use a calculation that needs reasoning:
+
+```python showLineNumbers
+response = client.responses.create(
+    model='gpt-6-luna',
+    instructions='You are a calculator. Reply with a number only.',
+    input='What is (17 * 24 - 9) / 13?'
+)
+
+print(response.output_text)
+print(response.usage)
+```
+
+```json title="Output"
+399/13
+ResponseUsage(
+    input_tokens=36,
+    output_tokens=94,
+    total_tokens=130,
+    input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
+    output_tokens_details=OutputTokensDetails(reasoning_tokens=85))
+```
+
+Of the 94 output tokens, 85 are reasoning tokens, which are billed as output although they are not in the response. The answer is correct: $399 / 13 \approx 30.69$. To turn reasoning off, set the effort to `none`:
 
 ```python showLineNumbers
 response = client.responses.create(
@@ -34,20 +62,13 @@ ResponseUsage(
 
 There are no reasoning tokens, so the request is cheap, but this time the answer is wrong: $(17 \times 24 - 9) / 13 = 399 / 13 \approx 30.69$, not $435 / 13$. Reasoning helps with harder problems.
 
-Two parameters control reasoning:
-
-| Parameter | What it controls |
-|---|---|
-| `reasoning={'effort': ...}` | How much the model reasons before answering. GPT-6 Luna accepts `none`, `low`, `medium` (default), `high`, `xhigh`, and `max`. |
-| `max_output_tokens` | The most tokens the model may generate, including reasoning. |
-
-:::info
+<!-- :::info
 GPT-6 Luna rejects `temperature` and `top_p` unless the effort is `none`. [Sampling](/chapters/decoding_strategies/sampling) explains what they do.
-:::
+::: -->
 
 ## Token Limit
 
-Reasoning tokens count toward `max_output_tokens`. If the limit is reached, `response.status` is `incomplete` and the text may be cut off or empty. With a high effort and a very small limit, the model can run out of tokens while it is still reasoning:
+The `max_output_tokens` parameter sets the most tokens the model may generate, including reasoning tokens. If the limit is reached, `response.status` is `incomplete` and the text may be cut off or empty. With a high effort and a very small limit, the model can run out of tokens while it is still reasoning:
 
 ```python showLineNumbers
 response = client.responses.create(
@@ -94,14 +115,17 @@ response = client.responses.create(
     reasoning={'effort': 'low', 'summary': 'auto'}
 )
 
-for item in response.output:
-    if item.type == 'reasoning':
-        for part in item.summary:
-            print(part.text)
+summary = [part.text
+           for item in response.output if item.type == 'reasoning'
+           for part in item.summary]
 
+print('\n'.join(summary))
 print(response.output_text)
 print(response.usage)
 ```
+
+* L5: Ask for a summary of the reasoning, in addition to setting the effort.
+* L8-10: `response.output` is a list of items, such as the reasoning and the message with the answer. Use a [list comprehension](https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions) to keep the text of every part of the summary from the items of type `reasoning`.
 
 ```json title="Output"
 **Calculating numbers**
@@ -116,7 +140,7 @@ ResponseUsage(
     output_tokens_details=OutputTokensDetails(reasoning_tokens=41))
 ```
 
-The summary is a short description of the reasoning, written by the model. The full reasoning is not available. A summary is not guaranteed: for a very simple request like the earlier calculation, the summary may come back empty.
+The summary is a short description of the reasoning, written by the model. The full reasoning is not available. The `summary` value can be `'auto'`, `'concise'`, or `'detailed'`; without it, no summary is returned. A summary is not guaranteed: for a very simple request like the earlier calculation, the summary may come back empty.
 
 To compare, change `'low'` to `'high'` and run the same code:
 
@@ -150,7 +174,7 @@ Without reasoning, the model is the cheapest, but it was wrong in 6 of 10 reques
 
 <Quiz topic="large_language_models" id="Q11">
 
-**Q11**: Using the usage outputs on this page and the prices in [Price and Context Window](model-comparisons#price-and-context-window), how much did all the completed requests above cost in total? Show the cost of each request.
+**Q11**: A reasoning model can give different answers to the same request, which makes it hard to use in production or in research that must be replicated. Name three ways to make its output more stable.
 
 </Quiz>
 
@@ -158,3 +182,4 @@ Without reasoning, the model is the cheapest, but it was wrong in 6 of 10 reques
 
 1. Source: [src/reasoning.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/reasoning.py).
 2. [Reasoning models](https://developers.openai.com/api/docs/guides/reasoning), OpenAI documentation.
+3. [List comprehensions](https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions), Python documentation.

@@ -23,12 +23,30 @@ from openai.types.responses import Response
 MODEL = 'gpt-6-luna'
 
 
+def default_effort(client: OpenAI) -> Response:
+    return client.responses.create(
+        model=MODEL,
+        instructions='You are a calculator. Reply with a number only.',
+        input='What is (17 * 24 - 9) / 13?'
+    )
+
+
 def without_reasoning(client: OpenAI) -> Response:
     return client.responses.create(
         model=MODEL,
         instructions='You are a calculator. Reply with a number only.',
         input='What is (17 * 24 - 9) / 13?',
         reasoning={'effort': 'none'}
+    )
+
+
+def token_limit(client: OpenAI) -> Response:
+    return client.responses.create(
+        model=MODEL,
+        instructions='You are a calculator. Reply with a number only.',
+        input='What is (17 * 24 - 9) / 13?',
+        reasoning={'effort': 'high'},
+        max_output_tokens=16
     )
 
 
@@ -41,35 +59,29 @@ def with_summary(client: OpenAI) -> Response:
     )
 
 
-def with_parameters(client: OpenAI) -> Response:
-    return client.responses.create(
-        model=MODEL,
-        instructions='You are a calculator. Reply with a number only.',
-        input='What is (17 * 24 - 9) / 13?',
-        reasoning={'effort': 'high'},
-        max_output_tokens=16
-    )
-
-
 if __name__ == '__main__':
     # The client reads OPENAI_API_KEY from the environment
     load_dotenv()
     c = OpenAI()
 
-    r = without_reasoning(c)
+    r = default_effort(c)
     print(r.output_text)
     print(r.usage)
 
-    # r = with_summary(c)
-    # for item in r.output:
-    #     if item.type == 'reasoning':
-    #         for part in item.summary:
-    #             print(part.text)
+    # r = without_reasoning(c)
     # print(r.output_text)
     # print(r.usage)
 
-    # r = with_parameters(c)
+    # r = token_limit(c)
     # print(r.status)
     # print(r.incomplete_details)
     # print(repr(r.output_text))
+    # print(r.usage)
+
+    # r = with_summary(c)
+    # summary = [part.text
+    #            for item in r.output if item.type == 'reasoning'
+    #            for part in item.summary]
+    # print('\n'.join(summary))
+    # print(r.output_text)
     # print(r.usage)
