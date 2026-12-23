@@ -20,36 +20,40 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from openai.types.responses import Response
 
-MODEL = 'gpt-6-luna'
-STORY = 'dat/chronicles_of_narnia.txt'
-
 
 def pirate_conversation(client: OpenAI) -> Response:
     # The model keeps no memory, so every earlier turn is sent again
     return client.responses.create(
-        model=MODEL,
+        model='gpt-6-luna',
+        reasoning={'effort': 'none'},
         input=[
             {'role': 'developer', 'content': 'You are a pirate.'},
             {'role': 'user', 'content': 'Say hello.'},
-            {'role': 'assistant', 'content': 'Ahoy!'},
-            {'role': 'user', 'content': 'Now say goodbye.'}
+            {'role': 'assistant', 'content': 'Ahoy there!'},
+            {'role': 'user', 'content': 'Now say goodbye.'},
+            {'role': 'assistant', 'content': 'Fair winds and goodbye, matey!'},
+            {'role': 'user', 'content': 'Now say thank you.'}
         ]
     )
 
 
-def developer_message(path: str = STORY, length: int = 6000) -> dict:
-    # A long, stable message first, so that its tokens can be cached
-    with open(path) as fin:
-        story = fin.read()[:length].rsplit('\n', 1)[0]
+def stored_conversation(client: OpenAI) -> list[Response]:
+    # The API stores each exchange, so every request sends only the new message and the previous id
+    first = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input=[{'role': 'developer', 'content': 'You are a pirate.'}, {'role': 'user', 'content': 'Say hello.'}])
+    second = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say goodbye.', previous_response_id=first.id)
+    third = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say thank you.', previous_response_id=second.id)
+    return [first, second, third]
 
-    content = 'You are a reading assistant. Answer questions using only the story below, in one sentence.\n\n' + story
-    return {'role': 'developer', 'content': content}
+
+def developer_message(path: str = 'dat/pirate_captain.txt') -> dict:
+    with open(path) as fin:
+        return {'role': 'developer', 'content': fin.read()}
 
 
 def reply(client: OpenAI, history: list[dict], message: str) -> Response:
     history.append({'role': 'user', 'content': message})
     response = client.responses.create(
-        model=MODEL,
+        model='gpt-6-luna',
         input=history,
         reasoning={'effort': 'none'},
         max_output_tokens=300
@@ -61,17 +65,19 @@ def reply(client: OpenAI, history: list[dict], message: str) -> Response:
 if __name__ == '__main__':
     # The client reads OPENAI_API_KEY from the environment
     load_dotenv()
-    c = OpenAI()
+    client = OpenAI()
 
-    # r = pirate_conversation(c)
-    # print(r.output_text)
-    # print(r.usage)
+    response = pirate_conversation(client)
+    print(response.output_text)
+    print(response.usage.input_tokens)
 
-    h = [developer_message()]
+    for response in stored_conversation(client):
+        print(response.output_text)
+        print(response.usage.input_tokens)
+
+    history = [developer_message()]
     while True:
-        m = input('You: ')
-        if not m:
-            break
-        r = reply(c, h, m)
-        print(f'Bot: {r.output_text}')
-        print(r.usage)
+        message = input('You: ')
+        if not message: break
+        response = reply(client, history, message)
+        print(f'Bot: {response.output_text}')

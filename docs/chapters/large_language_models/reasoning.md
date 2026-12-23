@@ -5,7 +5,7 @@ status: done
 
 # Reasoning
 
-A **reasoning model** thinks before it answers. This thinking is made of **reasoning tokens**, which are counted as output but do not appear in the response. The requests in [LLM API](llm-api) were simple, so their `reasoning_tokens` counts were 0. This page shows how to control reasoning and what it costs.
+A **reasoning model** thinks before it answers. This thinking is made of **reasoning tokens**, which are counted as output but do not appear in the response. The requests in [LLM API](llm-api) were simple, so their `reasoning_tokens` counts were 0.
 
 ## Effort
 

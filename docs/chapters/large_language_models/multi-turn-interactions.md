@@ -1,10 +1,11 @@
 ---
 title: Multi-turn Interactions
+status: done
 ---
 
 # Multi-turn Interactions
 
-The model keeps no memory between requests. To hold a conversation, you keep the list of messages so far and send all of it with every request. This page shows how to mark each message with a role, how to build a simple conversation, and why a long conversation costs more.
+The model keeps no memory between requests. A **multi-turn interaction** is a conversation in which you keep the list of messages so far and send all of it with every request.
 
 ## Roles
 
@@ -13,16 +14,19 @@ To continue a conversation, send the earlier turns again, each marked with the *
 ```python showLineNumbers
 response = client.responses.create(
     model='gpt-6-luna',
+    reasoning={'effort': 'none'},
     input=[
         {'role': 'developer', 'content': 'You are a pirate.'},
         {'role': 'user', 'content': 'Say hello.'},
-        {'role': 'assistant', 'content': 'Ahoy!'},
-        {'role': 'user', 'content': 'Now say goodbye.'}
+        {'role': 'assistant', 'content': 'Ahoy there!'},
+        {'role': 'user', 'content': 'Now say goodbye.'},
+        {'role': 'assistant', 'content': 'Fair winds and goodbye, matey!'},
+        {'role': 'user', 'content': 'Now say thank you.'}
     ]
 )
 ```
 
-* `developer`: written by you, the developer who builds the application. It gives the same kind of guidance as `instructions`, but as a message in the conversation, and it takes priority over `user` messages. The API also accepts `system` for the same purpose.
+* `developer`: the developer who builds the application. It is the conversation's equivalent of `instructions`, and it takes priority over `user` messages. The API also accepts `system`, which means the same.
 * `user`: written by the person using the application.
 * `assistant`: written by the model in an earlier turn.
 
@@ -30,36 +34,80 @@ response = client.responses.create(
 
 ```python
 print(response.output_text)
-print(response.usage)
+print(response.usage.input_tokens)
 ```
 
-```json
-Fair winds and goodbye, matey!
-ResponseUsage(
-    input_tokens=35,
-    output_tokens=12,
-    total_tokens=47,
-    input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
-    output_tokens_details=OutputTokensDetails(reasoning_tokens=0))
+```text
+Thank ye, matey!
+59
 ```
 
 </Run>
 
-Use `instructions` when you send a single request. When you send a conversation, put the guidance in the first `developer` message so that it is sent again with every turn. The API can also store the conversation for you through the `previous_response_id` parameter, but it does not carry `instructions` over to the next request, while a `developer` message stays in the conversation.
+* The model answers in the pirate voice that the first message set, and `input_tokens` counts every message that was sent.
 
-## A Simple Conversation
+## Stored Responses
 
-A conversation is a list of messages, which we call the **history**. For each turn, the program adds the user's message to the history, sends the whole history, and adds the model's answer to it. The first message in the history is a long `developer` message that holds the beginning of [The Chronicles of Narnia](https://github.com/emory-courses/nlp-essentials/blob/main/dat/chronicles_of_narnia.txt), so that the model can answer questions about it:
+The API can also keep the conversation for you. Pass the `id` of an earlier response as `previous_response_id`, and the API puts the stored turns before the new message:
+
+```python showLineNumbers
+first = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input=[{'role': 'developer', 'content': 'You are a pirate.'}, {'role': 'user', 'content': 'Say hello.'}])
+second = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say goodbye.', previous_response_id=first.id)
+third = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say thank you.', previous_response_id=second.id)
+```
+
+* L1: The first request is stored by the API, and its response has an `id`.
+* L2-3: Each later request sends only the new message and the `id` of the previous response, not the earlier turns. The API follows the chain of ids back to the first request, so the third request includes both earlier turns.
+
+<Run>
+
+```python
+for response in (first, second, third):
+    print(response.output_text)
+    print(response.usage.input_tokens)
+```
+
+```text
+Ahoy there! 👋
+18
+Fair winds and goodbye, matey! 🏴‍☠️
+38
+Thank ye kindly, matey! 🏴‍☠️
+68
+```
+
+</Run>
+
+* The model keeps the pirate voice from the first turn, although the later requests did not contain it.
+* The last `input_tokens` is comparable to the 59 of the request above, which sent all the turns itself, because the third request includes the turns stored before it. The difference comes from the wording of the model's own earlier replies.
+
+:::info
+Stored responses save code, not cost. They are billed like turns you send yourself, and with reasoning on they can cost more: the stored turns include the model's reasoning, which is billed as input, while a history that keeps only `output_text` does not.
+:::
+
+## Developer vs. Instructions
+
+Both give the model guidance, but they differ in what happens after the request:
+
+| | Developer message | Instructions |
+|---|---|---|
+| Where | The first message in `input` | A parameter of the request |
+| Stored chain | Stored with the turns, so every later turn includes it | Not stored, so each request must send it again |
+| Changing it | Fixed once the chain starts | Can differ from request to request |
+| Caching | Cached as part of the [prefix](prompt-caching) | Cached as part of the prefix, as long as it stays the same |
+
+Use a `developer` message for guidance that applies to the whole conversation, and `instructions` for a single request or for guidance that changes between turns.
+
+## History
+
+For each turn, the program adds the user's message to a list, called the **history**, sends the whole history, and adds the model's answer to it. The first message in the history is a long `developer` message that describes Captain Redbeard and his pirate ship [Salty Gull](https://github.com/emory-courses/nlp-essentials/blob/main/dat/pirate_captain.txt), so that the model can chat with you as the captain:
 
 ```python showLineNumbers
 from openai.types.responses import Response
 
-def developer_message(path: str = 'dat/chronicles_of_narnia.txt', length: int = 6000) -> dict:
+def developer_message(path: str = 'dat/pirate_captain.txt') -> dict:
     with open(path) as fin:
-        story = fin.read()[:length].rsplit('\n', 1)[0]
-
-    content = 'You are a reading assistant. Answer questions using only the story below, in one sentence.\n\n' + story
-    return {'role': 'developer', 'content': content}
+        return {'role': 'developer', 'content': fin.read()}
 
 def reply(client: OpenAI, history: list[dict], message: str) -> Response:
     history.append({'role': 'user', 'content': message})
@@ -73,8 +121,8 @@ def reply(client: OpenAI, history: list[dict], message: str) -> Response:
     return response
 ```
 
-* `developer_message()`: Build the first message, which tells the model what to do and gives it the first 6,000 characters of the story.
-* `reply()`: Add the user's message to the history, send the history, and add the answer to the history as an `assistant` message.
+* L3-5: Build the `developer` message from a text file, which is read as in [Prompt Caching](prompt-caching#prefix).
+* L7-16: `history: list[dict]` annotates a [list](https://docs.python.org/3/tutorial/datastructures.html#more-on-lists) whose items are dictionaries, and `append()` adds an item at the end of the list. The function changes the caller's `history` in place, so the caller does not need to reassign it.
 
 <Run>
 
@@ -83,82 +131,34 @@ history = [developer_message()]
 
 while True:
     message = input('You: ')
-    if not message:
-        break
+    if not message: break
     response = reply(client, history, message)
     print(f'Bot: {response.output_text}')
-    print(response.usage)
 ```
 
-```json
-You: Who are the four children?
-Bot: The four children are Peter, Susan, Edmund, and Lucy.
-ResponseUsage(
-    input_tokens=1406,
-    output_tokens=17,
-    total_tokens=1423,
-    input_tokens_details=InputTokensDetails(cache_write_tokens=1403, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=1403)),
-    output_tokens_details=OutputTokensDetails(reasoning_tokens=0))
-You: Where were they sent?
-Bot: They were sent to the house of an old Professor in the country.
-ResponseUsage(
-    input_tokens=1434,
-    output_tokens=18,
-    total_tokens=1452,
-    input_tokens_details=InputTokensDetails(cache_write_tokens=28, cached_tokens=1403, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=28)),
-    output_tokens_details=OutputTokensDetails(reasoning_tokens=0))
-You: Who is Lucy?
-Bot: Lucy is the youngest of the four children, the sister of Peter, Susan, and Edmund.
-ResponseUsage(
-    input_tokens=1462,
-    output_tokens=23,
-    total_tokens=1485,
-    input_tokens_details=InputTokensDetails(cache_write_tokens=28, cached_tokens=1431, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=28)),
-    output_tokens_details=OutputTokensDetails(reasoning_tokens=0))
+```text
+You: Who is your first mate?
+Bot: Aye, me first mate is Mabel Cutlass. She can tie any knot in the dark, matey!
+You: What does the cook put in the stew?
+Bot: Arr, Old Barnaby puts fish, onions, and a secret spice in the stew. The crew reckons it’s cinnamon, but he won’t say!
+You: Where is the ship going?
+Bot: Aye, the Salty Gull is sailing from Port Royal to Skull Cove, where a chest of silver is said to lie beneath a crooked palm tree, matey!
 You:
 ```
 
 </Run>
 
-* The loop reads a question, prints the answer and its usage, and stops at an empty line.
+* The loop reads a question, prints the answer, and stops at an empty line. [`input()`](https://docs.python.org/3/library/functions.html#input) waits for the user to type a line and returns it as a string. An empty string counts as false, so `if not message:` is true when the user presses Enter without typing anything.
 
-The `input_tokens` of the three turns are 1,406, 1,434 and 1,462.
+<Quiz topic="large_language_models" id="Q14">
 
-<Quiz topic="large_language_models" id="Q13">
-
-**Q13**: If every turn is sent again with each request, how does the cost of a conversation grow as it gets longer?
+**Q14**: Every turn of a conversation sends the whole history again. How does the input cost of each turn, and of the whole conversation, grow as the conversation gets longer?
 
 </Quiz>
-
-## Caching
-
-The long `developer` message is the same in every turn. Sending it again and paying for it each time would be wasteful, so the API does **prompt caching**: it remembers the start of a request, called a **prefix**, and reuses it when a later request begins with exactly the same prefix. Caching is automatic, and it only applies to prefixes of at least 1,024 tokens, which is why the short requests on the other pages always show 0 cached tokens.
-
-The usage above shows the caching in action:
-
-* **Turn 1:** `cache_write_tokens` is 1,403 and `cached_tokens` is 0. Nothing was in the cache yet, so the API saved the prefix. All of it was saved for 30 minutes (`ttl_30m_tokens`), the default lifetime.
-* **Turn 2:** `cached_tokens` is 1,403. The first 1,403 tokens were read from the cache, and `cache_write_tokens` is 28 for the new question and answer that were saved after them.
-* **Turn 3:** `cached_tokens` grows to 1,431, because the prefix now includes the second question and answer.
-
-Cached tokens are cheaper, and saved tokens are more expensive. GPT-6 Luna charges $0.10$ per million tokens for ordinary input, $0.01$ per million for cached input, and $0.125$ per million for tokens written to the cache for 30 minutes. A longer lifetime of 12 hours is also available, at a higher price for writing. The input of each turn splits into three kinds of tokens:
-
-| Turn | `input_tokens` | `cached_tokens` | `cache_write_tokens` | Other input tokens | Input cost with caching (USD) | Input cost without caching (USD) |
-|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 1,406 | 0 | 1,403 | 3 | 0.0001757 | 0.0001406 |
-| 2 | 1,434 | 1,403 | 28 | 3 | 0.0000178 | 0.0001434 |
-| 3 | 1,462 | 1,431 | 28 | 3 | 0.0000181 | 0.0001462 |
-| Total | | | | | 0.0002116 | 0.0004302 |
-
-The first turn costs more with caching, because writing to the cache costs 25% more than ordinary input. From the second turn on, almost all of the history is read from the cache, and after three turns the input cost is about half. The output cost is the same either way.
-
-To make the most of caching:
-
-* Put the stable content first, such as the `developer` message and any reference text, and the part that changes last. OpenAI recommends putting reusable guidance in the first `developer` message, where it can be cached.
-* Append new messages to the history. Changing or removing an earlier message changes the prefix, so the cache cannot be used from that point on.
-* Expect different numbers when you run the example yourself. If you run it again within 30 minutes, even the first turn reads the prefix from the cache.
 
 ## References
 
 1. Source: [src/multi_turn_interactions.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/multi_turn_interactions.py).
 2. [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state), OpenAI documentation.
-3. [Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching), OpenAI documentation.
+3. [More on lists](https://docs.python.org/3/tutorial/datastructures.html#more-on-lists), Python documentation.
+4. [input()](https://docs.python.org/3/library/functions.html#input), Python documentation.

@@ -16,14 +16,14 @@ An **API** (application programming interface) lets your program send a request 
    ```
 
 2. Create an API key on the [OpenAI platform](https://platform.openai.com/api-keys).
-3. Create a file named **.env** in your project's root directory:
+3. Create a file named .env in your project's root directory:
 
    ```bash
    OPENAI_API_KEY=your-key-here
    ```
 
 :::danger
-Your API key is a password that can spend money. Never put it in your code, and never commit **.env** to GitHub. Confirm that `.env` is listed in your **.gitignore**.
+Your API key is a password that can spend money. Never put it in your code, and never commit .env to GitHub. Confirm that .env is listed in your .gitignore.
 :::
 
 ## First Request
@@ -43,7 +43,7 @@ response = client.responses.create(
 )
 ```
 
-* L4: Read the key from **.env** into the environment.
+* L4: Read the key from .env into the environment.
 * L5: Create a client, which finds the key in the environment.
 * L7-10: Send a request with the name of the model and the input text.
 
@@ -80,7 +80,7 @@ The first line is the model's answer, `Hello!`. The second line is `response.usa
 | `input_tokens` | Tokens in your request. A GPT tokenizer splits the 2-word prompt into 3 tokens (`Say`, ` hello`, `.`). The count also includes about 6 fixed tokens added around your text, which makes 9. |
 | `output_tokens` | Tokens the model generated, including any reasoning tokens. A GPT tokenizer splits the answer into 2 tokens (`Hello`, `!`). The count also includes about 4 fixed tokens added around the answer, which makes 6. |
 | `total_tokens` | `input_tokens` + `output_tokens` (9 + 6 = 15). |
-| `input_tokens_details` | A breakdown of the input tokens, mostly about [caching](multi-turn-interactions#caching). All the counts are 0 here because this short, first-time request has nothing to reuse. |
+| `input_tokens_details` | A breakdown of the input tokens, mostly about [caching](prompt-caching). All the counts are 0 here because this short, first-time request has nothing to reuse. |
 | `output_tokens_details` | A breakdown of the output tokens. `reasoning_tokens` counts those spent on [reasoning](reasoning) before the answer, which are billed as output but do not appear in `output_text`. It is 0 in this request. |
 
 The cost of a request is its tokens times the price per token. GPT-6 Luna charges \$0.10 per million input tokens and \$0.50 per million output tokens (see [Price and Context Window](llm-comparisons#price-and-context-window)), so this request costs:
@@ -237,7 +237,8 @@ response = client.responses.parse(
 )
 ```
 
-* L3-6: Define the form of the answer, with the name and the type of each field.
+* L3: Define the form of the answer as a class. `Founding(BaseModel)` means `Founding` _inherits_ from `BaseModel` ([inheritance](https://docs.python.org/3/tutorial/classes.html#inheritance)), so it gets everything Pydantic provides without you writing it, such as building the schema, checking values, and `model_dump()`.
+* L4-6: Define the fields with _type annotations_ ([typing](https://docs.python.org/3/library/typing.html)). `name: str` says the field `name` holds a string. Python itself does not enforce annotations, but Pydantic reads them to build the JSON schema, and to check and convert the values it receives (e.g., `year` must be an integer).
 * L8-12: Send the request with the class as the `text_format`.
 
 <Run>
@@ -275,3 +276,6 @@ Check that `response.status` is `completed` before you read a structured answer.
 1. Source: [src/llm_api.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/llm_api.py).
 2. [Text generation](https://developers.openai.com/api/docs/guides/text), OpenAI documentation.
 3. [Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs), OpenAI documentation.
+4. [Inheritance](https://docs.python.org/3/tutorial/classes.html#inheritance), Python documentation.
+5. [typing: Support for type hints](https://docs.python.org/3/library/typing.html), Python documentation.
+6. [Models](https://docs.pydantic.dev/latest/concepts/models/), Pydantic documentation.

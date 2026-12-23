@@ -62,7 +62,8 @@ Saving the file does not submit it. Commit and push it to your repository with t
 3. Answer Q9 and Q10 from [LLM API](llm-api). (0.5 pts)
 4. Answer Q11 from [Reasoning](reasoning). (0.25 pts)
 5. Answer Q12 from [Prompting](prompting). (0.25 pts)
-6. Answer Q13 from [Multi-turn Interactions](multi-turn-interactions). (0.25 pts)
+6. Answer Q13 from [Prompt Caching](prompt-caching). (0.25 pts)
+7. Answer Q14 from [Multi-turn Interactions](multi-turn-interactions). (0.25 pts)
 
 ## Submission
 

@@ -31,6 +31,10 @@ Here's an overview of self-attention:
 
 Self-attention is a powerful mechanism because it allows the model to focus on different elements of the input sequence depending on the context. This enables the model to capture long-range dependencies, word relationships, and nuances in natural language, making it a crucial innovation in deep learning for NLP and related fields.
 
+:::info
+In a model that generates text, such as GPT, each token attends only to the tokens before it. The key and value vectors of a token therefore do not change when more tokens are added after it, so the model can keep them and reuse them instead of computing them again. This stored set is called the **KV cache**. It speeds up generation, and it is the reason a repeated beginning of a prompt can be read from the cache at a lower price, as explained in [Prompt Caching](/chapters/large_language_models/prompt-caching).
+:::
+
 :::warning
 **Q9**: How does **self-attention** operate given an embedding matrix $$\mathrm{W} \in \mathbb{R}^{n \times d}$$ representing a document, where $$n$$ is the number of words and $$d$$ is the embedding dimension?
 :::

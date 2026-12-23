@@ -24,8 +24,9 @@ def clear_prompt(client: OpenAI, text: str) -> str:
 text = 'The sales meeting will now be held on Friday at 2 pm in the large conference room on the third floor, since the meeting originally set for Monday morning had to be postponed because of the annual safety training, which will run all day on Monday, and in preparation for it every member of the sales team is asked to send their updated figures for the third quarter to Maria by the end of the day on Wednesday.'
 ```
 
-* L2: `ask()` sends the prompt as the `input` and returns `output_text`, using the `client` from [LLM API](llm-api).
-* L5: A string that starts with `f` is an [**f-string**](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals) (formatted string literal). Each `{...}` is replaced by the value of the expression inside it, so `{text}` becomes the text to summarize. The prompt is built from a template, and the same function works for any text.
+* L1: `client: OpenAI` and `prompt: str` are [type annotations](https://docs.python.org/3/tutorial/controlflow.html#function-annotations) on the parameters, and `-> str` annotates the value the function returns. They tell the reader what goes in and what comes out, but Python does not enforce them, and [LLM API](llm-api#pydantic) uses the same idea for the fields of a class.
+* L2: `ask()` sends the prompt as the `input` and returns `output_text`.
+* L5: A string that starts with `f` is an [f-string](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals) (formatted string literal). Each `{...}` is replaced by the value of the expression inside it, so `{text}` becomes the text to summarize. The prompt is built from a template, and the same function works for any text.
 * L8: The `f` prefix is needed, otherwise `{text}` is sent as literal text. `\n\n` is a blank line that separates the instruction from the text.
 
 Run each prompt on it:
@@ -119,7 +120,7 @@ Timeline: Tue evening: study session, room 204 | Wed: exam | Mon: grades posted
 '''
 ```
 
-* L1: `shots` is `''` by [default](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values), so `timeline_prompt(client, text)` is a zero-shot prompt and passing examples makes it few-shot.
+* L1: A parameter with a [default value](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values) is optional: if the caller leaves it out, Python uses the default. `shots` is `''` by default, so `timeline_prompt(client, text)` is a zero-shot prompt, and passing examples makes it few-shot.
 * L2: The question ends at `Timeline:` so that the model's next words are the timeline.
 * L4-10: Each example is written in the same `<text>` / `Timeline:` form as the question.
 
@@ -169,3 +170,4 @@ The few-shot prompt does not guarantee a clean answer: the model repeated the la
 3. [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165), Brown et al., NeurIPS 2020.
 4. [Formatted string literals](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals), Python documentation.
 5. [Default argument values](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values), Python documentation.
+6. [Function annotations](https://docs.python.org/3/tutorial/controlflow.html#function-annotations), Python documentation.

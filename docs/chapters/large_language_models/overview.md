@@ -16,5 +16,6 @@ This chapter requires no background in natural language processing or machine le
 * [LLM API](llm-api)
 * [Reasoning](reasoning)
 * [Prompting](prompting)
+* [Prompt Caching](prompt-caching)
 * [Multi-turn Interactions](multi-turn-interactions)
 * [Homework](homework)
