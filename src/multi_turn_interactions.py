@@ -37,14 +37,6 @@ def pirate_conversation(client: OpenAI) -> Response:
     )
 
 
-def stored_conversation(client: OpenAI) -> list[Response]:
-    # The API stores each exchange, so every request sends only the new message and the previous id
-    first = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input=[{'role': 'developer', 'content': 'You are a pirate.'}, {'role': 'user', 'content': 'Say hello.'}])
-    second = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say goodbye.', previous_response_id=first.id)
-    third = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say thank you.', previous_response_id=second.id)
-    return [first, second, third]
-
-
 def developer_message(path: str = 'dat/pirate_captain.txt') -> dict:
     with open(path) as fin:
         return {'role': 'developer', 'content': fin.read()}
@@ -62,6 +54,14 @@ def reply(client: OpenAI, history: list[dict], message: str) -> Response:
     return response
 
 
+def stored_conversation(client: OpenAI) -> list[Response]:
+    # The API stores each exchange, so every request sends only the new message and the previous id
+    first = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input=[{'role': 'developer', 'content': 'You are a pirate.'}, {'role': 'user', 'content': 'Say hello.'}])
+    second = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say goodbye.', previous_response_id=first.id)
+    third = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say thank you.', previous_response_id=second.id)
+    return [first, second, third]
+
+
 if __name__ == '__main__':
     # The client reads OPENAI_API_KEY from the environment
     load_dotenv()
@@ -71,13 +71,13 @@ if __name__ == '__main__':
     print(response.output_text)
     print(response.usage.input_tokens)
 
-    for response in stored_conversation(client):
-        print(response.output_text)
-        print(response.usage.input_tokens)
-
     history = [developer_message()]
     while True:
         message = input('You: ')
         if not message: break
         response = reply(client, history, message)
         print(f'Bot: {response.output_text}')
+
+    for response in stored_conversation(client):
+        print(response.output_text)
+        print(response.usage.input_tokens)

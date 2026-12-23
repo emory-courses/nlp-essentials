@@ -90,6 +90,9 @@ The answer box appears only on your local course site, not on the public one. If
 5. Verify your submission:
    1. Visit your GitHub repository in a web browser.
    2. Confirm that all files are properly present and contain the correct content.
+6. Submit the URL of your repository (`https://github.com/USERNAME/nlp-essentials`) on Canvas, so that we can match it to your name. Without it, we cannot grade your work, and you will receive 0 for this homework.
+
+Once your homework is graded, your results are added to your GitHub repository as **results/hw0.md**, with the score and feedback for each item. Click `[Sync Changes]` in VS Code to download the file.
 
 ## Rubric
 

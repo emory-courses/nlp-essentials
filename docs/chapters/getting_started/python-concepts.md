@@ -8,7 +8,7 @@ This page lists the Python concepts beyond the basics that the book explains, in
 
 ## Large Language Models
 
-* **[LLM API](../large_language_models/llm-api#pydantic)**: [Inheritance](https://docs.python.org/3/tutorial/classes.html#inheritance), [Type annotations](https://docs.python.org/3/library/typing.html)
+* **[Structured Output](../large_language_models/structured-output#pydantic)**: [Inheritance](https://docs.python.org/3/tutorial/classes.html#inheritance), [Type annotations](https://docs.python.org/3/library/typing.html)
 * **[Reasoning](../large_language_models/reasoning)**: [List comprehensions](https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions)
 * **[Prompting](../large_language_models/prompting)**: [Function annotations](https://docs.python.org/3/tutorial/controlflow.html#function-annotations), [f-strings](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals), [Default argument values](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values)
 * **[Prompt Caching](../large_language_models/prompt-caching)**: [Reading files](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files), [Context managers](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement), [Format specifications](https://docs.python.org/3/library/string.html#formatspec)

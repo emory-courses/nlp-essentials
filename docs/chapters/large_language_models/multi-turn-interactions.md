@@ -5,7 +5,7 @@ status: done
 
 # Multi-turn Interactions
 
-The model keeps no memory between requests. A **multi-turn interaction** is a conversation in which you keep the list of messages so far and send all of it with every request.
+A **multi-turn interaction** is a conversation in which each request builds on the earlier turns. The model keeps no memory between requests, so the earlier turns must be included every time, either by your program or by the API.
 
 ## Roles
 
@@ -44,59 +44,7 @@ Thank ye, matey!
 
 </Run>
 
-* The model answers in the pirate voice that the first message set, and `input_tokens` counts every message that was sent.
-
-## Stored Responses
-
-The API can also keep the conversation for you. Pass the `id` of an earlier response as `previous_response_id`, and the API puts the stored turns before the new message:
-
-```python showLineNumbers
-first = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input=[{'role': 'developer', 'content': 'You are a pirate.'}, {'role': 'user', 'content': 'Say hello.'}])
-second = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say goodbye.', previous_response_id=first.id)
-third = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say thank you.', previous_response_id=second.id)
-```
-
-* L1: The first request is stored by the API, and its response has an `id`.
-* L2-3: Each later request sends only the new message and the `id` of the previous response, not the earlier turns. The API follows the chain of ids back to the first request, so the third request includes both earlier turns.
-
-<Run>
-
-```python
-for response in (first, second, third):
-    print(response.output_text)
-    print(response.usage.input_tokens)
-```
-
-```text
-Ahoy there! 👋
-18
-Fair winds and goodbye, matey! 🏴‍☠️
-38
-Thank ye kindly, matey! 🏴‍☠️
-68
-```
-
-</Run>
-
-* The model keeps the pirate voice from the first turn, although the later requests did not contain it.
-* The last `input_tokens` is comparable to the 59 of the request above, which sent all the turns itself, because the third request includes the turns stored before it. The difference comes from the wording of the model's own earlier replies.
-
-:::info
-Stored responses save code, not cost. They are billed like turns you send yourself, and with reasoning on they can cost more: the stored turns include the model's reasoning, which is billed as input, while a history that keeps only `output_text` does not.
-:::
-
-## Developer vs. Instructions
-
-Both give the model guidance, but they differ in what happens after the request:
-
-| | Developer message | Instructions |
-|---|---|---|
-| Where | The first message in `input` | A parameter of the request |
-| Stored chain | Stored with the turns, so every later turn includes it | Not stored, so each request must send it again |
-| Changing it | Fixed once the chain starts | Can differ from request to request |
-| Caching | Cached as part of the [prefix](prompt-caching) | Cached as part of the prefix, as long as it stays the same |
-
-Use a `developer` message for guidance that applies to the whole conversation, and `instructions` for a single request or for guidance that changes between turns.
+The model answers in the pirate voice that the first message set, and `input_tokens` counts every message that was sent.
 
 ## History
 
@@ -148,11 +96,61 @@ You:
 
 </Run>
 
-* The loop reads a question, prints the answer, and stops at an empty line. [`input()`](https://docs.python.org/3/library/functions.html#input) waits for the user to type a line and returns it as a string. An empty string counts as false, so `if not message:` is true when the user presses Enter without typing anything.
+The loop reads a question, prints the answer, and stops at an empty line. [`input()`](https://docs.python.org/3/library/functions.html#input) waits for the user to type a line and returns it as a string. An empty string counts as false, so `if not message:` is true when the user presses Enter without typing anything.
+
+## Stored Responses
+
+The API can also keep the conversation for you. Pass the `id` of an earlier response as `previous_response_id`, and the API puts the stored turns before the new message:
+
+```python showLineNumbers
+first = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input=[{'role': 'developer', 'content': 'You are a pirate.'}, {'role': 'user', 'content': 'Say hello.'}])
+second = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say goodbye.', previous_response_id=first.id)
+third = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}, input='Now say thank you.', previous_response_id=second.id)
+```
+
+* L1: The first request is stored by the API, and its response has an `id`.
+* L2-3: Each later request sends only the new message and the `id` of the previous response, not the earlier turns. The API follows the chain of ids back to the first request, so the third request includes both earlier turns.
+
+<Run>
+
+```python
+for response in (first, second, third):
+    print(response.output_text)
+    print(response.usage.input_tokens)
+```
+
+```text
+Ahoy there! 👋
+18
+Fair winds and goodbye, matey! 🏴‍☠️
+38
+Thank ye kindly, matey! 🏴‍☠️
+68
+```
+
+</Run>
+
+* The model keeps the pirate voice from the first turn, although the later requests did not contain it.
+* The last `input_tokens` is comparable to the 59 of the request in [Roles](#roles), which sent all the turns itself, because the third request includes the turns stored before it. The difference comes from the wording of the model's own earlier replies.
+
+Stored responses save code, not cost. They are billed like turns you send yourself, and with reasoning on they can cost more: the stored turns include the model's reasoning, which is billed as input, while a history that keeps only `output_text` does not.
+
+## Developer vs. Instructions
+
+Both give the model guidance, but they differ in what happens after the request:
+
+| | Developer message | Instructions |
+|---|---|---|
+| Where | The first message in `input` | A parameter of the request |
+| Stored chain | Stored with the turns, so every later turn includes it | Not stored, so each request must send it again |
+| Changing it | Fixed once the chain starts | Can differ from request to request |
+| Caching | Cached as part of the [prefix](prompt-caching) | On GPT-6 Luna, cached as part of the prefix as long as it stays the same; on GPT-6.2 and later models, never cached |
+
+Use a `developer` message for guidance that applies to the whole conversation, and `instructions` for a single request or for guidance that changes between turns.
 
 <Quiz topic="large_language_models" id="Q14">
 
-**Q14**: Every turn of a conversation sends the whole history again. How does the input cost of each turn, and of the whole conversation, grow as the conversation gets longer?
+**Q14**: Every turn of a conversation includes the whole history again. How does the input cost of each turn, and of the whole conversation, grow as the conversation gets longer? Use the example from class.
 
 </Quiz>
 

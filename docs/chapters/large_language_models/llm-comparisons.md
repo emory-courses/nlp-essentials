@@ -1,5 +1,6 @@
 ---
 title: LLM Comparisons
+status: done
 ---
 
 # LLM Comparisons
@@ -8,20 +9,18 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import ScatterChart from '@site/src/components/ScatterChart';
 
-Many LLMs are available, and no single one is best for every purpose.
+Many LLMs are available, and no single one is best for every purpose. Choosing one is a trade-off among capability, price, and **context window**, the most tokens that a model can handle in one request, including its output.
 
-:::info
-The model names and prices on this page were recorded on **December 16, 2026**, and the benchmark data comes from Epoch AI's December 16 update. They change often; check the linked sources for current values.
+:::tip
+The model names and prices on this page were recorded on December 24, 2026, and the benchmark data comes from Epoch AI's December 16 update. They change often; check the linked sources for current values.
 :::
 
 ## Closed and Open-Weight Models
 
+LLMs fall into two kinds, depending on whether the provider lets you have the model itself:
+
 * A **closed** model is used through its provider's service. Examples are [GPT](https://developers.openai.com/api/docs/models) (OpenAI), [Claude](https://platform.claude.com/docs/en/about-claude/models/overview) (Anthropic), and [Gemini](https://aistudio.google.com/docs/models) (Google).
 * An **open-weight** model can be downloaded and run on your own hardware. Examples include [Qwen](https://github.com/QwenLM) (Alibaba), [Gemma](https://ai.google.dev/gemma) (Google), [GPT-OSS](https://openai.com/open-models/) (OpenAI), and [Llama](https://www.llama.com/) (Meta).
-
-:::info
-An open-weight model is not necessarily open-source. The weights are released, but the training data, training code, or license terms may not be.
-:::
 
 Neither kind is better in general. Each trades strengths against costs.
 
@@ -35,9 +34,14 @@ Neither kind is better in general. Each trades strengths against costs.
 
 A common approach is to prototype with a closed model, then move to an open-weight one if privacy, cost at scale, or control becomes the deciding factor.
 
+:::info
+An open-weight model is not necessarily open-source; the weights are released, but the training data, training code, or license terms may not be.
+A fine-tuned model is an existing model that has been trained further on data for a specific task.
+:::
+
 <Quiz topic="large_language_models" id="Q7">
 
-**Q7**: For what kinds of experiments would you choose an open-weight model over a closed one, and vice versa, from the research perspective?
+**Q7**: Describe one research experiment that is possible only with an open-weight model, and one for which a closed model is the better choice even though its results may not be reproducible. Explain why. Use the example from class.
 
 </Quiz>
 
@@ -52,15 +56,17 @@ Providers charge by the token, with separate prices for input and output. The ta
 | OpenAI | GPT-6.1 Terra | 1.00 | 5.00 | 1.05M |
 | OpenAI | GPT-6 Luna | 0.10 | 0.50 | 1.05M |
 | Anthropic | Claude Fable 5.2 | 8.00 | 40.00 | 1M |
-| Anthropic | Claude Opus 5.5 | 4.00 | 20.00 | 1M |
-| Anthropic | Claude Sonnet 5.5 | 2.00 | 10.00 | 1M |
-| Anthropic | Claude Haiku 5.5 | from 0.10 | from 0.50 | 1M |
+| Anthropic | Claude Opus 5.6 | 4.00 | 20.00 | 1M |
+| Anthropic | Claude Sonnet 5.6 | 2.00 | 10.00 | 1M |
+| Anthropic | Claude Haiku 5.5 | 0.10 | 0.50 | 1M |
 | Google | Gemini 4 Carbon | 4.00 | 20.00 | 1M |
 | Google | Gemini 4 Neon | 3.00 | 15.00 | 1M |
 | Google | Gemini 4 Hydrogen | 1.50 | 7.50 | 1M |
 | Google | Gemini 3.8 Flash | 0.75 | 3.75 | (not listed) |
 
 Sources: [OpenAI](https://developers.openai.com/api/docs/pricing), [Anthropic](https://platform.claude.com/docs/en/about-claude/models/overview), [Google](https://aistudio.google.com/docs/pricing). The Gemini 3.8 Flash price is scheduled to double on January 1, 2027.
+
+Some models charge more for long inputs. Claude Haiku 5.5 costs 0.50 (input) and 2.50 (output) when the input is over 100,000 tokens, and the OpenAI models cost twice as much for input and 1.5 times as much for output when the input is over 272,000 tokens.
 
 ## Benchmarks
 
@@ -96,20 +102,20 @@ Each chart shows one dot per model at the date it was released; hover over a dot
 </TabItem>
 </Tabs>
 
-The charts use data from [Epoch AI](https://epoch.ai/data) (CC BY 4.0). The leader differs from one tab to the next. Each dot is the model's best score across the settings Epoch tested. A higher reasoning effort typically uses more tokens, so the best score is often the most expensive one to get; compare it with the prices above.
+The charts use data from [Epoch AI](https://epoch.ai/data) (CC BY 4.0). Not every model in the price table has a score on every tab. Each dot is the model's best score across the settings Epoch tested, which is often the most expensive one to get; compare it with the prices above.
 
 ## Reading a Benchmark
 
 Before trusting a score, ask:
 
-1. **What is tested?** A high score on puzzles says little about writing a polite email. This is why the leader changes from tab to tab above.
+1. **What is tested?** A high score on puzzles says little about writing a polite email. This is why the leader is not the same on every tab above.
 2. **How is it scored?** Exact-match answers, human votes, and model-graded answers have different weaknesses.
 3. **Could the model have seen the test?** Public questions can end up in training data.
-4. **What did it cost?** A small gain may not justify a much higher price. The scores in the charts are each model's best, which may need the most expensive setting.
+4. **What did it cost?** A small gain may not justify a much higher price.
 5. **Is the difference large enough to matter?** Close scores may reverse on another day. On the Science tab, the top seven models are within one point of each other, so the benchmark can no longer tell them apart.
 
 <Quiz topic="large_language_models" id="Q8">
 
-**Q8**: A startup is building a tool that reads a bug report and proposes a code fix. It will handle 50,000 requests a month through a closed model's API, and each request sends about 20,000 input tokens (the report plus the relevant source files) and gets back about 1,000 output tokens. The monthly model budget is $1,500, the service will run all of 2027, and the team can afford to pay for only one model. Using the prices and charts on this page, which model would you choose? Justify your choice by considering the task, the benchmark that fits it, the estimated monthly cost, and the risks in your estimate, and say what you would test before committing.
+**Q8**: A startup is building a tool that reads a bug report and proposes a code fix. It will handle 50,000 requests a month through a closed model's API, and each request sends about 20,000 input tokens (the report plus the relevant source files) and gets back about 1,000 output tokens. The monthly model budget is \$1,500, the service will run all of 2027, and the team can afford to pay for only one model. Using the prices and charts on this page, which model would you choose? Justify your choice by considering the task, the benchmark that fits it, the estimated monthly cost, and the risks in your estimate, and say what you would test before committing. Use the example from class.
 
 </Quiz>

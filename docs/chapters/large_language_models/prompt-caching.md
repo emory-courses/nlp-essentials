@@ -56,24 +56,24 @@ for question in questions:
 
 </Run>
 
-* `:>6` after a value in an f-string is a [format specification](https://docs.python.org/3/library/string.html#formatspec): it right-aligns the value in a field of 6 characters, so the columns line up. The header uses `write` for `cache_write_tokens`.
+`:>6` after a value in an f-string is a [format specification](https://docs.python.org/3/library/string.html#formatspec): it right-aligns the value in a field of 6 characters, so the columns line up. The header uses `write` for `cache_write_tokens`.
 
 The numbers show the caching in action:
 
-* **Request 1:** `cache_write_tokens` is 1,071 and `cached_tokens` is 0. Nothing was in the cache yet, so the API saved the prefix for 30 minutes, the default lifetime.
-* **Requests 2 and 3:** `cached_tokens` is 1,061, so almost all of the instructions were read from the cache although the questions differ. The count is slightly below the 1,071 written, because the API matches a saved prefix only at certain boundaries, and the few tokens after the last boundary are written again.
+* **Request 1:** `cache_write_tokens` is 1,071 and `cached_tokens` is 0. Nothing was in the cache yet, so the API saved the input up to the end of the question.
+* **Requests 2 and 3:** `cached_tokens` is 1,061, so all of the instructions were read from the cache although the questions differ. The 13 and 10 tokens in `cache_write_tokens` are the new questions, which the API also saves in case a later request begins with the same instructions and question.
 
-Expect different numbers when you run the example yourself. If you run it again within the lifetime of the saved prefix, 30 minutes by default, even the first request reads the prefix from the cache.
+Expect different numbers when you run the example yourself. If you run it again while the prefix is still saved, even the first request reads the prefix from the cache.
+
+The instructions are the prefix here only because they come first in the request. A prefix is simply the beginning of the request, whatever it contains, but it must end where a message ends: changing any part of the instructions means that none of them are reused. It can also extend into later messages, as in a [conversation](multi-turn-interactions).
 
 :::info
-
-The instructions are the prefix here only because they come first in the request. A prefix is simply the beginning of the request, whatever it contains: it can be shorter than the instructions, or extend into later messages, as in a [conversation](multi-turn-interactions).
-
+Where the instructions go depends on the model. GPT-6 Luna puts `instructions` before the `input`, but GPT-6.2 and later models put them after it, where they are never cached. For those models, send the long text as a `developer` message at the start of the `input` instead (see [Roles](multi-turn-interactions#roles)).
 :::
 
 ## Lifetime
 
-A saved prefix is kept for 30 minutes by default. This lifetime is called the **TTL** (time to live), and it can be set to 12 hours at a higher price for writing:
+A saved prefix is kept for at least 30 minutes by default, and every request that reads it renews the 30 minutes. This lifetime is called the **TTL** (time to live), and it can be set to 12 hours at a higher price for writing:
 
 ```python showLineNumbers
 response = client.responses.create(
@@ -86,7 +86,7 @@ response = client.responses.create(
 )
 ```
 
-* L3: The new first line changes the start of the instructions, so the API writes a new prefix instead of reading the saved one.
+* L3: Use a slightly different version of the persona from the one above.
 * L7: `prompt_cache_options` sets the TTL to `'12h'`. The default is `'30m'`.
 
 The run prints how the written tokens are split by lifetime:
@@ -103,7 +103,7 @@ InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=1078, ttl_30m_tokens=0)
 
 </Run>
 
-* All 1,078 written tokens are counted in `ttl_12h_tokens`. Without `prompt_cache_options`, they would be counted in `ttl_30m_tokens`.
+All 1,078 written tokens are counted in `ttl_12h_tokens`. Without `prompt_cache_options`, they would be counted in `ttl_30m_tokens`.
 
 ## Cost
 
@@ -129,13 +129,13 @@ The table below applies the equation to the three requests under each lifetime, 
 | 3 | 1,074 | 1,061 | 10 | 3 | \$0.0000122 | \$0.0000134 | \$0.0001074 |
 | Total | | | | | \$0.0001589 | \$0.0002956 | \$0.0003225 |
 
-* **Input**, **Cached**, **C-Write** and **Other** are the token counts defined above. **30m**, **12h** and **None** are the input costs with a 30-minute cache, a 12-hour cache, and no caching.
+**Input**, **Cached**, **C-Write** and **Other** are the token counts defined above. **30m**, **12h** and **None** are the input costs with a 30-minute cache, a 12-hour cache, and no caching.
 
-The first request costs more with caching, because writing to the cache costs 25% more than ordinary input for 30 minutes and 150% more for 12 hours. From the second request on, almost all of the instructions are read from the cache, and after three requests the 30-minute input cost is about half. The 12-hour cost is barely below no caching, because its writes cost twice as much, so it pays off only when the same prefix is reused over longer gaps or many more requests. The output cost is the same either way.
+The first request costs more with caching, because writing to the cache costs 25% more than ordinary input for 30 minutes and 150% more for 12 hours. From the second request on, the instructions are read from the cache, and after three requests the 30-minute input cost is about half. The 12-hour cost is barely below no caching, because its writes cost twice as much as the 30-minute ones. It is worth paying only when more than 30 minutes can pass between requests, since frequent requests keep renewing the 30-minute cache. The output cost is the same either way.
 
 <Quiz topic="large_language_models" id="Q13">
 
-**Q13**: Your instructions start with the line "The time is 14:03.", followed by 2,000 tokens of fixed text, and you send a request with these instructions every minute. Why do you get almost no cached tokens, and what would you change to get them?
+**Q13**: An assistant answers students' questions about a long course handbook. Each request contains the student's name and major, today's date, the handbook, the rules for answering, and the question. In what order would you put them to save the most with prompt caching, and why? Use the example from class.
 
 </Quiz>
 

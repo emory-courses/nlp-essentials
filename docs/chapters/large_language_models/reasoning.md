@@ -68,7 +68,7 @@ ResponseUsage(
 
 </Run>
 
-There are no reasoning tokens, so the request is cheap, but this time the answer is wrong: $(17 \times 24 - 9) / 13 = 399 / 13 \approx 30.69$, not $435 / 13$. Reasoning helps with harder problems.
+There are no reasoning tokens, so the request is cheap, but this time the answer is wrong: $435 / 13$ instead of $399 / 13$. Reasoning helps with harder problems.
 
 <!-- :::info
 GPT-6 Luna rejects `temperature` and `top_p` unless the effort is `none`. [Sampling](/chapters/decoding_strategies/sampling) explains what they do.
@@ -113,9 +113,7 @@ ResponseUsage(
 
 The request is `incomplete` because of `max_output_tokens`, and `output_text` is empty: the limit was used up by reasoning before the model wrote the answer. Always check the status, and leave room for reasoning when you set the limit.
 
-:::tip
-An incomplete response still uses tokens, and you pay for them, even though it gives no answer. Here, `usage` counts all 16 output tokens as reasoning. Check the usage page on the [OpenAI platform](https://platform.openai.com/usage) to see what you were charged.
-:::
+An incomplete response is not free: you pay for the 16 reasoning tokens even though you get no answer. The usage page on the [OpenAI platform](https://platform.openai.com/usage) shows what you were charged.
 
 ## Summary
 
@@ -160,7 +158,7 @@ ResponseUsage(
 
 </Run>
 
-The summary is a short description of the reasoning, written by the model. The full reasoning is not available. The `summary` value can be `'auto'`, `'concise'`, or `'detailed'`; without it, no summary is returned. A summary is not guaranteed: for a very simple request like the earlier calculation, the summary may come back empty.
+The summary is a short description of the reasoning, written by the model. The full reasoning is not available. The `summary` value can be `'auto'`, `'concise'`, or `'detailed'`; without it, no summary is returned. A summary is not guaranteed: it may come back empty, for example when the model reasons very little.
 
 To compare, change `'low'` to `'high'` and run the same code:
 
@@ -198,7 +196,7 @@ Without reasoning, the model is the cheapest, but it was wrong in 6 of 10 reques
 
 <Quiz topic="large_language_models" id="Q11">
 
-**Q11**: A reasoning model can give different answers to the same request, which makes it hard to use in production or in research that must be replicated. Name three ways to make its output more stable.
+**Q11**: For what kind of task would you turn reasoning off, and for what kind would you use a high effort? Give an example of each, and explain your choice. Use the example from class.
 
 </Quiz>
 

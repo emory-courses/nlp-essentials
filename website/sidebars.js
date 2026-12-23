@@ -34,6 +34,7 @@ const sidebars = {
         'chapters/large_language_models/llm-foundations',
         'chapters/large_language_models/llm-comparisons',
         'chapters/large_language_models/llm-api',
+        'chapters/large_language_models/structured-output',
         'chapters/large_language_models/reasoning',
         'chapters/large_language_models/prompting',
         'chapters/large_language_models/prompt-caching',
