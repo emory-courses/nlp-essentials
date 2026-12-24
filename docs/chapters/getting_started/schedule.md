@@ -13,9 +13,9 @@ status: done
 | 01/18 | Martin Luther King Day |  |  |
 | 01/20 | (continue) |  |  |
 | 01/25 | (continue) | [Homework 1](/chapters/large_language_models/homework) |  |
-| 01/27 | [Tokenization](/chapters/text_processing/overview) |  | [Project Ideas](/projects/activities/project-ideas) |
+| 01/27 | [Tokenization](/chapters/tokenization/overview) |  | [Project Ideas](/projects/activities/project-ideas) |
 | 02/01 | (continue) |  |  |
-| 02/03 | (continue) | [Homework 2](/chapters/text_processing/homework) |  |
+| 02/03 | (continue) | [Homework 2](/chapters/tokenization/homework) |  |
 | 02/08 | [Language Models](/chapters/language_models/overview) |  | [Team Formation](/projects/activities/team-formation) |
 | 02/10 | (continue) |  |  |
 | 02/15 | (continue) | [Homework 3](/chapters/language_models/homework) |  |

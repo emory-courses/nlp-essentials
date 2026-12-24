@@ -181,7 +181,7 @@ ResponseUsage(
 
 The answer is the same, but the model used 78 reasoning tokens instead of 41.
 
-## Choosing an Effort Level
+## Effort and Cost
 
 A higher effort makes the model write more reasoning tokens, which are billed as output. To see whether this is worth it, we sent the same request 10 times at each effort level. An answer counts as correct if it equals 399 / 13, or about 30.69, even when written as a fraction.
 
@@ -196,7 +196,7 @@ Without reasoning, the model is the cheapest, but it was wrong in all 10 request
 
 <Quiz hw="hw1" id="Q11">
 
-**Q11** (0.2 pts): For what kind of task would you turn reasoning off, and for what kind would you use a high effort? Give an example of each, and explain your choice. Use the example from class.
+**Q11** (0.2 pts): For what kind of task would you turn reasoning off, and for what kind would you use a high effort? Give an example of each, and explain your choice.
 
 </Quiz>
 

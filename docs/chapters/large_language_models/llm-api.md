@@ -68,7 +68,7 @@ ResponseUsage(
 
 </Run>
 
-The first line is the model's answer, `Hello!`. The second line is `response.usage`. Notice that the one-word answer is counted as 6 output tokens, and the two-word input as 9 input tokens. The usage counts [tokens](/chapters/text_processing/overview), the units the model reads and writes:
+The first line is the model's answer, `Hello!`. The second line is `response.usage`. Notice that the one-word answer is counted as 6 output tokens, and the two-word input as 9 input tokens. The usage counts [tokens](/chapters/tokenization/overview), the units the model reads and writes:
 
 | Field | What it counts |
 |---|---|
@@ -123,7 +123,7 @@ The model answers in character, as the instructions asked. The input is 18 token
 
 <Quiz hw="hw1" id="Q9">
 
-**Q9** (0.2 pts): Sending "You are a pirate. Say hello." as the `input` would likely get a greeting similar to the one above. Why should an application still put "You are a pirate." in the `instructions`? Use the example from class.
+**Q9** (0.2 pts): Sending "You are a pirate. Say hello." as the `input` would likely get a greeting similar to the one above. Why should an application still put "You are a pirate." in the `instructions`?
 
 </Quiz>
 

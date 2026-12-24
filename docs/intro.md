@@ -20,7 +20,7 @@ Learning assessment combines concept quizzes to reinforce theoretical understand
 
 1. [Getting Started](chapters/getting_started/overview)
 1. [Large Language Models](chapters/large_language_models/overview)
-1. [Tokenization](chapters/text_processing/overview)
+1. [Tokenization](chapters/tokenization/overview)
 1. [Language Models](chapters/language_models/overview)
 1. [Decoding Strategies](chapters/decoding_strategies/overview)
 1. [Vector Space Models](chapters/vector_space_models/overview)

@@ -13,7 +13,7 @@ This page follows one sentence, "_The students brainstormed trailblazing ideas._
 
 ## Text into Tokens {#text-into-tokens}
 
-<span className="chapter-tag">[→ Tokenization](/chapters/text_processing/overview)</span>
+<span className="chapter-tag">[→ Tokenization](/chapters/tokenization/overview)</span>
 
 The pieces that a language model reads are not necessarily words. They are **tokens**, which can be words, pieces of words (subwords), or punctuation marks. For example, our sentence can be split as follows:
 
@@ -23,7 +23,7 @@ Tokens are learned from how often characters appear next to each other in a larg
 
 <Quiz hw="hw1" id="Q1">
 
-**Q1** (0.2 pts): What are the benefits of splitting text into tokens like these instead of using whole words? Use the example from class.
+**Q1** (0.2 pts): What are the benefits of splitting text into tokens like these instead of using whole words?
 
 </Quiz>
 
@@ -39,7 +39,7 @@ A model built this way is called an **n-gram model**. It works well for short ph
 
 <Quiz hw="hw1" id="Q2">
 
-**Q2** (0.1 pts): Apart from LLMs generating text, in what everyday applications is next-word prediction useful? Use the example from class.
+**Q2** (0.1 pts): Apart from LLMs generating text, in what everyday applications is next-word prediction useful?
 
 </Quiz>
 
@@ -60,7 +60,7 @@ The probability of a sequence is the product of the probabilities of its tokens.
 
 <Quiz hw="hw1" id="Q3">
 
-**Q3** (0.2 pts): Is the most probable text always the most desirable output? Why or why not? Use the example from class.
+**Q3** (0.2 pts): Is the most probable text always the most desirable output? Why or why not?
 
 </Quiz>
 
@@ -76,7 +76,7 @@ Sentences that share more words are mapped to points that are closer together, s
 
 <Quiz hw="hw1" id="Q4">
 
-**Q4** (0.2 pts): Why is it more challenging to represent text as numbers than to represent images or lab test results as numbers? Use the example from class.
+**Q4** (0.2 pts): Why is it more challenging to represent text as numbers than to represent images or lab test results as numbers?
 
 </Quiz>
 
@@ -94,7 +94,7 @@ As a result, words used in similar contexts end up close to each other, and a wo
 
 <Quiz hw="hw1" id="Q5">
 
-**Q5** (0.2 pts): Apart from placing similar words close together, what are the benefits of embeddings over vectors of ones and zeros like those above? Use the example from class.
+**Q5** (0.2 pts): Apart from placing similar words close together, what are the benefits of embeddings over vectors of ones and zeros like those above?
 
 </Quiz>
 
@@ -112,7 +112,7 @@ Early encoder-decoder models read one token at a time and squeezed the whole inp
 
 <Quiz hw="hw1" id="Q6">
 
-**Q6** (0.2 pts): Why are GPUs preferred over CPUs for computing connections like the ones in the figure above? Use the example from class.
+**Q6** (0.2 pts): Why are GPUs preferred over CPUs for computing connections like the ones in the figure above?
 
 </Quiz>
 

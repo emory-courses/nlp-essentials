@@ -15,7 +15,7 @@ points:
 2. How did the embedding representation facilitate the adaption of **Neural Networks** in Natural Language Processing? (1 pt)
 3. How are embedding representations for **Natural Language Processing** fundamentally different from ones for **Computer Vision**? (1 pt)
 4. The **EM algorithm** stands as a classic method in unsupervised learning. What are the advantages of **unsupervised learning** over supervised learning, and which tasks align well with unsupervised learning? (1 pt)
-5. What are the disadvantages of using **BPE-based tokenization** instead of [rule-based tokenization](/chapters/text_processing/tokenization)? What are the potential issues with the implementation of BPE above? (1 pt)
+5. What are the disadvantages of using **BPE-based tokenization** instead of [rule-based tokenization](/chapters/tokenization/word-based-tokenization)? What are the potential issues with the implementation of BPE above? (1 pt)
 6. How does each hidden state $$h_i$$ in a RNN encode information relevant to **sequence tagging** tasks? (0.5 pts)
 7. In **text classification** tasks, what specific information is captured by the final hidden state $$h_n$$ of a RNN? (0.5 pts)
 8. What are the advantages and limitations of implementing **bidirectional RNNs** for text classification and sequence tagging tasks? (1 pt)

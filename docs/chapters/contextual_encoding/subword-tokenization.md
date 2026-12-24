@@ -4,7 +4,7 @@ title: Subword Tokenization
 
 # Subword Tokenization
 
-**Byte Pair Encoding** (BPE) is a data compression algorithm that is commonly used in the context of subword tokenization for [neural language models](/chapters/distributional_semantics/neural-language-models). BPE [tokenizes](/chapters/text_processing/tokenization) text into smaller units, such as subword pieces or characters, to handle out-of-vocabulary words, reduce vocabulary size, and enhance the efficiency of language models.
+**Byte Pair Encoding** (BPE) is a data compression algorithm that is commonly used in the context of subword tokenization for [neural language models](/chapters/distributional_semantics/neural-language-models). BPE [tokenizes](/chapters/tokenization/word-based-tokenization) text into smaller units, such as subword pieces or characters, to handle out-of-vocabulary words, reduce vocabulary size, and enhance the efficiency of language models.
 
 ## Algorithm
 
@@ -101,7 +101,7 @@ bpe_vocab(word_counts, 10)
 ```
 
 :::warning
-**Q5**: What are the disadvantages of using **BPE-based tokenization** instead of [rule-based tokenization](/chapters/text_processing/tokenization)? What are the potential issues with the implementation of BPE above?
+**Q5**: What are the disadvantages of using **BPE-based tokenization** instead of [rule-based tokenization](/chapters/tokenization/word-based-tokenization)? What are the potential issues with the implementation of BPE above?
 :::
 
 ## References

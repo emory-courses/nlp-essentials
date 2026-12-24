@@ -17,7 +17,7 @@ For the sentence "_I'm a computer scientist._", we can extract different n-grams
 * **2-gram (bigram)**: \{"I'm a", "a computer", "computer scientist."\}
 * **3-gram (trigram)**: \{"I'm a computer", "a computer scientist."\}
 
-In the above example, "_I'm_" and "_scientist._" are recognized as individual tokens, which should have been [tokenized](../text_processing/tokenization.md) as `["I", "'m"]` and `["scientist", "."]`.
+In the above example, "_I'm_" and "_scientist._" are recognized as individual tokens, which should have been [tokenized](../tokenization/tokenization.md) as `["I", "'m"]` and `["scientist", "."]`.
 
 :::warning
 **Q1**: What are the **advantages** of splitting "_I_" and "'_m_" as two separate tokens, versus recognizing "_I'm_" as one token?
@@ -128,7 +128,7 @@ Puddleglum 0.000492
 This distribution shows the most common unigrams in the text meeting the conditions in L8, dominated by the first-person pronoun "_I_", followed by proper nouns - specifically character names such as "_Aslan_", "_Lucy_", and "_Edmund_".
 
 :::warning
-**Q2**: What advantages do **unigram probabilities** have over [**word frequencies**](../text_processing/frequency-analysis.md#word-frequency)?
+**Q2**: What advantages do **unigram probabilities** have over [**word frequencies**](../tokenization/frequency-analysis.md#word-frequency)?
 :::
 
 ## Bigram Estimation

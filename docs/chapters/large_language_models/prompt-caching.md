@@ -26,21 +26,20 @@ def ask(client: OpenAI, instructions: str, question: str) -> Response:
         reasoning={'effort': 'none'},
         max_output_tokens=300
     )
-
-persona = read('dat/pirate_captain.txt')
-questions = ['Who is your first mate?', 'What does the cook put in the stew?', 'Where is the ship going?']
 ```
 
 * L1: [`Response`](https://developers.openai.com/api/reference/python/resources/responses) is the class of the object that `client.responses.create()` returns, the `response` of the earlier pages. It is imported here only for the return annotation of `ask()`.
 * L3-5: Return the content of a text file as a string. `open(path)` [opens the file](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files) at `path` and returns a file object, which `as fin` names `fin`, and `fin.read()` returns the whole content of the file as a string. The `with` statement is a [context manager](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement): it closes the file automatically when the block ends, even if an error occurs.
 * L7-14: Send one question with the given instructions, and return the whole response so that its `usage` can be read.
-* L16-17: `persona` is the text of the file, and `questions` are the three questions.
 
 The run prints the `input_tokens` of each request, followed by its `cached_tokens` and `cache_write_tokens`, in aligned columns:
 
 <Run>
 
 ```python
+persona = read('dat/pirate_captain.txt')
+questions = ['Who is your first mate?', 'What does the cook put in the stew?', 'Where is the ship going?']
+
 print(f"{'input':>6} {'cached':>6} {'write':>6}")
 for question in questions:
     usage = ask(client, persona, question).usage
@@ -135,7 +134,7 @@ The first request costs more with caching, because writing to the cache costs 25
 
 <Quiz hw="hw1" id="Q13">
 
-**Q13** (0.2 pts): An assistant answers students' questions about a long course handbook. Each request contains the student's name and major, today's date, the handbook, the rules for answering, and the question. In what order would you put them to save the most with prompt caching, and why? Use the example from class.
+**Q13** (0.2 pts): An assistant answers students' questions about a long course handbook. Each request contains the student's name and major, today's date, the handbook, the rules for answering, and the question. In what order would you put them to save the most with prompt caching, and why?
 
 </Quiz>
 

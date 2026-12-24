@@ -8,7 +8,7 @@ title: Bag-of-Words Model
 
 In the **bag-of-words model**, a document is represented as a set or a "bag" of words, disregarding any structure but maintaining information about the frequency of every word.
 
-Consider a corpus containing the following two [tokenized](../text_processing/tokenization.md) documents:
+Consider a corpus containing the following two [tokenized](../tokenization/tokenization.md) documents:
 
 ```python
 D1 = ['John', 'bought', 'a', 'book', '.', 'The', 'book', 'was', 'funny', '.']

@@ -7,7 +7,7 @@ status: done
 
 A **prompt** is the input given to a model, including any instructions. **Prompting** is writing that input so that the model does what you intend. The model cannot ask what you meant, so everything it needs must be in the prompt.
 
-## Writing a Clear Prompt
+## Clear Prompts
 
 Compare two prompts that ask a model to summarize the same text into bullet points:
 
@@ -20,8 +20,6 @@ def vague_prompt(client: OpenAI, text: str) -> str:
 
 def clear_prompt(client: OpenAI, text: str) -> str:
     return ask(client, f'Summarize the text below as a bulleted timeline in chronological order, with one bullet per day, starting with the day and at most 10 words long. Keep every fact, add nothing, and reply with the bullet points only.\n\nText: {text}')
-
-text = 'The sales meeting will now be held on Friday at 2 pm in the large conference room on the third floor, since the meeting originally set for Monday morning had to be postponed because of the annual safety training, which will run all day on Monday, and in preparation for it every member of the sales team is asked to send their updated figures for the third quarter to Maria by the end of the day on Wednesday.'
 ```
 
 * L1: `client: OpenAI` and `prompt: str` are [type annotations](https://docs.python.org/3/tutorial/controlflow.html#function-annotations) on the parameters, and `-> str` annotates the value the function returns. They tell the reader what goes in and what comes out, but Python does not enforce them, and [Structured Output](structured-output#pydantic) uses the same idea for the fields of a class.
@@ -29,11 +27,12 @@ text = 'The sales meeting will now be held on Friday at 2 pm in the large confer
 * L5: A string that starts with `f` is an [f-string](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals) (formatted string literal). Each `{...}` is replaced by the value of the expression inside it, so `{text}` becomes the text to summarize. The prompt is built from a template, and the same function works for any text.
 * L8: The `f` prefix is needed, otherwise `{text}` is sent as literal text. `\n\n` is a blank line that separates the instruction from the text.
 
-Run each prompt on it:
+Run each prompt on the same text:
 
 <Run>
 
 ```python
+text = 'The sales meeting will now be held on Friday at 2 pm in the large conference room on the third floor, since the meeting originally set for Monday morning had to be postponed because of the annual safety training, which will run all day on Monday, and in preparation for it every member of the sales team is asked to send their updated figures for the third quarter to Maria by the end of the day on Wednesday.'
 print(vague_prompt(client, text))
 ```
 
@@ -110,19 +109,10 @@ A **zero-shot** prompt describes the task without examples, while a **few-shot**
 ```python showLineNumbers
 def timeline_prompt(client: OpenAI, text: str, shots: str = '') -> str:
     return ask(client, f'Summarize the text inside the <text> tags as a timeline.\n\n{shots}<text>{text}</text>\nTimeline:')
-
-shots = '''<text>The concert has moved to Sunday at 7 pm because of the storm on Saturday, so please bring your tickets to the front desk by Friday.</text>
-Timeline: Fri: bring tickets to front desk | Sat: storm | Sun 7 pm: concert
-
-<text>Grades will be posted next Monday, after the exam on Wednesday, but the study session is on Tuesday evening in room 204.</text>
-Timeline: Tue evening: study session, room 204 | Wed: exam | Mon: grades posted
-
-'''
 ```
 
 * L1: A parameter with a [default value](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values) is optional: if the caller leaves it out, Python uses the default. `shots` is `''` by default, so `timeline_prompt(client, text)` is a zero-shot prompt, and passing examples makes it few-shot.
 * L2: The question ends at `Timeline:` so that the model's next words are the timeline.
-* L4-10: Each example is written in the same `<text>` / `Timeline:` form as the question.
 
 <Run>
 
@@ -143,6 +133,14 @@ The zero-shot prompt never mentions a format, so the model falls back on its def
 <Run>
 
 ```python
+shots = '''<text>The concert has moved to Sunday at 7 pm because of the storm on Saturday, so please bring your tickets to the front desk by Friday.</text>
+Timeline: Fri: bring tickets to front desk | Sat: storm | Sun 7 pm: concert
+
+<text>Grades will be posted next Monday, after the exam on Wednesday, but the study session is on Tuesday evening in room 204.</text>
+Timeline: Tue evening: study session, room 204 | Wed: exam | Mon: grades posted
+
+'''
+
 print(timeline_prompt(client, text, shots))
 ```
 
@@ -152,13 +150,13 @@ Timeline: Mon all day: annual safety training (sales meeting postponed) | Wed by
 
 </Run>
 
-The few-shot reply follows the examples instead and is a single line with the days separated by `|`.
+Each example in `shots` is written in the same `<text>` / `Timeline:` form as the question. The few-shot reply follows these examples and is a single line with the days separated by `|`.
 
 The few-shot prompt does not guarantee a clean answer: the model repeated the label `Timeline:` that the prompt had already written, so the reply still needs to be checked.
 
 <Quiz hw="hw1" id="Q12">
 
-**Q12** (0.2 pts): When is few-shot prompting useful? How would you decide how many examples to give, and what are the side effects of giving too many? Use the example from class.
+**Q12** (0.2 pts): When is few-shot prompting useful? How would you decide how many examples to give, and what are the side effects of giving too many?
 
 </Quiz>
 
