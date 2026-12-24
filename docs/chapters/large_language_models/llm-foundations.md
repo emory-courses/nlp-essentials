@@ -23,7 +23,7 @@ Tokens are learned from how often characters appear next to each other in a larg
 
 <Quiz topic="large_language_models" id="Q1">
 
-**Q1**: What are the benefits of splitting text into tokens like these instead of using whole words? Use the example from class.
+**Q1** (0.2 pts): What are the benefits of splitting text into tokens like these instead of using whole words? Use the example from class.
 
 </Quiz>
 
@@ -39,7 +39,7 @@ A model built this way is called an **n-gram model**. It works well for short ph
 
 <Quiz topic="large_language_models" id="Q2">
 
-**Q2**: Apart from LLMs generating text, in what everyday applications is next-word prediction useful? Use the example from class.
+**Q2** (0.1 pts): Apart from LLMs generating text, in what everyday applications is next-word prediction useful? Use the example from class.
 
 </Quiz>
 
@@ -60,7 +60,7 @@ The probability of a sequence is the product of the probabilities of its tokens.
 
 <Quiz topic="large_language_models" id="Q3">
 
-**Q3**: Is the most probable text always the most desirable output? Why or why not? Use the example from class.
+**Q3** (0.2 pts): Is the most probable text always the most desirable output? Why or why not? Use the example from class.
 
 </Quiz>
 
@@ -76,7 +76,7 @@ Sentences that share more words are mapped to points that are closer together, s
 
 <Quiz topic="large_language_models" id="Q4">
 
-**Q4**: Why is it more challenging to represent text as numbers than to represent images or lab test results as numbers? Use the example from class.
+**Q4** (0.2 pts): Why is it more challenging to represent text as numbers than to represent images or lab test results as numbers? Use the example from class.
 
 </Quiz>
 
@@ -94,7 +94,7 @@ As a result, words used in similar contexts end up close to each other, and a wo
 
 <Quiz topic="large_language_models" id="Q5">
 
-**Q5**: Apart from placing similar words close together, what are the benefits of embeddings over vectors of ones and zeros like those above? Use the example from class.
+**Q5** (0.2 pts): Apart from placing similar words close together, what are the benefits of embeddings over vectors of ones and zeros like those above? Use the example from class.
 
 </Quiz>
 
@@ -112,7 +112,7 @@ Early encoder-decoder models read one token at a time and squeezed the whole inp
 
 <Quiz topic="large_language_models" id="Q6">
 
-**Q6**: Why are GPUs preferred over CPUs for computing connections like the ones in the figure above? Use the example from class.
+**Q6** (0.2 pts): Why are GPUs preferred over CPUs for computing connections like the ones in the figure above? Use the example from class.
 
 </Quiz>
 

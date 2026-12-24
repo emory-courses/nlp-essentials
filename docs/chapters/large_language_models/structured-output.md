@@ -132,7 +132,7 @@ In all three ways, the form of the answer is guaranteed only when the model comp
 
 <Quiz topic="large_language_models" id="Q10">
 
-**Q10**: Pydantic writes the schema for you. When would you still use JSON mode, or write a JSON schema yourself? Give a situation for each. Use the example from class.
+**Q10** (0.2 pts): Pydantic writes the schema for you. When would you still use JSON mode, or write a JSON schema yourself? Give a situation for each. Use the example from class.
 
 </Quiz>
 

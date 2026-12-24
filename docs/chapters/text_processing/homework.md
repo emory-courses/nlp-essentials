@@ -1,6 +1,10 @@
 ---
 title: "HW2: Tokenization"
 sidebar_label: Homework
+points:
+  quiz: 3
+  programming: 7
+  total: 10
 ---
 
 # Homework

@@ -123,7 +123,7 @@ The model answers in character, as the instructions asked. The input is 18 token
 
 <Quiz topic="large_language_models" id="Q9">
 
-**Q9**: Sending "You are a pirate. Say hello." as the `input` would likely get a greeting similar to the one above. Why should an application still put "You are a pirate." in the `instructions`? Use the example from class.
+**Q9** (0.2 pts): Sending "You are a pirate. Say hello." as the `input` would likely get a greeting similar to the one above. Why should an application still put "You are a pirate." in the `instructions`? Use the example from class.
 
 </Quiz>
 

@@ -41,7 +41,7 @@ A fine-tuned model is an existing model that has been trained further on data fo
 
 <Quiz topic="large_language_models" id="Q7">
 
-**Q7**: Describe one research experiment that is possible only with an open-weight model, and one for which a closed model is the better choice even though its results may not be reproducible. Explain why. Use the example from class.
+**Q7** (0.3 pts): Describe one research experiment that is possible only with an open-weight model, and one for which a closed model is the better choice even though its results may not be reproducible. Explain why. Use the example from class.
 
 </Quiz>
 
@@ -116,6 +116,6 @@ Before trusting a score, ask:
 
 <Quiz topic="large_language_models" id="Q8">
 
-**Q8**: A startup is building a tool that reads a bug report and proposes a code fix. It will handle 50,000 requests a month through a closed model's API, and each request sends about 20,000 input tokens (the report plus the relevant source files) and gets back about 1,000 output tokens. The monthly model budget is \$1,500, the service will run all of 2027, and the team can afford to pay for only one model. Using the prices and charts on this page, which model would you choose? Justify your choice by considering the task, the benchmark that fits it, the estimated monthly cost, and the risks in your estimate, and say what you would test before committing. Use the example from class.
+**Q8** (0.3 pts): A startup is building a tool that reads a bug report and proposes a code fix. It will handle 50,000 requests a month through a closed model's API, and each request sends about 20,000 input tokens (the report plus the relevant source files) and gets back about 1,000 output tokens. The monthly model budget is \$1,500, the service will run all of 2027, and the team can afford to pay for only one model. Using the prices and charts on this page, which model would you choose? Justify your choice by considering the task, the benchmark that fits it, the estimated monthly cost, and the risks in your estimate, and say what you would test before committing. Use the example from class.
 
 </Quiz>

@@ -1,6 +1,10 @@
 ---
 title: "HW6: Distributional Semantics"
 sidebar_label: Homework
+points:
+  quiz: 4
+  programming: 3
+  total: 7
 ---
 
 # Homework

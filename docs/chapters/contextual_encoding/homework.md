@@ -1,6 +1,10 @@
 ---
 title: "HW7: Sequence Modeling"
 sidebar_label: Homework
+points:
+  quiz: 4
+  programming: 2
+  total: 6
 ---
 
 # Homework

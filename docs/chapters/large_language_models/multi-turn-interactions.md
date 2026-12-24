@@ -150,7 +150,7 @@ Use a `developer` message for guidance that applies to the whole conversation, a
 
 <Quiz topic="large_language_models" id="Q14">
 
-**Q14**: Every turn of a conversation includes the whole history again. How does the input cost of each turn, and of the whole conversation, grow as the conversation gets longer? Use the example from class.
+**Q14** (0.3 pts): Every turn of a conversation includes the whole history again. How does the input cost of each turn, and of the whole conversation, grow as the conversation gets longer? Use the example from class.
 
 </Quiz>
 

@@ -30,9 +30,9 @@ sidebar_label: Syllabus
 
 ## Grading
 
-* Homework: 62%
+* Homework: 60%
 * Project Proposal: 15%
-* Final Project: 23%
+* Final Project: 25%
 * Your work is governed by the [Emory Honor Code](http://catalog.college.emory.edu/policies/honor-code.html). Honor code violations (e.g., copies from any source, including colleagues and internet sites) will be referred to the Emory Honor Council.
 * Requests for absence/rescheduling due to severe personal events (such as health, family, or personal reasons) impacting course performance must be supported by a letter from the [Office for Undergraduate Education](https://oue.college.emory.edu).
 
@@ -42,6 +42,20 @@ sidebar_label: Syllabus
 * Assignments must be submitted individually. While discussions are allowed, your work must be original.
 * Late submissions within a week will be accepted with a grading penalty of 15%. They will not be accepted after the solutions are discussed in class.
 * Your graded results, with the score and feedback for each item, are added to the **results/** folder in your GitHub repository (e.g., **results/hw0.md**), and your total is posted on Canvas. Click `[Sync Changes]` in VS Code to download them before you continue your work.
+
+The points add up to 60, so each point is 1% of your final grade.
+
+| Homework | Topic | Concept quiz | Programming | Total |
+|:---:|---|---:|---:|---:|
+| [0](/chapters/getting_started/homework) | Getting Started | – | – | 1 |
+| [1](/chapters/large_language_models/homework) | Large Language Models | 3 | 7 | 10 |
+| [2](/chapters/text_processing/homework) | Tokenization | 3 | 7 | 10 |
+| [3](/chapters/language_models/homework) | Language Models | 3 | 7 | 10 |
+| [4](/chapters/decoding_strategies/homework) | Decoding Strategies | 3 | 3 | 6 |
+| [5](/chapters/vector_space_models/homework) | Vector Space Models | 3 | 7 | 10 |
+| [6](/chapters/distributional_semantics/homework) | Distributional Semantics | 4 | 3 | 7 |
+| [7](/chapters/contextual_encoding/homework) | Sequence Modeling | 4 | 2 | 6 |
+| **Total** | | **23** | **36** | **60** |
 
 ### Concept Quizzes
 
@@ -66,9 +80,22 @@ sidebar_label: Syllabus
 
 ## Project Grading
 
+The points add up to 40, so each point is 1% of your final grade.
+
+| Project proposal | Points | Final project | Points |
+|---|---:|---|---:|
+| Project idea | 1 | Live demonstration | 7 |
+| Pitch presentation | 5 | Demonstration video | 2 |
+| Proposal report | 8 | Final report (team) | 9 |
+| Feedback to other teams | 1 | Final report (individual) | 3 |
+|  |  | Feedback to other teams | 2 |
+|  |  | Project ranking | 2 |
+| **Total** | **15** | **Total** | **25** |
+
 * Team members receive the same grade for the pitch presentation, live demonstration, and demonstration video.
 * Peer evaluations from other teams factor into your team grade.
 * Your feedbacks to other teams are graded individually.
+* Each member writes an [individual report](/projects/activities/final-report#individual-report) as part of the final report, which is graded individually. The contribution percentages do not affect it.
 
 For the project and final reports, you are required to indicate the contribution percentage of each team member, which impacts the individual grades for the assignment.
 

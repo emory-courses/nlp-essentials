@@ -135,7 +135,7 @@ The first request costs more with caching, because writing to the cache costs 25
 
 <Quiz topic="large_language_models" id="Q13">
 
-**Q13**: An assistant answers students' questions about a long course handbook. Each request contains the student's name and major, today's date, the handbook, the rules for answering, and the question. In what order would you put them to save the most with prompt caching, and why? Use the example from class.
+**Q13** (0.2 pts): An assistant answers students' questions about a long course handbook. Each request contains the student's name and major, today's date, the handbook, the rules for answering, and the question. In what order would you put them to save the most with prompt caching, and why? Use the example from class.
 
 </Quiz>
 

@@ -196,7 +196,7 @@ Without reasoning, the model is the cheapest, but it was wrong in 6 of 10 reques
 
 <Quiz topic="large_language_models" id="Q11">
 
-**Q11**: For what kind of task would you turn reasoning off, and for what kind would you use a high effort? Give an example of each, and explain your choice. Use the example from class.
+**Q11** (0.2 pts): For what kind of task would you turn reasoning off, and for what kind would you use a high effort? Give an example of each, and explain your choice. Use the example from class.
 
 </Quiz>
 

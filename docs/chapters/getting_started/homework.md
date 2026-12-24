@@ -1,6 +1,8 @@
 ---
 title: "HW0: Getting Started"
 sidebar_label: Homework
+points:
+  total: 1
 status: done
 ---
 

@@ -1,6 +1,10 @@
 ---
 title: "HW4: Decoding Strategies"
 sidebar_label: Homework
+points:
+  quiz: 3
+  programming: 3
+  total: 6
 ---
 
 # Homework
