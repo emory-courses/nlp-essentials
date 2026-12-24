@@ -3,11 +3,13 @@ title: "HW3: Language Models"
 sidebar_label: Homework
 points:
   quiz: 3
-  programming: 7
-  total: 10
+  programming: 6
+  total: 9
 ---
 
 # Homework
+
+This homework is due on Wednesday, March 3, 2027, at 2:30 PM.
 
 ## Task 1: Bigram Modeling
 
@@ -44,6 +46,6 @@ Commit and push the **main.py** file to your GitHub repository.
 
 ## Rubric
 
-* Task 1: Bigram Modeling (5 points)
-* Task 2: Sequence Probability and Perplexity (4.6 points)
-* Concept Quiz (2.4 points)
+* Task 1: Bigram Modeling (3 points)
+* Task 2: Sequence Probability and Perplexity (3 points)
+* Concept Quiz (3 points)

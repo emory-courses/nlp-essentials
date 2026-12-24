@@ -56,6 +56,9 @@ for name, ok, problem, steps in checks:
         for step in steps:
             print(f'         {step}')
 
+if origin and 'emory-courses/' not in origin and not git('config', 'pull.rebase'):
+    git('config', 'pull.rebase', 'false')  # lets "Sync Changes" combine new commits here and on GitHub
+
 passed = all(ok for _, ok, _, _ in checks)
 print('\nYou are all set.' if passed else '\nAfter fixing the lines marked [FIX], run this check again.')
 sys.exit(0 if passed else 1)

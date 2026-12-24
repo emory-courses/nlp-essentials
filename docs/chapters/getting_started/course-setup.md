@@ -68,7 +68,7 @@ Install [Python](https://www.python.org/downloads/) 3.15 and keep the default op
    It downloads the latest course pages, and your browser opens them at [http://localhost:3000/nlp-essentials/](http://localhost:3000/nlp-essentials/). To stop it, press `Ctrl+C` in the terminal.
 
    :::tip
-   The course pages and questions are updated each time you start the course site. Before starting each assignment, run *Tasks: Run Task* from the Command Palette and select *Get course updates*, so that you also have the latest starter code and data.
+   The course pages and questions are updated each time you start the course site. If the starter code or data changes during the semester, see [Course Updates](course-updates).
    :::
 
 ## References

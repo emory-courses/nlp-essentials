@@ -14,35 +14,31 @@
 # limitations under the License.
 # ========================================================================
 
-__author__ = 'Jinho D. Choi'
+__author__ = 'Paige Hendricks'
+
+import numpy as np
 
 
-def read(filename: str) -> list[tuple[int, str]]:
-    def aux(s: str) -> tuple[int, str]:
-        t = s.split('\t')
-        return int(t[0]), t[1]
-
-    return [aux(line) for line in open(filename)]
-
-
-def sentiment_analyzer(trn_dat: list[tuple[int, str]], tst_dat: list[tuple[int, str]]) -> list[tuple[int, float]]:
+def read_word_embeddings(filepath: str) -> dict[str, np.array]:
     # To be filled
-    return []
+    pass
 
 
-def sentiment_analyzer_extra(trn_dat: list[tuple[int, str]], tst_dat: list[tuple[int, str]]) -> list[tuple[int, float]]:
+def similar_words(word_embeddings: dict[str, np.array], target_word: str, threshold: float = 0.8) -> list[
+    tuple[str, float]]:
     # To be filled
-    return []
+    pass
+
+
+def document_similarity(word_embeddings: dict[str, np.array], d1: str, d2: str) -> float:
+    # To be filled
+    pass
 
 
 if __name__ == '__main__':
-    trn_dat = read('dat/sentiment_treebank/sst_trn.tsv')
-    dev_dat = read('dat/sentiment_treebank/sst_dev.tsv')
-    preds = sentiment_analyzer(trn_dat, dev_dat)
-
-    correct = 0
-    for i, (pred, score) in enumerate(preds):
-        if pred == dev_dat[i][0]:
-            correct += 1
-
-    print('Accuracy: {} ({}/{})'.format(100 * correct / len(dev_dat), correct, len(dev_dat)))
+    filepath = 'dat/word_embeddings.txt'
+    word_embeddings = read_word_embeddings(filepath)
+    print(similar_words(word_embeddings, 'America', 0.8))
+    d1 = 'I love this movie'
+    d2 = 'I hate this movie'
+    document_similarity(word_embeddings, d1, d2)

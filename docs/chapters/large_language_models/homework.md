@@ -4,13 +4,13 @@ status: done
 sidebar_label: Homework
 points:
   quiz: 3
-  programming: 7
-  total: 10
+  programming: 6
+  total: 9
 ---
 
 # Homework
 
-This homework is due on Wednesday, February 3, 2027, at 2:30 PM. If you commit a change to any file you submit after that time, the whole homework counts as late (see the [Syllabus](/chapters/getting_started/syllabus#homework) for the penalty). Finish your runs at least a day earlier, because Task 6 needs the charges of the day before.
+This homework is due on Monday, February 8, 2027, at 2:30 PM. Finish your runs at least a day earlier, because Task 6 needs the charges of the day before.
 
 This homework has two parts: a concept quiz on the sections of this chapter, and a programming assignment in which you improve a small LLM program step by step.
 
@@ -43,7 +43,7 @@ If an announcement does not say something, such as a last day to register, the f
 
 ### Getting Started
 
-1. Get the latest course files, as described at the end of [Course Setup](/chapters/getting_started/course-setup#vs-code). In assignments/hw1/, you should see main.py (the program) and report.md (the questions to answer). The announcements are in dat/event_series/: 15 to test on and 6 to use as examples, all with their correct records.
+1. Get the latest course files, as described in [Course Updates](/chapters/getting_started/course-updates). In assignments/hw1/, you should see main.py (the program) and report.md (the questions to answer). The announcements are in dat/event_series/: 15 to test on and 6 to use as examples, all with their correct records.
 2. On the OpenAI platform, [create a project](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform) for this homework and an API key in it, and put the key in your .env file. Use this key only for this homework, so that you can see its cost in Task 6.
 3. In the settings of the project, set a [monthly spend limit](https://developers.openai.com/api/docs/guides/spend-limits) of \$2 and turn on the hard limit.
 
@@ -140,13 +140,13 @@ Do not change the files that the program writes, even if the results are not wha
 ## Rubric
 
 * Concept Quiz (3 points)
-* Task 1: Structured Output (1.5 points)
-  * `EmptyAllowed` is correct. (0.5)
-  * Both setups are complete. (0.5)
+* Task 1: Structured Output (1 point)
+  * `EmptyAllowed` is correct. (0.3)
+  * Both setups are complete. (0.2)
   * Answer (0.5)
-* Task 2: Prompting (1.5 points)
-  * Your clear prompt also works on announcements that are not in the data. (0.5)
-  * Both setups are complete. (0.5)
+* Task 2: Prompting (1 point)
+  * Your clear prompt also works on announcements that are not in the data. (0.3)
+  * Both setups are complete. (0.2)
   * Answer (0.5)
 * Task 3: Reasoning (1 point)
   * The setup is complete. (0.5)

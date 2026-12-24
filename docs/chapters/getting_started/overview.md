@@ -11,5 +11,6 @@ Working in NLP means writing code, running it, and sharing results that others c
 * [Syllabus](syllabus)
 * [Schedule](schedule)
 * [Course Setup](course-setup)
+* [Course Updates](course-updates)
 * [Python Concepts](python-concepts)
 * [Homework](homework)

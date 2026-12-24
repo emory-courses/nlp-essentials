@@ -8,7 +8,7 @@ status: done
 
 # Homework
 
-This homework is due on Monday, January 25, 2027, at 2:30 PM. If you commit a change to any file you submit after that time, the whole homework counts as late (see the [Syllabus](syllabus#homework) for the penalty).
+This homework is due on Monday, January 25, 2027, at 2:30 PM.
 
 ## Task: Getting Started
 

@@ -1,13 +1,15 @@
 ---
-title: "HW7: Sequence Modeling"
+title: "HW6: Sequence Modeling"
 sidebar_label: Homework
 points:
-  quiz: 4
-  programming: 2
-  total: 6
+  quiz: 3
+  programming: 6
+  total: 9
 ---
 
 # Homework
+
+This homework is due on Monday, April 26, 2027, at 2:30 PM.
 
 ## Quiz
 

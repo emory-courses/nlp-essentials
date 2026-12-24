@@ -22,6 +22,7 @@ const sidebars = {
         'chapters/getting_started/syllabus',
         'chapters/getting_started/schedule',
         'chapters/getting_started/course-setup',
+        'chapters/getting_started/course-updates',
         'chapters/getting_started/python-concepts',
         'chapters/getting_started/homework',
       ],
@@ -86,7 +87,6 @@ const sidebars = {
         'chapters/vector_space_models/term-weighting',
         'chapters/vector_space_models/document-similarity',
         'chapters/vector_space_models/document-classification',
-        'chapters/vector_space_models/homework',
       ],
     },
     {
@@ -122,6 +122,7 @@ const sidebars = {
         'chapters/transformers_to_llms/scaling',
         'chapters/transformers_to_llms/instructions',
         'chapters/transformers_to_llms/agents',
+        'chapters/transformers_to_llms/homework',
       ],
     },
   ],

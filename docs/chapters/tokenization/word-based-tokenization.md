@@ -195,10 +195,10 @@ U.S.              ['U.S.']
 
 All five words are now split as we want.
 
-Finally, `tokenize()` reads a file, and applies `delimit()` and `postprocess()` to each of its words:
+Finally, `tokenize_word()` reads a file, and applies `delimit()` and `postprocess()` to each of its words:
 
 ```python showLineNumbers
-def tokenize(path: str, delimiters: set[str]) -> list[str]:
+def tokenize_word(path: str, delimiters: set[str]) -> list[str]:
     with open(path) as fin:
         words = fin.read().split()
     return [token for word in words for token in postprocess(delimit(word, delimiters))]
@@ -209,7 +209,7 @@ def tokenize(path: str, delimiters: set[str]) -> list[str]:
 <Run>
 
 ```python
-tokens = tokenize('dat/emory-wiki.txt', delims)
+tokens = tokenize_word('dat/emory-wiki.txt', delims)
 counts = Counter(tokens)
 print(len(tokens), len(counts))
 print([token for token in counts if not token.isalpha()])

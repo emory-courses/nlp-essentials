@@ -13,4 +13,3 @@ A **vector space model** is a computational framework to represent text document
 * [Term Weighting](term-weighting)
 * [Similarity Metrics](document-similarity)
 * [Document Classification](document-classification)
-* [Homework](homework)

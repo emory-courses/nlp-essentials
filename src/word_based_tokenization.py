@@ -55,7 +55,7 @@ def postprocess(tokens: list[str]) -> list[str]:
     return new_tokens
 
 
-def tokenize(path: str, delimiters: set[str]) -> list[str]:
+def tokenize_word(path: str, delimiters: set[str]) -> list[str]:
     with open(path) as fin:
         words = fin.read().split()
     return [token for word in words for token in postprocess(delimit(word, delimiters))]
@@ -85,7 +85,7 @@ if __name__ == '__main__':
     # Special Cases
     for word in examples: print(f'{word:<17}', postprocess(delimit(word, DELIMS)))
 
-    tokens = tokenize('dat/emory-wiki.txt', DELIMS)
+    tokens = tokenize_word('dat/emory-wiki.txt', DELIMS)
     counts = Counter(tokens)
     print(len(tokens), len(counts))
     print([token for token in counts if not token.isalpha()])

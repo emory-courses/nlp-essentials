@@ -1,15 +1,17 @@
 ---
-title: "HW6: Distributional Semantics"
+title: "HW5: Distributional Semantics"
 sidebar_label: Homework
 points:
-  quiz: 4
-  programming: 3
-  total: 7
+  quiz: 3
+  programming: 6
+  total: 9
 ---
 
 # Homework
 
-Create a [**main.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw6/main.py) file in the [assignments/hw6/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw6) directory.
+This homework is due on Wednesday, April 7, 2027, at 2:30 PM.
+
+Create a [**main.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw5/main.py) file in the [assignments/hw5/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw5) directory.
 
 ## Task 1
 
@@ -45,7 +47,7 @@ Commit and push the **main.py** file to your GitHub repository.
 
 ## Rubric
 
-* Task 1: Read Word Embeddings (2.8 points)
-* Task 2: Similar Words (3 points)
-* Task 3: Document Similarity (3 points)
-* Concept Quiz (3.2 points)
+* Task 1: Read Word Embeddings (2 points)
+* Task 2: Similar Words (2 points)
+* Task 3: Document Similarity (2 points)
+* Concept Quiz (3 points)

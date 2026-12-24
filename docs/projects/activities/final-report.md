@@ -4,6 +4,8 @@ title: Final Report
 
 # Final Report
 
+Both the team report and the individual report are due on Wednesday, May 5, 2027, at 2:30 PM. Late submissions are not accepted.
+
 ## Proposal
 
 Submit a final report in PDF format consisting of 5-8 pages (excluding references) using the provided [template](https://www.overleaf.com/read/szrmpmvznbdn#5ac814). Change the section titles as needed.

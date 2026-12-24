@@ -6,6 +6,8 @@ title: Proposal Report
 
 This half-semester-long project allows you to explore and contribute to the field of Natural Language Processing (NLP) through hands-on research and development. Working in teams, you will propose and execute an innovative NLP project that addresses a real-world problem.
 
+Your proposal report is due on Monday, March 22, 2027, at 2:30 PM.
+
 ## Proposal
 
 Write a proposal consisting of 5-8 pages (excluding references and appendix) using the provided [template](https://www.overleaf.com/read/ktprdzqxsndf#7dcf5f). Your proposal should offer a thorough description of your project.

@@ -17,68 +17,97 @@
 __author__ = 'Jinho D. Choi'
 
 import json
+import os
+from types import SimpleNamespace
 
-from src.word_based_tokenization import DELIMS, tokenize
+from src.word_based_tokenization import DELIMS, tokenize_word
 
-SUFFIXES = ['s', 'es', 'ed', 'ing', 'er', 'est', 'ly', 'ful', 'ness']
+SUFFIXES = ['s', 'ed', 'ing']
 
 
-def split_suffix(word: str, vocab: set[str]) -> list[str]:
+def get_lexica(res_dir: str) -> SimpleNamespace:
+    with open(os.path.join(res_dir, 'nouns.txt')) as fin: nouns = {noun.strip() for noun in fin}
+    with open(os.path.join(res_dir, 'verbs.txt')) as fin: verbs = {verb.strip() for verb in fin}
+    with open(os.path.join(res_dir, 'nouns_irregular.json')) as fin: nouns_irregular = json.load(fin)
+    with open(os.path.join(res_dir, 'verbs_irregular.json')) as fin: verbs_irregular = json.load(fin)
+    with open(os.path.join(res_dir, 'nouns_rules.json')) as fin: nouns_rules = json.load(fin)
+    with open(os.path.join(res_dir, 'verbs_rules.json')) as fin: verbs_rules = json.load(fin)
+
+    return SimpleNamespace(
+        nouns=nouns,
+        verbs=verbs,
+        nouns_irregular=nouns_irregular,
+        verbs_irregular=verbs_irregular,
+        nouns_rules=nouns_rules,
+        verbs_rules=verbs_rules
+    )
+
+
+def lemmatize(lexica: SimpleNamespace, word: str) -> str:
+    def aux(word: str, vocabs: set[str], irregular: dict[str, str], rules: list[tuple[str, str]]):
+        lemma = irregular.get(word, None)
+        if lemma is not None: return lemma
+
+        for p, s in rules:
+            if not word.endswith(p): continue
+            lemma = word[:-len(p)] + s
+            if lemma in vocabs: return lemma
+
+        return None
+
+    word = word.lower()
+    lemma = aux(word, lexica.verbs, lexica.verbs_irregular, lexica.verbs_rules)
+
+    if lemma is None:
+        lemma = aux(word, lexica.nouns, lexica.nouns_irregular, lexica.nouns_rules)
+
+    return lemma if lemma else word
+
+
+def tokenize_morph(lexica: SimpleNamespace, word: str) -> list[str]:
+    word = word.lower()
+    lemma = lemmatize(lexica, word)
+    if lemma == word or word in lexica.verbs_irregular or word in lexica.nouns_irregular: return [word]
+
     for suffix in SUFFIXES:
-        stem = word.removesuffix(suffix)
-        if stem != word and stem in vocab: return [stem, suffix]
+        if word.endswith(suffix): return [lemma, suffix]
+
     return [word]
 
 
-def read_words(path: str) -> set[str]:
-    with open(path) as fin:
-        return set(fin.read().split())
-
-
-def read_json(path: str) -> dict | list:
-    with open(path) as fin:
-        return json.load(fin)
-
-
-VERBS = (read_words('dat/verbs.txt'), read_json('dat/verbs_irregular.json'), read_json('dat/verbs_rules.json'))
-NOUNS = (read_words('dat/nouns.txt'), read_json('dat/nouns_irregular.json'), read_json('dat/nouns_rules.json'))
-
-
-def find_lemma(word: str, base: set[str], irregular: dict[str, str], rules: list[list[str]]) -> str | None:
-    if word in base: return word
-    if word in irregular: return irregular[word]
-    for old, new in rules:
-        if word.endswith(old):
-            lemma = word.removesuffix(old) + new
-            if lemma in base: return lemma
-    return None
-
-
-def lemmatize(word: str) -> str:
-    word = word.lower()
-    return find_lemma(word, *VERBS) or find_lemma(word, *NOUNS) or word
-
-
 if __name__ == '__main__':
-    # The vocabulary and the unknown words of Word-based Tokenization
-    with open('dat/chronicles_of_narnia.txt') as fin:
-        tokens = fin.read().split()
+    # Word Forms
+    tokens = tokenize_word('dat/emory-wiki.txt', DELIMS)
+    print([token for token in sorted(set(tokens)) if token.lower().startswith('universit')])
 
-    half = len(tokens) // 2
-    vocab = set(tokens[:half])
-    unknown = [token for token in tokens[half:] if token not in vocab]
-
-    # Suffix Rules
-    split = [word for word in unknown if len(split_suffix(word, vocab)) == 2]
-    print(len(split), len(unknown))
-    for word in ['witches', 'groaned', 'thankful', 'gentleness']: print(split_suffix(word, vocab))
-    for word in ['studies', 'stopped', 'mice', 'bought', 'hoping', 'witness', 'master']: print(split_suffix(word, vocab))
+    # Lemma Lexica
+    lexica = get_lexica('dat/')
+    print(len(lexica.nouns), len(lexica.verbs))
+    print(lexica.nouns_irregular)
+    print(lexica.verbs_irregular)
+    print(lexica.nouns_rules)
+    print(lexica.verbs_rules)
 
     # Lemmatization
-    for word in ['studies', 'taking', 'bought', 'was', 'mice', 'alumni', 'Universities', 'witness', 'hoping']: print(word, '->', lemmatize(word))
+    nouns = ['studies', 'crosses', 'areas', 'gentlemen', 'vertebrae', 'alumni', 'children', 'crises']
+    print([(word, lemmatize(lexica, word)) for word in nouns])
 
-    tokens = tokenize('dat/emory-wiki.txt', DELIMS)
+    verbs = ['applies', 'cried', 'pushes', 'entered', 'takes', 'heard', 'lying', 'studying', 'taking', 'drawn', 'clung', 'was', 'bought']
+    print([(word, lemmatize(lexica, word)) for word in verbs])
 
     lowered = [token.lower() for token in tokens]
-    lemmas = [lemmatize(token) for token in tokens]
+    lemmas = [lemmatize(lexica, token) for token in tokens]
     for words in [tokens, lowered, lemmas]: print(len(words), len(set(words)))
+    print([lemmatize(lexica, word) for word in ['Universities', 'heads', 'largest', 'found']])
+
+    # Morphemes
+    for word in ['centers', 'universities', 'including', 'united', 'was', 'heads', 'international']: print(word, '->', tokenize_morph(lexica, word))
+
+    morphs = [morph for token in tokens for morph in tokenize_morph(lexica, token)]
+    for words in [lowered, morphs]: print(len(words), len(set(words)))
+
+    types = sorted(set(lowered))
+    split = [word for word in types if len(tokenize_morph(lexica, word)) > 1]
+    missed = [word for word in types if word not in split and lemmatize(lexica, word) != word]
+    print(len(split), ['+'.join(tokenize_morph(lexica, word)) for word in split])
+    print(len(missed), missed)

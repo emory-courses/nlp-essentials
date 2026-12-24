@@ -6,6 +6,8 @@ title: Live Demonstration
 
 Your team will participate in an interactive demonstration session where you will present your final project to multiple groups of classmates. The session will follow a rotation format, with each team hosting their station while other students move between presentations in 10-minute intervals.
 
+Your demonstration video is due on Monday, April 19, 2027, at 2:30 PM.
+
 ## Logistics
 
 * Time per rotation: 10 minutes (5 minutes presentation + 5 minutes interaction).

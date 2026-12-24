@@ -12,6 +12,7 @@ The Transformer is the neural network inside today's large language models (LLMs
 * [Scaling Up](scaling)
 * [Following Instructions](instructions)
 * [Agents](agents)
+* [Homework](homework)
 
 ## References
 

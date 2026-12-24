@@ -4,8 +4,8 @@
     {
       "label": "Get course updates",
       "type": "process",
-      "command": "git",
-      "args": ["pull", "--no-rebase", "--no-edit", "https://github.com/emory-courses/nlp-essentials.git", "main"],
+      "command": "${command:python.interpreterPath}",
+      "args": ["scripts/get_updates.py"],
       "problemMatcher": []
     }
   ]

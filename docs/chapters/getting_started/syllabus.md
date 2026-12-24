@@ -42,6 +42,8 @@ sidebar_label: Syllabus
 * Everything you submit for a homework is in one folder of your repository, **assignments/hw#/** (e.g., **assignments/hw1/** for Homework 1), including your quiz answers (**quiz.json**) and your code.
 * Assignments must be submitted individually. While discussions are allowed, your work must be original.
 * Late submissions within a week will be accepted with a grading penalty of 15%. They will not be accepted after the solutions are discussed in class.
+  * If you commit a change to any file you submit after the due time, the whole homework counts as late.
+  * Late submissions are not accepted for [Homework 7](/chapters/transformers_to_llms/homework) and the [Final Report](/projects/activities/final-report).
 * Your graded results, with the score and feedback for each item, are added to the **results/** folder in your GitHub repository (e.g., **results/hw0.md**), and your total is posted on Canvas. Click `[Sync Changes]` in VS Code to download them before you continue your work.
 
 The points add up to 60, so each point is 1% of your final grade.
@@ -49,14 +51,14 @@ The points add up to 60, so each point is 1% of your final grade.
 | Homework | Topic | Concept quiz | Programming | Total |
 |:---:|---|---:|---:|---:|
 | [0](/chapters/getting_started/homework) | Getting Started | – | – | 1 |
-| [1](/chapters/large_language_models/homework) | Large Language Models | 3 | 7 | 10 |
-| [2](/chapters/tokenization/homework) | Tokenization | 3 | 7 | 10 |
-| [3](/chapters/language_models/homework) | Language Models | 3 | 7 | 10 |
-| [4](/chapters/decoding_strategies/homework) | Decoding Strategies | 3 | 3 | 6 |
-| [5](/chapters/vector_space_models/homework) | Vector Space Models | 3 | 7 | 10 |
-| [6](/chapters/distributional_semantics/homework) | Distributional Semantics | 4 | 3 | 7 |
-| [7](/chapters/contextual_encoding/homework) | Sequence Modeling | 4 | 2 | 6 |
-| **Total** | | **23** | **36** | **60** |
+| [1](/chapters/large_language_models/homework) | Large Language Models | 3 | 6 | 9 |
+| [2](/chapters/tokenization/homework) | Tokenization | 2 | 7 | 9 |
+| [3](/chapters/language_models/homework) | Language Models | 3 | 6 | 9 |
+| [4](/chapters/decoding_strategies/homework) | Decoding Strategies | 3 | 6 | 9 |
+| [5](/chapters/distributional_semantics/homework) | Distributional Semantics | 3 | 6 | 9 |
+| [6](/chapters/contextual_encoding/homework) | Sequence Modeling | 3 | 6 | 9 |
+| [7](/chapters/transformers_to_llms/homework) | Towards Agentic AI | 5 | – | 5 |
+| **Total** | | **22** | **37** | **60** |
 
 ### Concept Quizzes
 

@@ -2,12 +2,14 @@
 title: "HW2: Tokenization"
 sidebar_label: Homework
 points:
-  quiz: 3
+  quiz: 2
   programming: 7
-  total: 10
+  total: 9
 ---
 
 # Homework
+
+This homework is due on Monday, February 22, 2027, at 2:30 PM.
 
 ## Task 1: Chronicles of Narnia
 
@@ -125,6 +127,6 @@ Commit and push the **main.py** file to your GitHub repository.
 
 ## Rubric
 
-* Task 1: Chronicles of Narnia (7 points)
-* Task 2: Regular Expressions (3 points)
+* Task 1: Chronicles of Narnia (5 points)
+* Task 2: Regular Expressions (2 points)
 * Concept Quiz (2 points)

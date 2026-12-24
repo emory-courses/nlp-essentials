@@ -3,11 +3,13 @@ title: "HW4: Decoding Strategies"
 sidebar_label: Homework
 points:
   quiz: 3
-  programming: 3
-  total: 6
+  programming: 6
+  total: 9
 ---
 
 # Homework
+
+This homework is due on Monday, March 29, 2027, at 2:30 PM.
 
 Your task is to generate text from your bigram model with three decoding strategies and compare them. Create a [**main.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw4/main.py) file in the [assignments/hw4/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw4) directory. All functions use `bigram_model()` from your [Language Models homework](/chapters/language_models/homework).
 
@@ -44,8 +46,8 @@ Commit and push the **main.py** file to your GitHub repository.
 
 ## Rubric
 
-* Task 1: Greedy Generation (4.6 points)
-* Task 2: Beam Search (2.5 points)
-* Task 3: Sampling (2.5 points)
-* Concept Quiz (2.4 points)
+* Task 1: Greedy Generation (2 points)
+* Task 2: Beam Search (2 points)
+* Task 3: Sampling (2 points)
+* Concept Quiz (3 points)
 * Extra Credit (2 points)
