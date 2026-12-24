@@ -3,19 +3,19 @@
   {
    "model": "GPT-4 (Mar 2023)",
    "date": "2023-03-14",
-   "value": 121.62,
+   "value": 122.77,
    "org": "OpenAI"
   },
   {
    "model": "GPT-4 (Jun 2023)",
    "date": "2023-06-13",
-   "value": 119.93,
+   "value": 119.91,
    "org": "OpenAI"
   },
   {
    "model": "GPT-3.5 Turbo (Jun 2023)",
    "date": "2023-06-13",
-   "value": 106.54,
+   "value": 105.36,
    "org": "OpenAI"
   },
   {
@@ -27,73 +27,85 @@
   {
    "model": "Claude Instant",
    "date": "2023-08-09",
-   "value": 114.46,
+   "value": 114.31,
    "org": "Anthropic"
   },
   {
    "model": "GPT-3.5 Turbo (Nov 2023)",
    "date": "2023-11-06",
-   "value": 112.84,
+   "value": 112.23,
    "org": "OpenAI"
+  },
+  {
+   "model": "Claude 2.1",
+   "date": "2023-11-21",
+   "value": 116.5,
+   "org": "Anthropic"
+  },
+  {
+   "model": "Gemini 1.0 Pro",
+   "date": "2023-12-13",
+   "value": 114.58,
+   "org": "Google"
   },
   {
    "model": "GPT-4 Turbo (Nov 2023)",
    "date": "2024-01-25",
-   "value": 124.86,
+   "value": 124.97,
    "org": "OpenAI"
   },
   {
    "model": "GPT-3.5 Turbo (Jan 2024)",
    "date": "2024-01-25",
-   "value": 113.06,
+   "value": 111.42,
    "org": "OpenAI"
   },
   {
    "model": "Gemma 7B",
    "date": "2024-02-21",
-   "value": 103.76,
+   "value": 102.62,
    "org": "Google"
   },
   {
    "model": "Gemma 2B",
    "date": "2024-02-21",
-   "value": 77.26,
+   "value": 74.27,
    "org": "Google"
   },
   {
    "model": "Claude 3 Opus",
    "date": "2024-02-29",
-   "value": 125.69,
+   "value": 125.91,
    "org": "Anthropic"
   },
   {
    "model": "Claude 3 Sonnet",
    "date": "2024-02-29",
-   "value": 119.89,
+   "value": 120.13,
    "org": "Anthropic"
   },
   {
    "model": "Claude 3 Haiku",
    "date": "2024-03-07",
-   "value": 117.99,
+   "value": 118.14,
    "org": "Anthropic"
   },
   {
    "model": "GPT-4 Turbo (Apr 2024)",
    "date": "2024-04-09",
-   "value": 125.95,
+   "value": 126.25,
    "org": "OpenAI"
   },
   {
    "model": "GPT-4o (May 2024)",
    "date": "2024-05-13",
-   "value": 128.16,
+   "value": 128.56,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 1.5 Pro (May 2024)",
    "date": "2024-05-14",
-   "value": 125.55,
+   "value": 125.91,
    "org": "Google"
   },
   {
@@ -111,211 +123,217 @@
   {
    "model": "Gemma 2 27B",
    "date": "2024-06-24",
-   "value": 118.85,
+   "value": 119.05,
    "org": "Google"
   },
   {
    "model": "Gemma 2 9B",
    "date": "2024-06-24",
-   "value": 112.57,
+   "value": 112.06,
    "org": "Google"
   },
   {
    "model": "GPT-4o mini",
    "date": "2024-07-18",
-   "value": 124.0,
+   "value": 123.4,
    "org": "OpenAI"
   },
   {
    "model": "GPT-4o (Aug 2024)",
    "date": "2024-08-06",
-   "value": 127.22,
+   "value": 127.6,
    "org": "OpenAI"
   },
   {
    "model": "o1-mini",
    "date": "2024-09-12",
-   "value": 135.33,
+   "value": 135.18,
    "org": "OpenAI"
   },
   {
    "model": "o1-preview",
    "date": "2024-09-12",
-   "value": 133.55,
+   "value": 133.42,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 1.5 Pro (Sept 2024)",
    "date": "2024-09-24",
-   "value": 130.58,
+   "value": 130.47,
    "org": "Google"
   },
   {
    "model": "Gemini 1.5 Flash (Sep 2024)",
    "date": "2024-09-24",
-   "value": 127.11,
+   "value": 127.16,
    "org": "Google"
   },
   {
    "model": "Claude 3.5 Sonnet (October 2024)",
    "date": "2024-10-22",
-   "value": 133.23,
+   "value": 133.12,
    "org": "Anthropic"
   },
   {
    "model": "Claude 3.5 Haiku",
    "date": "2024-10-22",
-   "value": 124.81,
+   "value": 124.62,
    "org": "Anthropic"
   },
   {
    "model": "GPT-4o (Nov 2024)",
    "date": "2024-11-20",
-   "value": 128.78,
+   "value": 128.45,
    "org": "OpenAI"
   },
   {
    "model": "o1",
    "date": "2024-12-17",
-   "value": 141.24,
+   "value": 141.02,
    "org": "OpenAI"
   },
   {
    "model": "o3-mini",
    "date": "2025-01-31",
-   "value": 140.78,
+   "value": 140.43,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 2.0 Pro",
    "date": "2025-02-05",
-   "value": 135.51,
+   "value": 135.34,
    "org": "Google"
   },
   {
    "model": "Claude 3.7 Sonnet",
    "date": "2025-02-24",
-   "value": 141.04,
+   "value": 141.26,
    "org": "Anthropic"
   },
   {
    "model": "GPT-4.5",
    "date": "2025-02-27",
-   "value": 136.5,
+   "value": 136.7,
    "org": "OpenAI"
   },
   {
    "model": "Gemma 3 27B",
    "date": "2025-03-12",
-   "value": 127.76,
+   "value": 127.43,
+   "org": "Google"
+  },
+  {
+   "model": "Gemma 3 12B",
+   "date": "2025-03-12",
+   "value": 120.61,
    "org": "Google"
   },
   {
    "model": "Gemini 2.5 Pro (Mar 2025)",
    "date": "2025-03-31",
-   "value": 144.02,
+   "value": 144.29,
    "org": "Google"
   },
   {
    "model": "GPT-4.1",
    "date": "2025-04-14",
-   "value": 136.21,
+   "value": 136.27,
    "org": "OpenAI"
   },
   {
    "model": "GPT-4.1 mini",
    "date": "2025-04-14",
-   "value": 134.43,
+   "value": 134.56,
    "org": "OpenAI"
   },
   {
    "model": "GPT-4.1 nano",
    "date": "2025-04-14",
-   "value": 127.08,
+   "value": 127.02,
    "org": "OpenAI"
   },
   {
    "model": "o3",
    "date": "2025-04-16",
-   "value": 147.05,
+   "value": 146.89,
    "org": "OpenAI"
   },
   {
    "model": "o4-mini",
    "date": "2025-04-16",
-   "value": 145.32,
+   "value": 145.06,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 2.5 Flash (Apr 2025)",
    "date": "2025-04-17",
-   "value": 140.79,
+   "value": 140.51,
    "org": "Google"
   },
   {
    "model": "Gemini 2.5 Pro (May 2025)",
    "date": "2025-05-06",
-   "value": 140.6,
+   "value": 140.63,
    "org": "Google"
   },
   {
    "model": "Gemini 2.5 Flash (May 2025)",
    "date": "2025-05-20",
-   "value": 141.59,
+   "value": 141.39,
    "org": "Google"
   },
   {
    "model": "Claude Opus 4",
    "date": "2025-05-22",
-   "value": 142.78,
+   "value": 143.14,
    "org": "Anthropic"
   },
   {
    "model": "Claude Sonnet 4",
    "date": "2025-05-22",
-   "value": 141.85,
+   "value": 142.0,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 2.5 Pro (Jun 2025)",
    "date": "2025-06-05",
-   "value": 144.91,
+   "value": 144.76,
    "org": "Google"
   },
   {
    "model": "o3-pro",
    "date": "2025-06-10",
-   "value": 147.42,
+   "value": 147.32,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 2.5 Flash (Jun 2025)",
    "date": "2025-06-17",
-   "value": 140.79,
+   "value": 141.48,
    "org": "Google"
   },
   {
    "model": "Gemini 2.5 Flash-Lite (Jun 2025)",
    "date": "2025-06-17",
-   "value": 133.08,
+   "value": 133.07,
    "org": "Google"
   },
   {
    "model": "Claude Opus 4.1",
    "date": "2025-08-05",
-   "value": 144.66,
+   "value": 144.23,
    "org": "Anthropic"
   },
   {
    "model": "gpt-oss-120b",
    "date": "2025-08-05",
-   "value": 140.27,
+   "value": 139.69,
    "org": "OpenAI"
   },
   {
    "model": "gpt-oss-20b",
    "date": "2025-08-05",
-   "value": 135.11,
+   "value": 134.74,
    "org": "OpenAI"
   },
   {
@@ -327,320 +345,350 @@
   {
    "model": "GPT-5 mini",
    "date": "2025-08-07",
-   "value": 146.14,
+   "value": 145.87,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5 nano",
    "date": "2025-08-07",
-   "value": 139.33,
+   "value": 138.89,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 2.5 Flash (Sep 2025)",
    "date": "2025-09-25",
-   "value": 141.96,
+   "value": 141.9,
    "org": "Google"
   },
   {
    "model": "Claude Sonnet 4.5",
    "date": "2025-09-29",
-   "value": 147.54,
+   "value": 147.14,
    "org": "Anthropic"
   },
   {
    "model": "GPT-5 Pro",
    "date": "2025-10-07",
-   "value": 151.38,
+   "value": 151.48,
    "org": "OpenAI"
   },
   {
    "model": "Claude Haiku 4.5",
    "date": "2025-10-15",
-   "value": 142.04,
+   "value": 141.9,
    "org": "Anthropic"
   },
   {
    "model": "GPT-5.1",
    "date": "2025-11-13",
-   "value": 150.92,
+   "value": 150.67,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 3 Pro",
    "date": "2025-11-18",
-   "value": 152.93,
+   "value": 152.7,
    "org": "Google"
   },
   {
    "model": "Claude Opus 4.5",
    "date": "2025-11-24",
-   "value": 151.69,
+   "value": 151.12,
    "org": "Anthropic"
   },
   {
    "model": "GPT-5.2 Pro",
    "date": "2025-12-11",
-   "value": 157.28,
+   "value": 157.21,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.2",
    "date": "2025-12-11",
-   "value": 154.48,
+   "value": 154.37,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 3 Flash",
    "date": "2025-12-17",
-   "value": 152.27,
+   "value": 152.17,
    "org": "Google"
   },
   {
    "model": "Claude Opus 4.6",
    "date": "2026-02-05",
-   "value": 156.13,
+   "value": 155.96,
    "org": "Anthropic"
   },
   {
    "model": "Claude Sonnet 4.6",
    "date": "2026-02-17",
-   "value": 152.75,
+   "value": 151.88,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 3.1 Pro",
    "date": "2026-02-19",
-   "value": 156.0,
+   "value": 155.75,
    "org": "Google"
   },
   {
    "model": "GPT-5.4 Pro",
    "date": "2026-03-05",
-   "value": 160.15,
+   "value": 160.3,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.4",
    "date": "2026-03-05",
-   "value": 157.67,
+   "value": 157.69,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.4 Mini",
    "date": "2026-03-17",
-   "value": 149.44,
+   "value": 149.23,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.4 Nano",
    "date": "2026-03-17",
-   "value": 146.55,
+   "value": 146.61,
    "org": "OpenAI"
   },
   {
    "model": "Gemma 4 31B IT",
    "date": "2026-04-02",
-   "value": 145.48,
+   "value": 145.85,
    "org": "Google"
   },
   {
    "model": "Gemma 4 26B A4B",
    "date": "2026-04-02",
-   "value": 141.78,
+   "value": 141.17,
    "org": "Google"
   },
   {
    "model": "Claude Opus 4.7",
    "date": "2026-04-16",
-   "value": 157.28,
+   "value": 156.92,
    "org": "Anthropic"
   },
   {
    "model": "GPT-5.5 Pro",
    "date": "2026-04-23",
-   "value": 162.56,
+   "value": 163.01,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.5",
    "date": "2026-04-23",
-   "value": 159.89,
+   "value": 160.16,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 3.5 Flash",
    "date": "2026-05-19",
-   "value": 155.29,
+   "value": 154.94,
    "org": "Google"
   },
   {
    "model": "Claude Opus 4.8",
    "date": "2026-05-28",
-   "value": 159.63,
+   "value": 159.6,
    "org": "Anthropic"
+  },
+  {
+   "model": "Gemma 4 31B IT QAT",
+   "date": "2026-06-05",
+   "value": 145.34,
+   "org": "Google"
   },
   {
    "model": "Claude Fable 5",
    "date": "2026-06-09",
-   "value": 163.7,
+   "value": 163.62,
    "org": "Anthropic"
   },
   {
    "model": "Claude Sonnet 5",
    "date": "2026-06-30",
-   "value": 156.74,
+   "value": 156.7,
    "org": "Anthropic"
   },
   {
    "model": "GPT-5.6 Sol",
    "date": "2026-07-09",
-   "value": 162.76,
+   "value": 162.92,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.6 Terra",
    "date": "2026-07-09",
-   "value": 160.59,
+   "value": 160.56,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.6 Luna",
    "date": "2026-07-09",
-   "value": 156.75,
+   "value": 156.71,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 3.6 Flash",
    "date": "2026-07-21",
-   "value": 155.09,
+   "value": 154.83,
    "org": "Google"
   },
   {
    "model": "Gemini 3.5 Flash-Lite",
    "date": "2026-07-21",
-   "value": 145.5,
+   "value": 145.51,
    "org": "Google"
   },
   {
    "model": "Claude Opus 5",
    "date": "2026-07-24",
-   "value": 164.1,
+   "value": 164.26,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 3.7 Flash",
    "date": "2026-08-13",
-   "value": 158.1,
+   "value": 158.32,
    "org": "Google"
   },
   {
    "model": "Claude Fable 5.1",
    "date": "2026-09-01",
-   "value": 166.3,
+   "value": 166.26,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 3.8 Flash",
    "date": "2026-09-02",
-   "value": 158.56,
+   "value": 158.17,
    "org": "Google"
   },
   {
    "model": "GPT-6 Astra",
    "date": "2026-09-03",
-   "value": 168.35,
+   "value": 169.43,
    "org": "OpenAI"
   },
   {
    "model": "Claude Opus 5.5",
    "date": "2026-09-22",
-   "value": 167.79,
+   "value": 168.29,
    "org": "Anthropic"
   },
   {
    "model": "GPT-6 Sol",
    "date": "2026-09-22",
-   "value": 163.44,
+   "value": 163.85,
    "org": "OpenAI"
   },
   {
    "model": "GPT-6 Luna",
    "date": "2026-09-22",
-   "value": 156.63,
+   "value": 156.86,
    "org": "OpenAI"
   },
   {
    "model": "Claude Sonnet 5.5",
    "date": "2026-09-28",
-   "value": 165.82,
+   "value": 165.94,
    "org": "Anthropic"
   },
   {
    "model": "GPT-6.1 Sol",
    "date": "2026-09-29",
-   "value": 167.89,
+   "value": 168.0,
    "org": "OpenAI"
   },
   {
    "model": "Claude Haiku 5.5",
    "date": "2026-10-07",
-   "value": 160.01,
+   "value": 160.05,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 4 Argon",
    "date": "2026-10-13",
-   "value": 165.78,
+   "value": 166.5,
    "org": "Google"
   },
   {
    "model": "GPT-6.1 Terra",
    "date": "2026-10-26",
-   "value": 166.65,
+   "value": 167.52,
    "org": "OpenAI"
   },
   {
    "model": "Claude Fable 5.2",
    "date": "2026-11-09",
-   "value": 172.26,
+   "value": 172.09,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 4 Carbon",
    "date": "2026-11-10",
-   "value": 168.29,
+   "value": 169.61,
    "org": "Google"
   },
   {
    "model": "Gemini 4 Hydrogen",
    "date": "2026-11-12",
-   "value": 165.92,
+   "value": 165.63,
    "org": "Google"
   },
   {
    "model": "GPT-6.2 Astra",
    "date": "2026-11-17",
-   "value": 170.58,
+   "value": 171.04,
    "org": "OpenAI"
   },
   {
    "model": "GPT-6.2 Sol",
    "date": "2026-11-17",
-   "value": 167.49,
+   "value": 169.33,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 4 Neon",
    "date": "2026-11-18",
-   "value": 170.44,
+   "value": 170.89,
    "org": "Google"
   },
   {
    "model": "GPT-6.3 Astra",
    "date": "2026-12-11",
-   "value": 174.91,
+   "value": 174.66,
    "org": "OpenAI"
+  },
+  {
+   "model": "Gemini Helium",
+   "date": "2026-12-18",
+   "value": 166.72,
+   "org": "Google"
+  },
+  {
+   "model": "GPT-Ada",
+   "date": "2026-12-21",
+   "value": 177.25,
+   "org": "OpenAI"
+  },
+  {
+   "model": "Claude Opus 5.6",
+   "date": "2026-12-21",
+   "value": 174.7,
+   "org": "Anthropic"
+  },
+  {
+   "model": "Claude Sonnet 5.6",
+   "date": "2026-12-21",
+   "value": 168.94,
+   "org": "Anthropic"
   }
  ],
  "coding": [
@@ -693,6 +741,12 @@
    "org": "Anthropic"
   },
   {
+   "model": "GPT-5.6 Terra",
+   "date": "2026-07-09",
+   "value": 0.4131,
+   "org": "OpenAI"
+  },
+  {
    "model": "GPT-5.6 Luna",
    "date": "2026-07-09",
    "value": 0.3981,
@@ -702,12 +756,6 @@
    "model": "GPT-5.6 Sol",
    "date": "2026-07-09",
    "value": 0.4749,
-   "org": "OpenAI"
-  },
-  {
-   "model": "GPT-5.6 Terra",
-   "date": "2026-07-09",
-   "value": 0.4131,
    "org": "OpenAI"
   },
   {
@@ -747,12 +795,6 @@
    "org": "OpenAI"
   },
   {
-   "model": "Claude Opus 5.5",
-   "date": "2026-09-22",
-   "value": 0.5464,
-   "org": "Anthropic"
-  },
-  {
    "model": "GPT-6 Luna",
    "date": "2026-09-22",
    "value": 0.4242,
@@ -763,6 +805,12 @@
    "date": "2026-09-22",
    "value": 0.4927,
    "org": "OpenAI"
+  },
+  {
+   "model": "Claude Opus 5.5",
+   "date": "2026-09-22",
+   "value": 0.5464,
+   "org": "Anthropic"
   },
   {
    "model": "Claude Sonnet 5.5",
@@ -813,6 +861,18 @@
    "date": "2023-11-06",
    "value": 0.0421,
    "org": "OpenAI"
+  },
+  {
+   "model": "Claude 2.1",
+   "date": "2023-11-21",
+   "value": 0.1105,
+   "org": "Anthropic"
+  },
+  {
+   "model": "Gemini 1.0 Pro",
+   "date": "2023-12-13",
+   "value": 0.1245,
+   "org": "Google"
   },
   {
    "model": "GPT-3.5 Turbo (Jan 2024)",
@@ -969,6 +1029,12 @@
    "date": "2025-02-27",
    "value": 0.6068,
    "org": "OpenAI"
+  },
+  {
+   "model": "Gemma 3 12B",
+   "date": "2025-03-12",
+   "value": 0.2008,
+   "org": "Google"
   },
   {
    "model": "Gemma 3 27B",
@@ -1199,6 +1265,12 @@
    "org": "Anthropic"
   },
   {
+   "model": "Gemma 4 31B IT QAT",
+   "date": "2026-06-05",
+   "value": 0.8356,
+   "org": "Google"
+  },
+  {
    "model": "Claude Fable 5",
    "date": "2026-06-09",
    "value": 0.9566,
@@ -1211,6 +1283,12 @@
    "org": "Anthropic"
   },
   {
+   "model": "GPT-5.6 Terra",
+   "date": "2026-07-09",
+   "value": 0.9487,
+   "org": "OpenAI"
+  },
+  {
    "model": "GPT-5.6 Luna",
    "date": "2026-07-09",
    "value": 0.925,
@@ -1220,12 +1298,6 @@
    "model": "GPT-5.6 Sol",
    "date": "2026-07-09",
    "value": 0.9514,
-   "org": "OpenAI"
-  },
-  {
-   "model": "GPT-5.6 Terra",
-   "date": "2026-07-09",
-   "value": 0.9487,
    "org": "OpenAI"
   },
   {
@@ -1265,12 +1337,6 @@
    "org": "OpenAI"
   },
   {
-   "model": "Claude Opus 5.5",
-   "date": "2026-09-22",
-   "value": 0.9592,
-   "org": "Anthropic"
-  },
-  {
    "model": "GPT-6 Luna",
    "date": "2026-09-22",
    "value": 0.9093,
@@ -1281,6 +1347,12 @@
    "date": "2026-09-22",
    "value": 0.9628,
    "org": "OpenAI"
+  },
+  {
+   "model": "Claude Opus 5.5",
+   "date": "2026-09-22",
+   "value": 0.9592,
+   "org": "Anthropic"
   },
   {
    "model": "Claude Sonnet 5.5",
@@ -1353,6 +1425,18 @@
    "date": "2026-12-11",
    "value": 0.9934,
    "org": "OpenAI"
+  },
+  {
+   "model": "Gemini Helium",
+   "date": "2026-12-18",
+   "value": 0.9531,
+   "org": "Google"
+  },
+  {
+   "model": "GPT-Ada",
+   "date": "2026-12-21",
+   "value": 0.9917,
+   "org": "OpenAI"
   }
  ],
  "puzzle": [
@@ -1365,13 +1449,13 @@
   {
    "model": "o1-mini",
    "date": "2024-09-12",
-   "value": 0.0083,
+   "value": 0.0084,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 1.5 Pro (Sept 2024)",
    "date": "2024-09-24",
-   "value": 0.008,
+   "value": 0.0081,
    "org": "Google"
   },
   {
@@ -1383,25 +1467,25 @@
   {
    "model": "o3-mini",
    "date": "2025-01-31",
-   "value": 0.0299,
+   "value": 0.0304,
    "org": "OpenAI"
   },
   {
    "model": "Claude 3.7 Sonnet",
    "date": "2025-02-24",
-   "value": 0.009,
+   "value": 0.0091,
    "org": "Anthropic"
   },
   {
    "model": "GPT-4.5",
    "date": "2025-02-27",
-   "value": 0.008,
+   "value": 0.0081,
    "org": "OpenAI"
   },
   {
    "model": "GPT-4.1",
    "date": "2025-04-14",
-   "value": 0.0042,
+   "value": 0.0043,
    "org": "OpenAI"
   },
   {
@@ -1419,332 +1503,350 @@
   {
    "model": "o3",
    "date": "2025-04-16",
-   "value": 0.0653,
+   "value": 0.0663,
    "org": "OpenAI"
   },
   {
    "model": "o4-mini",
    "date": "2025-04-16",
-   "value": 0.0611,
+   "value": 0.062,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 2.5 Flash (May 2025)",
    "date": "2025-05-20",
-   "value": 0.0254,
+   "value": 0.0258,
    "org": "Google"
   },
   {
    "model": "Claude Opus 4",
    "date": "2025-05-22",
-   "value": 0.0861,
+   "value": 0.0874,
    "org": "Anthropic"
   },
   {
    "model": "Claude Sonnet 4",
    "date": "2025-05-22",
-   "value": 0.0593,
+   "value": 0.0602,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 2.5 Pro (Jun 2025)",
    "date": "2025-06-05",
-   "value": 0.0486,
+   "value": 0.0493,
    "org": "Google"
   },
   {
    "model": "o3-pro",
    "date": "2025-06-10",
-   "value": 0.0486,
+   "value": 0.0493,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5",
    "date": "2025-08-07",
-   "value": 0.0986,
+   "value": 0.1001,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5 mini",
    "date": "2025-08-07",
-   "value": 0.0444,
+   "value": 0.0451,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5 nano",
    "date": "2025-08-07",
-   "value": 0.0261,
+   "value": 0.0265,
    "org": "OpenAI"
   },
   {
    "model": "Claude Sonnet 4.5",
    "date": "2025-09-29",
-   "value": 0.1361,
+   "value": 0.1382,
    "org": "Anthropic"
   },
   {
    "model": "GPT-5 Pro",
    "date": "2025-10-07",
-   "value": 0.1833,
+   "value": 0.1861,
    "org": "OpenAI"
   },
   {
    "model": "Claude Haiku 4.5",
    "date": "2025-10-15",
-   "value": 0.0403,
+   "value": 0.0409,
    "org": "Anthropic"
   },
   {
    "model": "GPT-5.1",
    "date": "2025-11-13",
-   "value": 0.1764,
+   "value": 0.1791,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 3 Pro",
    "date": "2025-11-18",
-   "value": 0.3111,
+   "value": 0.3158,
    "org": "Google"
   },
   {
    "model": "Claude Opus 4.5",
    "date": "2025-11-24",
-   "value": 0.3764,
+   "value": 0.3821,
    "org": "Anthropic"
   },
   {
    "model": "GPT-5.2",
    "date": "2025-12-11",
-   "value": 0.5291,
+   "value": 0.5372,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.2 Pro",
    "date": "2025-12-11",
-   "value": 0.5416,
+   "value": 0.5498,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 3 Flash",
    "date": "2025-12-17",
-   "value": 0.3361,
+   "value": 0.3412,
    "org": "Google"
   },
   {
    "model": "Claude Opus 4.6",
    "date": "2026-02-05",
-   "value": 0.6917,
+   "value": 0.7022,
    "org": "Anthropic"
   },
   {
    "model": "Claude Sonnet 4.6",
    "date": "2026-02-17",
-   "value": 0.6042,
+   "value": 0.6134,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 3.1 Pro",
    "date": "2026-02-19",
-   "value": 0.771,
+   "value": 0.7825,
    "org": "Google"
   },
   {
    "model": "GPT-5.4",
    "date": "2026-03-05",
-   "value": 0.7395,
+   "value": 0.7508,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.4 Pro",
    "date": "2026-03-05",
-   "value": 0.8333,
+   "value": 0.846,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.4 Mini",
    "date": "2026-03-17",
-   "value": 0.189,
+   "value": 0.1919,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.4 Nano",
    "date": "2026-03-17",
-   "value": 0.0569,
+   "value": 0.0578,
    "org": "OpenAI"
   },
   {
    "model": "Claude Opus 4.7",
    "date": "2026-04-16",
-   "value": 0.7583,
+   "value": 0.7698,
    "org": "Anthropic"
   },
   {
    "model": "GPT-5.5",
    "date": "2026-04-23",
-   "value": 0.85,
+   "value": 0.8629,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.5 Pro",
    "date": "2026-04-23",
-   "value": 0.8458,
+   "value": 0.8587,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 3.5 Flash",
    "date": "2026-05-19",
-   "value": 0.7208,
+   "value": 0.7318,
    "org": "Google"
   },
   {
    "model": "Claude Opus 4.8",
    "date": "2026-05-28",
-   "value": 0.7208,
+   "value": 0.7318,
    "org": "Anthropic"
   },
   {
    "model": "Claude Fable 5",
    "date": "2026-06-09",
-   "value": 0.8917,
+   "value": 0.9052,
    "org": "Anthropic"
+  },
+  {
+   "model": "GPT-5.6 Terra",
+   "date": "2026-07-09",
+   "value": 0.8376,
+   "org": "OpenAI"
   },
   {
    "model": "GPT-5.6 Luna",
    "date": "2026-07-09",
-   "value": 0.5954,
+   "value": 0.6045,
    "org": "OpenAI"
   },
   {
    "model": "GPT-5.6 Sol",
    "date": "2026-07-09",
-   "value": 0.925,
-   "org": "OpenAI"
-  },
-  {
-   "model": "GPT-5.6 Terra",
-   "date": "2026-07-09",
-   "value": 0.825,
+   "value": 0.9391,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 3.5 Flash-Lite",
    "date": "2026-07-21",
-   "value": 0.1028,
+   "value": 0.1043,
    "org": "Google"
   },
   {
    "model": "Gemini 3.6 Flash",
    "date": "2026-07-21",
-   "value": 0.6042,
+   "value": 0.6134,
    "org": "Google"
   },
   {
    "model": "Claude Opus 5",
    "date": "2026-07-24",
-   "value": 0.9042,
+   "value": 0.918,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 3.7 Flash",
    "date": "2026-08-13",
-   "value": 0.8458,
+   "value": 0.8587,
    "org": "Google"
   },
   {
    "model": "Claude Fable 5.1",
    "date": "2026-09-01",
-   "value": 0.9,
+   "value": 0.9137,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 3.8 Flash",
    "date": "2026-09-02",
-   "value": 0.8917,
+   "value": 0.9052,
    "org": "Google"
   },
   {
    "model": "GPT-6 Astra",
    "date": "2026-09-03",
-   "value": 0.95,
+   "value": 0.9645,
    "org": "OpenAI"
-  },
-  {
-   "model": "Claude Opus 5.5",
-   "date": "2026-09-22",
-   "value": 0.9333,
-   "org": "Anthropic"
   },
   {
    "model": "GPT-6 Luna",
    "date": "2026-09-22",
-   "value": 0.5931,
+   "value": 0.6021,
    "org": "OpenAI"
   },
   {
    "model": "GPT-6 Sol",
    "date": "2026-09-22",
-   "value": 0.8958,
+   "value": 0.9095,
    "org": "OpenAI"
+  },
+  {
+   "model": "Claude Opus 5.5",
+   "date": "2026-09-22",
+   "value": 0.9475,
+   "org": "Anthropic"
   },
   {
    "model": "Claude Sonnet 5.5",
    "date": "2026-09-28",
-   "value": 0.8389,
+   "value": 0.8517,
    "org": "Anthropic"
   },
   {
    "model": "GPT-6.1 Sol",
    "date": "2026-09-29",
-   "value": 0.9417,
+   "value": 0.956,
    "org": "OpenAI"
   },
   {
    "model": "Claude Haiku 5.5",
    "date": "2026-10-07",
-   "value": 0.6125,
+   "value": 0.6218,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 4 Argon",
    "date": "2026-10-13",
-   "value": 0.9125,
+   "value": 0.9264,
    "org": "Google"
   },
   {
    "model": "Claude Fable 5.2",
    "date": "2026-11-09",
-   "value": 0.9375,
+   "value": 0.9518,
    "org": "Anthropic"
   },
   {
    "model": "Gemini 4 Carbon",
    "date": "2026-11-10",
-   "value": 0.9417,
+   "value": 0.956,
    "org": "Google"
   },
   {
    "model": "Gemini 4 Hydrogen",
    "date": "2026-11-12",
-   "value": 0.925,
+   "value": 0.9391,
    "org": "Google"
   },
   {
    "model": "GPT-6.2 Astra",
    "date": "2026-11-17",
-   "value": 0.9583,
+   "value": 0.9729,
    "org": "OpenAI"
   },
   {
    "model": "GPT-6.2 Sol",
    "date": "2026-11-17",
-   "value": 0.8583,
+   "value": 0.8714,
    "org": "OpenAI"
   },
   {
    "model": "Gemini 4 Neon",
    "date": "2026-11-18",
-   "value": 0.9375,
+   "value": 0.9518,
    "org": "Google"
+  },
+  {
+   "model": "GPT-6.3 Astra",
+   "date": "2026-12-11",
+   "value": 0.9729,
+   "org": "OpenAI"
+  },
+  {
+   "model": "Claude Opus 5.6",
+   "date": "2026-12-21",
+   "value": 0.9687,
+   "org": "Anthropic"
+  },
+  {
+   "model": "Claude Sonnet 5.6",
+   "date": "2026-12-21",
+   "value": 0.9349,
+   "org": "Anthropic"
   }
  ]
 }

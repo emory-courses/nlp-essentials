@@ -80,8 +80,8 @@ The first line is the model's answer, `Hello!`. The second line is `response.usa
 
 The cost of a request is its tokens times the price per token. GPT-6 Luna charges \$0.10 per million input tokens and \$0.50 per million output tokens (see [Price and Context Window](llm-comparisons#price-and-context-window)), so this request costs:
 
-* Input: 9 x \$0.10 / 1,000,000 = \$0.0000009
-* Output: 6 x \$0.50 / 1,000,000 = \$0.0000030
+* Input: 9 × \$0.10 / 1,000,000 = \$0.0000009
+* Output: 6 × \$0.50 / 1,000,000 = \$0.0000030
 * Total: \$0.0000009 + \$0.0000030 = \$0.0000039, or about 256,000 such requests for one dollar.
 
 :::tip

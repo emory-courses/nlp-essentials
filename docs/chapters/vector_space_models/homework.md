@@ -11,7 +11,7 @@ points:
 
 Your task is to develop a sentiment analyzer train on the [Stanford Sentiment Treebank](https://nlp.stanford.edu/sentiment/treebank.html):
 
-* Create a [**vector\_space\_models.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw5/vector_space_models.py) file in the [assignments/hw5/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw5) directory.
+* Create a [**main.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw5/main.py) file in the [assignments/hw5/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw5) directory.
 * Define a function named `sentiment_analyzer()` that takes two parameters, a list of training documents and a list of test documents for classification, and returns the predicted sentiment labels along with the respective similarity scores.
 * Use the $$k$$-nearest neighbors algorithm for the classification. Find the optimal value of $$k$$ using the development set, and then hardcode this value into your function before submission.
 
@@ -38,7 +38,7 @@ Below are the explanations of what each label signifies:
 
 ## Submission
 
-Commit and push the **vector\_space\_models.py** file to your GitHub repository.
+Commit and push the **main.py** file to your GitHub repository.
 
 ## Extra Credit
 

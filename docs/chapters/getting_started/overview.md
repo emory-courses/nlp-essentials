@@ -6,11 +6,10 @@ status: done
 
 # Getting Started
 
-This chapter covers the course syllabus and schedule, the environment you will use throughout the semester, and the homework that gets you started. You will install Python, Git, and VS Code, then confirm your setup by running a test program and pushing it to your own GitHub repository.
-
-## Contents
+Working in NLP means writing code, running it, and sharing results that others can reproduce. A common setup lets everyone in the course run the same programs and get comparable results.
 
 * [Syllabus](syllabus)
 * [Schedule](schedule)
 * [Course Setup](course-setup)
+* [Python Concepts](python-concepts)
 * [Homework](homework)

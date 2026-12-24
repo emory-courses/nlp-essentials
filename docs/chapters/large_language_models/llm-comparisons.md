@@ -12,7 +12,7 @@ import ScatterChart from '@site/src/components/ScatterChart';
 Many LLMs are available, and no single one is best for every purpose. Choosing one is a trade-off among capability, price, and **context window**, the most tokens that a model can handle in one request, including its output.
 
 :::tip
-The model names and prices on this page were recorded on December 24, 2026, and the benchmark data comes from Epoch AI's December 16 update. They change often; check the linked sources for current values.
+The model names, prices and benchmark data on this page were recorded on December 24, 2026. They change often; check the linked sources for current values.
 :::
 
 ## Closed and Open-Weight Models
@@ -62,7 +62,7 @@ Providers charge by the token, with separate prices for input and output. The ta
 | Google | Gemini 4 Carbon | 4.00 | 20.00 | 1M |
 | Google | Gemini 4 Neon | 3.00 | 15.00 | 1M |
 | Google | Gemini 4 Hydrogen | 1.50 | 7.50 | 1M |
-| Google | Gemini 3.8 Flash | 0.75 | 3.75 | (not listed) |
+| Google | Gemini 3.8 Flash | 0.75 | 3.75 | 1M |
 
 Sources: [OpenAI](https://developers.openai.com/api/docs/pricing), [Anthropic](https://platform.claude.com/docs/en/about-claude/models/overview), [Google](https://aistudio.google.com/docs/pricing). The Gemini 3.8 Flash price is scheduled to double on January 1, 2027.
 
@@ -112,7 +112,7 @@ Before trusting a score, ask:
 2. **How is it scored?** Exact-match answers, human votes, and model-graded answers have different weaknesses.
 3. **Could the model have seen the test?** Public questions can end up in training data.
 4. **What did it cost?** A small gain may not justify a much higher price.
-5. **Is the difference large enough to matter?** Close scores may reverse on another day. On the Science tab, the top seven models are within one point of each other, so the benchmark can no longer tell them apart.
+5. **Is the difference large enough to matter?** Close scores may reverse on another day. On the Science tab, the top eight models are within one point of each other, so the benchmark can no longer tell them apart.
 
 <Quiz hw="hw1" id="Q8">
 

@@ -56,7 +56,7 @@ The probability of a sequence is the product of the probabilities of its tokens.
 | Path | Calculation | Probability |
 |---|:---:|:---:|
 | The → first → thing (greedy) | 0.40 × 0.20 | 0.08 |
-| The → students → brainstorm | 0.30 × 0.50 | **0.15** |
+| The → students → brainstorm | 0.30 × 0.50 | 0.15 |
 
 <Quiz hw="hw1" id="Q3">
 

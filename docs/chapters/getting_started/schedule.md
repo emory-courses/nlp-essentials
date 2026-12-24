@@ -28,7 +28,7 @@ status: done
 | 03/10 | Spring Break |  |  |
 | 03/15 | [**Project Pitches**](/projects/team_projects/current-projects) |  |  |
 | 03/17 | [**Project Pitches**](/projects/team_projects/current-projects) |  |  |
-| 03/22 | (continue) | [Homework 5](/chapters/vector_space_models/homework) |  |
+| 03/22 | Vector Space Models (continue) | [Homework 5](/chapters/vector_space_models/homework) |  |
 | 03/24 | [Distributional Semantics](/chapters/distributional_semantics/overview) |  |  |
 | 03/29 | (continue) |  |  |
 | 03/31 | (continue) | [Homework 6](/chapters/distributional_semantics/homework) |  |
@@ -38,8 +38,10 @@ status: done
 | 04/14 | [Towards Agentic AI](/chapters/transformers_to_llms/overview) |  | [Final Report](/projects/activities/final-report) |
 | 04/19 | [**Live Demonstrations**](/projects/team_projects/current-projects) |  |  |
 | 04/21 | [**Live Demonstrations**](/projects/team_projects/current-projects) |  |  |
-| 04/26 | (continue) |  |  |
+| 04/26 | Towards Agentic AI (continue) |  |  |
 
 :::tip
+The date next to a homework or project assignment is when it starts. The due date of a homework is on its page.
+
 Attendance is mandatory for all <span style={{color: '#A05729'}}>**Project Pitches**</span> and <span style={{color: '#A05729'}}>**Live Demonstrations**</span> sessions.
 :::

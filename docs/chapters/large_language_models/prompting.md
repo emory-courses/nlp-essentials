@@ -156,7 +156,6 @@ The few-shot reply follows the examples instead and is a single line with the da
 
 The few-shot prompt does not guarantee a clean answer: the model repeated the label `Timeline:` that the prompt had already written, so the reply still needs to be checked.
 
-
 <Quiz hw="hw1" id="Q12">
 
 **Q12** (0.2 pts): When is few-shot prompting useful? How would you decide how many examples to give, and what are the side effects of giving too many? Use the example from class.

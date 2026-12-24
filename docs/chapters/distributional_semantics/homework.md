@@ -9,7 +9,7 @@ points:
 
 # Homework
 
-Create a [**distributional\_semantics.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw6/distributional_semantics.py) file in the [assignments/hw6/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw6) directory.
+Create a [**main.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw6/main.py) file in the [assignments/hw6/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw6) directory.
 
 ## Task 1
 
@@ -41,7 +41,7 @@ Your task is to measure a similarity score between two documents:
 
 ## Submission <a href="#submission" id="submission"></a>
 
-Commit and push the **distributional\_semantics.py** file to your GitHub repository.
+Commit and push the **main.py** file to your GitHub repository.
 
 ## Rubric
 

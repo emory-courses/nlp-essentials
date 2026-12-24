@@ -103,7 +103,7 @@ InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=1078, ttl_30m_tokens=0)
 
 </Run>
 
-All 1,078 written tokens are counted in `ttl_12h_tokens`. Without `prompt_cache_options`, they would be counted in `ttl_30m_tokens`.
+All 1,078 written tokens are counted in `ttl_12h_tokens`. Without `prompt_cache_options`, they would be counted in `ttl_30m_tokens`. If you run it again within 12 hours, both counts are 0, because the prefix is read from the cache instead.
 
 ## Cost
 
@@ -129,7 +129,7 @@ The table below applies the equation to the three requests under each lifetime, 
 | 3 | 1,074 | 1,061 | 10 | 3 | \$0.0000122 | \$0.0000134 | \$0.0001074 |
 | Total | | | | | \$0.0001589 | \$0.0002956 | \$0.0003225 |
 
-**Input**, **Cached**, **C-Write** and **Other** are the token counts defined above. **30m**, **12h** and **None** are the input costs with a 30-minute cache, a 12-hour cache, and no caching.
+Input, Cached, C-Write and Other are the token counts defined above. 30m, 12h and None are the input costs with a 30-minute cache, a 12-hour cache, and no caching.
 
 The first request costs more with caching, because writing to the cache costs 25% more than ordinary input for 30 minutes and 150% more for 12 hours. From the second request on, the instructions are read from the cache, and after three requests the 30-minute input cost is about half. The 12-hour cost is barely below no caching, because its writes cost twice as much as the 30-minute ones. It is worth paying only when more than 30 minutes can pass between requests, since frequent requests keep renewing the 30-minute cache. The output cost is the same either way.
 

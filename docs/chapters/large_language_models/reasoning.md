@@ -9,7 +9,7 @@ A **reasoning model** thinks before it answers. This thinking is made of **reaso
 
 ## Effort
 
-The **effort** controls how much the model reasons. GPT accepts `none`, `low`, `medium`, `high`, `xhigh`, and `max`; the higher the effort, the more the model reasons before answering. If you do not set it, the default is `medium`. The examples on this page use a calculation that needs reasoning:
+The **effort** controls how much the model reasons. GPT-6 Luna accepts `none`, `low`, `medium`, `high`, `xhigh`, and `max`; the higher the effort, the more the model reasons before answering. Some models, such as GPT-6.2 Sol, do not accept `none`, so their reasoning cannot be turned off. If you do not set it, the default is `medium`. The examples on this page use a calculation that needs reasoning:
 
 ```python showLineNumbers
 response = client.responses.create(
@@ -187,12 +187,12 @@ A higher effort makes the model write more reasoning tokens, which are billed as
 
 | Effort | Correct answers (of 10) | Average reasoning tokens | Average output tokens | Average cost per request (USD) |
 |---|---:|---:|---:|---:|
-| `none` | 4 | 0 | 9.4 | 0.0000083 |
-| `low` | 10 | 50.5 | 62.6 | 0.0000349 |
-| `medium` | 10 | 81.6 | 92.1 | 0.0000497 |
-| `high` | 10 | 86.8 | 97.8 | 0.0000525 |
+| `none` | 0 | 0 | 7.0 | 0.0000071 |
+| `low` | 10 | 50.7 | 62.4 | 0.0000348 |
+| `medium` | 10 | 87.8 | 98.2 | 0.0000527 |
+| `high` | 10 | 92.4 | 103.6 | 0.0000554 |
 
-Without reasoning, the model is the cheapest, but it was wrong in 6 of 10 requests, and nothing in the response tells you which ones. From `low` up, every answer was correct, yet `medium` cost about 40% more than `low`, and `high` about 50% more. For this problem, `low` is the best choice: it is the cheapest level that was always correct. Harder problems may need more effort, so test your own task before choosing.
+Without reasoning, the model is the cheapest, but it was wrong in all 10 requests, and nothing in the response tells you so. From `low` up, every answer was correct, yet `medium` cost about 50% more than `low`, and `high` about 60% more. For this problem, `low` is the best choice: it is the cheapest level that was always correct. Harder problems may need more effort, so test your own task before choosing.
 
 <Quiz hw="hw1" id="Q11">
 
