@@ -39,7 +39,7 @@ An open-weight model is not necessarily open-source; the weights are released, b
 A fine-tuned model is an existing model that has been trained further on data for a specific task.
 :::
 
-<Quiz topic="large_language_models" id="Q7">
+<Quiz hw="hw1" id="Q7">
 
 **Q7** (0.3 pts): Describe one research experiment that is possible only with an open-weight model, and one for which a closed model is the better choice even though its results may not be reproducible. Explain why. Use the example from class.
 
@@ -114,7 +114,7 @@ Before trusting a score, ask:
 4. **What did it cost?** A small gain may not justify a much higher price.
 5. **Is the difference large enough to matter?** Close scores may reverse on another day. On the Science tab, the top seven models are within one point of each other, so the benchmark can no longer tell them apart.
 
-<Quiz topic="large_language_models" id="Q8">
+<Quiz hw="hw1" id="Q8">
 
 **Q8** (0.3 pts): A startup is building a tool that reads a bug report and proposes a code fix. It will handle 50,000 requests a month through a closed model's API, and each request sends about 20,000 input tokens (the report plus the relevant source files) and gets back about 1,000 output tokens. The monthly model budget is \$1,500, the service will run all of 2027, and the team can afford to pay for only one model. Using the prices and charts on this page, which model would you choose? Justify your choice by considering the task, the benchmark that fits it, the estimated monthly cost, and the risks in your estimate, and say what you would test before committing. Use the example from class.
 

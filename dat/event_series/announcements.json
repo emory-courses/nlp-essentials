@@ -1,0 +1,197 @@
+[
+  {
+    "text": "Posted: January 25, 2027. Beginner pottery meets every Tuesday from February 2 through March 2, 6 to 7:30 pm, in Visual Arts Building 120. The fee is $12 per meeting. Register by January 29.",
+    "record": {
+      "first_date": "2027-02-02",
+      "last_date": "2027-03-02",
+      "meetings": 5,
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "location": "Visual Arts Building 120",
+      "total_fee": 60,
+      "register_by": "2027-01-29"
+    }
+  },
+  {
+    "text": "Posted: January 26, 2027. Free tai chi on the Main Quad every Monday, Wednesday and Friday in February, starting at 7:15 am and lasting 50 minutes. Just show up.",
+    "record": {
+      "first_date": "2027-02-01",
+      "last_date": "2027-02-26",
+      "meetings": 12,
+      "start_time": "07:15",
+      "end_time": "08:05",
+      "location": "Main Quad",
+      "total_fee": 0,
+      "register_by": null
+    }
+  },
+  {
+    "text": "Posted: January 27, 2027. Conversational Korean runs on Tuesdays and Thursdays from February 9 to April 15 in Callaway Center S101, with no class during spring break (March 8 to 12). Each class starts at 5:40 pm and takes 75 minutes. It costs $9 per class, plus $25 once for the textbook. Sign up at least five days before the first class.",
+    "record": {
+      "first_date": "2027-02-09",
+      "last_date": "2027-04-15",
+      "meetings": 18,
+      "start_time": "17:40",
+      "end_time": "18:55",
+      "location": "Callaway Center S101",
+      "total_fee": 187,
+      "register_by": "2027-02-04"
+    }
+  },
+  {
+    "text": "Posted: January 28, 2027. The jazz improvisation workshop meets on the first and third Saturday of February, March and April, 10:30 am to 12:15 pm, in Burlington Road Building 105. Pay $18 per meeting; the first one is free.",
+    "record": {
+      "first_date": "2027-02-06",
+      "last_date": "2027-04-17",
+      "meetings": 6,
+      "start_time": "10:30",
+      "end_time": "12:15",
+      "location": "Burlington Road Building 105",
+      "total_fee": 90,
+      "register_by": null
+    }
+  },
+  {
+    "text": "Posted: January 29, 2027. Lifeguard training takes place every weekday from February 15 to March 5 in the Woodruff PE Center, except on Presidents' Day and on the last Friday of February. We start at 4:20 pm and finish two and a half hours later. The course costs $145 in total. The registration deadline is the Wednesday before the course begins.",
+    "record": {
+      "first_date": "2027-02-16",
+      "last_date": "2027-03-05",
+      "meetings": 13,
+      "start_time": "16:20",
+      "end_time": "18:50",
+      "location": "Woodruff PE Center",
+      "total_fee": 145,
+      "register_by": "2027-02-10"
+    }
+  },
+  {
+    "text": "Posted: February 1, 2027. Figure drawing for students, in Carlos Hall 212. There are ten evenings, all on Wednesdays, and the first is on February 10. The studio is closed on March 10, so that week is skipped and the series ends a week later. The model arrives at 6:30 pm, and drawing goes from 6:45 to 8:30 pm. An evening costs $14, and everyone who comes to all ten gets 25% off the total.",
+    "record": {
+      "first_date": "2027-02-10",
+      "last_date": "2027-04-21",
+      "meetings": 10,
+      "start_time": "18:45",
+      "end_time": "20:30",
+      "location": "Carlos Hall 212",
+      "total_fee": 105.0,
+      "register_by": null
+    }
+  },
+  {
+    "text": "Posted: February 2, 2027. The coding bootcamp meets every other Sunday from February 14 to May 9, 1 to 4:45 pm, in Math and Science Center W301. Members pay $22 per meeting and non-members $30. This announcement goes to members only. Enroll by the Thursday before the first meeting.",
+    "record": {
+      "first_date": "2027-02-14",
+      "last_date": "2027-05-09",
+      "meetings": 7,
+      "start_time": "13:00",
+      "end_time": "16:45",
+      "location": "Math and Science Center W301",
+      "total_fee": 154,
+      "register_by": "2027-02-11"
+    }
+  },
+  {
+    "text": "Posted: February 3, 2027. Choir rehearsals are on Mondays and Thursdays from February 8 until the concert on April 22, which is not a rehearsal. There are none from March 8 to 14, and the one on April 5 is cancelled. We sing in Cannon Chapel from 7:10 pm for 95 minutes. The only cost is a $35 folder.",
+    "record": {
+      "first_date": "2027-02-08",
+      "last_date": "2027-04-19",
+      "meetings": 18,
+      "start_time": "19:10",
+      "end_time": "20:45",
+      "location": "Cannon Chapel",
+      "total_fee": 35,
+      "register_by": null
+    }
+  },
+  {
+    "text": "Posted: February 4, 2027. Swimming lessons are held on Tuesdays, Thursdays and Saturdays, starting on February 16. There are 17 lessons, and the pool is closed from March 8 to 14. Lessons begin at 8:50 am and last 40 minutes, at the Student Activity Center pool. Each lesson costs $7.50. Sign up by February 12.",
+    "record": {
+      "first_date": "2027-02-16",
+      "last_date": "2027-04-01",
+      "meetings": 17,
+      "start_time": "08:50",
+      "end_time": "09:30",
+      "location": "Student Activity Center pool",
+      "total_fee": 127.5,
+      "register_by": "2027-02-12"
+    }
+  },
+  {
+    "text": "Posted: February 5, 2027. The book club reads one chapter per meeting, and the book has 13 chapters. We meet every Friday from February 12, except on March 12 and April 2, in Woodruff Library 312. We start at noon and are done by 12:50 pm. The book costs $16.95, and there is nothing else to pay.",
+    "record": {
+      "first_date": "2027-02-12",
+      "last_date": "2027-05-21",
+      "meetings": 13,
+      "start_time": "12:00",
+      "end_time": "12:50",
+      "location": "Woodruff Library 312",
+      "total_fee": 16.95,
+      "register_by": null
+    }
+  },
+  {
+    "text": "Posted: February 8, 2027. Salsa for beginners meets on Wednesdays and Sundays from February 17 to March 31 in Dobbs Hall Ballroom, 8:15 to 9:40 pm. There are no classes from March 7 to March 14. The first three classes cost $5 each, and every class after that costs $11. Reserve your place by the Monday before the first class.",
+    "record": {
+      "first_date": "2027-02-17",
+      "last_date": "2027-03-31",
+      "meetings": 10,
+      "start_time": "20:15",
+      "end_time": "21:40",
+      "location": "Dobbs Hall Ballroom",
+      "total_fee": 92,
+      "register_by": "2027-02-15"
+    }
+  },
+  {
+    "text": "Posted: February 9, 2027. Tax help is offered on every weekday from March 1 to April 15 in Rich Building 203, but not during spring break (March 8 to 12) and not on Fridays. The desk opens at 3:25 pm and closes at 5:10 pm. The service is free, and walk-ins are welcome.",
+    "record": {
+      "first_date": "2027-03-01",
+      "last_date": "2027-04-15",
+      "meetings": 24,
+      "start_time": "15:25",
+      "end_time": "17:10",
+      "location": "Rich Building 203",
+      "total_fee": 0,
+      "register_by": null
+    }
+  },
+  {
+    "text": "Posted: February 10, 2027. The film series was announced as eight Thursdays from February 18. Correction: it begins one week later, still has eight screenings, and skips March 11. Films start at 7:35 pm in Harland Cinema, and the longest one ends at 10 pm; the others vary. A series pass costs $40, and single tickets are not sold. Buy the pass before March 1.",
+    "record": {
+      "first_date": "2027-02-25",
+      "last_date": "2027-04-22",
+      "meetings": 8,
+      "start_time": "19:35",
+      "end_time": null,
+      "location": "Harland Cinema",
+      "total_fee": 40,
+      "register_by": "2027-02-28"
+    }
+  },
+  {
+    "text": "Posted: February 11, 2027. The robotics team trains every Tuesday, Wednesday and Friday from February 23 to April 9 in Science Center E300. There is no training in the week of March 8, or on the last day of March. Each training lasts 110 minutes and starts at 4:45 pm. Every member pays $3 per training for snacks, plus $19 once for the team shirt.",
+    "record": {
+      "first_date": "2027-02-23",
+      "last_date": "2027-04-09",
+      "meetings": 17,
+      "start_time": "16:45",
+      "end_time": "18:35",
+      "location": "Science Center E300",
+      "total_fee": 70,
+      "register_by": null
+    }
+  },
+  {
+    "text": "Posted: February 12, 2027. Public speaking practice is on Mondays and Wednesdays, from the last Monday of February to the last Wednesday of April, except in the week of March 8. Meet in Candler Library 101. The time depends on the size of the group and will be sent by email. It costs $6 per practice, but the last two are free. Registration ends on February 19.",
+    "record": {
+      "first_date": "2027-02-22",
+      "last_date": "2027-04-28",
+      "meetings": 18,
+      "start_time": null,
+      "end_time": null,
+      "location": "Candler Library 101",
+      "total_fee": 96,
+      "register_by": "2027-02-19"
+    }
+  }
+]

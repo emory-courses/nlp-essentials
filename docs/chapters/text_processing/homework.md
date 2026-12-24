@@ -33,7 +33,7 @@ For each chapter within every book, collect the following information:
 1. Download the [**chronicles\_of\_narnia.txt**](https://github.com/emory-courses/nlp-essentials/blob/main/dat/chronicles_of_narnia.txt) file and place it under the [dat/](https://github.com/emory-courses/nlp-essentials/tree/main/dat) directory.
    * The text file is pre-tokenized using the [ELIT Tokenizer](https://github.com/emorynlp/elit-tokenizer).
    * Each token is separated by whitespace.
-2. Create a [**text\_processing.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/text_processing.py) file in the [src/homework/](https://github.com/emory-courses/nlp-essentials/tree/main/src/homework) directory.
+2. Create a [**text\_processing.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw2/text_processing.py) file in the [assignments/hw2/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw2) directory.
 3. Define a function named `chronicles_of_narnia()` that takes a file path pointing to the text file and returns a dictionary structured as follows:
    * Takes a file path pointing to the text file.
    * Returns a dictionary with the structure shown below.
@@ -73,7 +73,7 @@ For each chapter within every book, collect the following information:
 
 ## Task 2: Regular Expressions
 
-Define a function named `regular_expressions()` in **src/homework/text\_processing.py** that takes a string and returns one the four types, "email", "date", "url", "cite", or `None` if nothing matches:
+Define a function named `regular_expressions()` in **assignments/hw2/text\_processing.py** that takes a string and returns one the four types, "email", "date", "url", "cite", or `None` if nothing matches:
 
 ### Email
 

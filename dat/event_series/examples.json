@@ -1,0 +1,80 @@
+[
+  {
+    "text": "Posted: February 15, 2027. Knitting circle on Thursdays from February 25 to March 25, except March 11, 5 to 6:15 pm, in Tarbutton Hall 111. $4 per meeting. Register by February 22.",
+    "record": {
+      "first_date": "2027-02-25",
+      "last_date": "2027-03-25",
+      "meetings": 4,
+      "start_time": "17:00",
+      "end_time": "18:15",
+      "location": "Tarbutton Hall 111",
+      "total_fee": 16,
+      "register_by": "2027-02-22"
+    }
+  },
+  {
+    "text": "Posted: February 16, 2027. Stargazing every Friday in April at 9:20 pm at the Observatory, until the clouds come. Free, no registration.",
+    "record": {
+      "first_date": "2027-04-02",
+      "last_date": "2027-04-30",
+      "meetings": 5,
+      "start_time": "21:20",
+      "end_time": null,
+      "location": "Observatory",
+      "total_fee": 0,
+      "register_by": null
+    }
+  },
+  {
+    "text": "Posted: February 17, 2027. Chess lessons run on Mondays and Thursdays from March 1 to March 29, but not from March 8 to 12, in Cox Hall 230. Doors open at 6 pm, and the lesson goes from 6:10 pm for 80 minutes. Each lesson costs $8, plus $10 once for materials. Sign up at least three days before the first lesson.",
+    "record": {
+      "first_date": "2027-03-01",
+      "last_date": "2027-03-29",
+      "meetings": 7,
+      "start_time": "18:10",
+      "end_time": "19:30",
+      "location": "Cox Hall 230",
+      "total_fee": 66,
+      "register_by": "2027-02-26"
+    }
+  },
+  {
+    "text": "Posted: February 18, 2027. Six Saturday hikes in a row, starting on March 20. We leave from the Lullwater Gate at 8:30 am. We will announce the price and the return time later. Tell us by March 17 if you are coming.",
+    "record": {
+      "first_date": "2027-03-20",
+      "last_date": "2027-04-24",
+      "meetings": 6,
+      "start_time": "08:30",
+      "end_time": null,
+      "location": "Lullwater Gate",
+      "total_fee": null,
+      "register_by": "2027-03-17"
+    }
+  },
+  {
+    "text": "Posted: February 19, 2027. Bread baking every other Tuesday from March 2 to April 27, 5:30 to 8 pm, in Few Hall Kitchen. Bring an apron. Each evening costs $13, and the last one is free. Enroll by the Friday before the first evening.",
+    "record": {
+      "first_date": "2027-03-02",
+      "last_date": "2027-04-27",
+      "meetings": 5,
+      "start_time": "17:30",
+      "end_time": "20:00",
+      "location": "Few Hall Kitchen",
+      "total_fee": 52,
+      "register_by": "2027-02-26"
+    }
+  },
+  {
+    "text": "Posted: February 22, 2027. Morning runs on weekdays from March 15 to April 2, except on March 26, at 6:40 am from the Clifton Gate. We are back 55 minutes later. Running is free, but everyone buys a $12 shirt.",
+    "record": {
+      "first_date": "2027-03-15",
+      "last_date": "2027-04-02",
+      "meetings": 14,
+      "start_time": "06:40",
+      "end_time": "07:35",
+      "location": "Clifton Gate",
+      "total_fee": 12,
+      "register_by": null
+    }
+  }
+]

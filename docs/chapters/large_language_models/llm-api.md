@@ -121,7 +121,7 @@ ResponseUsage(
 
 The model answers in character, as the instructions asked. The input is 18 tokens, twice as many as the previous request, because the instructions are sent as a message of their own: `You are a pirate.` takes 5 tokens, `Say hello.` takes 3, and each of the two messages adds about 5 fixed tokens. The output is 10 tokens because the answer, `Ahoy there! 👋`, takes 6 tokens (2 of them for the emoji) and the fixed tokens add about 4 more.
 
-<Quiz topic="large_language_models" id="Q9">
+<Quiz hw="hw1" id="Q9">
 
 **Q9** (0.2 pts): Sending "You are a pirate. Say hello." as the `input` would likely get a greeting similar to the one above. Why should an application still put "You are a pirate." in the `instructions`? Use the example from class.
 

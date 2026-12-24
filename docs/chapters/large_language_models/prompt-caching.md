@@ -133,7 +133,7 @@ The table below applies the equation to the three requests under each lifetime, 
 
 The first request costs more with caching, because writing to the cache costs 25% more than ordinary input for 30 minutes and 150% more for 12 hours. From the second request on, the instructions are read from the cache, and after three requests the 30-minute input cost is about half. The 12-hour cost is barely below no caching, because its writes cost twice as much as the 30-minute ones. It is worth paying only when more than 30 minutes can pass between requests, since frequent requests keep renewing the 30-minute cache. The output cost is the same either way.
 
-<Quiz topic="large_language_models" id="Q13">
+<Quiz hw="hw1" id="Q13">
 
 **Q13** (0.2 pts): An assistant answers students' questions about a long course handbook. Each request contains the student's name and major, today's date, the handbook, the rules for answering, and the question. In what order would you put them to save the most with prompt caching, and why? Use the example from class.
 

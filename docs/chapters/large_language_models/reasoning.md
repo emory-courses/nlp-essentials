@@ -194,7 +194,7 @@ A higher effort makes the model write more reasoning tokens, which are billed as
 
 Without reasoning, the model is the cheapest, but it was wrong in 6 of 10 requests, and nothing in the response tells you which ones. From `low` up, every answer was correct, yet `medium` cost about 40% more than `low`, and `high` about 50% more. For this problem, `low` is the best choice: it is the cheapest level that was always correct. Harder problems may need more effort, so test your own task before choosing.
 
-<Quiz topic="large_language_models" id="Q11">
+<Quiz hw="hw1" id="Q11">
 
 **Q11** (0.2 pts): For what kind of task would you turn reasoning off, and for what kind would you use a high effort? Give an example of each, and explain your choice. Use the example from class.
 

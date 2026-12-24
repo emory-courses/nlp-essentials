@@ -39,6 +39,7 @@ sidebar_label: Syllabus
 ## Homework
 
 * Each topic will include homework that combines **concept quizzes** and **programming assignments** to assess your understanding of the subject matter.
+* Everything you submit for a homework is in one folder of your repository, **assignments/hw#/** (e.g., **assignments/hw1/** for Homework 1), including your quiz answers (**quiz.json**) and your code.
 * Assignments must be submitted individually. While discussions are allowed, your work must be original.
 * Late submissions within a week will be accepted with a grading penalty of 15%. They will not be accepted after the solutions are discussed in class.
 * Your graded results, with the score and feedback for each item, are added to the **results/** folder in your GitHub repository (e.g., **results/hw0.md**), and your total is posted on Canvas. Click `[Sync Changes]` in VS Code to download them before you continue your work.
@@ -66,7 +67,7 @@ The points add up to 60, so each point is 1% of your final grade.
 ### Programming Assignments
 
 * You are encouraged to use any code examples and invoke APIs provided in this book.
-* Feel free to create additional functions and variables in the assigned Python file. For each homework, ensure that all your implementations are included in the respective Python file located under the corresponding directory.
+* Feel free to create additional functions and variables in the assigned Python file. For each homework, ensure that all your implementations are included in the Python file of that homework.
 * Usage of packages not covered in the assigned chapter is prohibited. Ensure that your code does not rely on the installation of additional packages, as we will not be able to execute your program for evaluation if external dependencies are needed.
 
 ## Team Project

@@ -9,7 +9,7 @@ points:
 
 # Homework
 
-Your task is to generate text from your bigram model with three decoding strategies and compare them. Create a [**decoding_strategies.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/decoding_strategies.py) file in the [src/homework/](https://github.com/emory-courses/nlp-essentials/tree/main/src/homework) directory. All functions use `bigram_model()` from your [Language Models homework](/chapters/language_models/homework).
+Your task is to generate text from your bigram model with three decoding strategies and compare them. Create a [**decoding_strategies.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw4/decoding_strategies.py) file in the [assignments/hw4/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw4) directory. All functions use `bigram_model()` from your [Language Models homework](/chapters/language_models/homework).
 
 Each function takes a bigram model, an initial word, and a sequence length, and returns a tuple of:
 

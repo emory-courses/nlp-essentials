@@ -130,7 +130,7 @@ name='Emory University' year=1836 city='Atlanta'
 
 In all three ways, the form of the answer is guaranteed only when the model completes it. If the response is cut off by a [token limit](reasoning#token-limit), the JSON can be broken or missing, and if the model refuses the request, the answer is a refusal instead of your data. A program should handle both cases.
 
-<Quiz topic="large_language_models" id="Q10">
+<Quiz hw="hw1" id="Q10">
 
 **Q10** (0.2 pts): Pydantic writes the schema for you. When would you still use JSON mode, or write a JSON schema yourself? Give a situation for each. Use the example from class.
 

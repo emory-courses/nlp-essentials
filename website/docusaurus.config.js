@@ -27,7 +27,7 @@ const config = {
 
   onBrokenLinks: 'warn',
 
-  // Saves quiz answers to quizzes/ when the site runs locally
+  // Saves quiz answers to assignments/ when the site runs locally
   plugins: ['./plugins/quiz-answers.js'],
 
   markdown: {

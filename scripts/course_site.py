@@ -19,11 +19,11 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / '.site'  # downloaded copy of the course site
-QUIZZES = ROOT / 'quizzes'
+ASSIGNMENTS = ROOT / 'assignments'  # the answers to a quiz are saved in the folder of its homework
 BASE = '/nlp-essentials/'
 COURSE = 'https://github.com/emory-courses/nlp-essentials.git'
 BRANCH = 'gh-pages'  # branch where the built site is published
-TOPIC = re.compile(r'[a-z0-9_]+')
+HOMEWORK = re.compile(r'hw\d+')
 QUESTION = re.compile(r'Q\d+')
 LOCK = Lock()
 
@@ -56,20 +56,20 @@ def update_site() -> None:
         print(f'Could not update, so the previous copy is shown: {reason}')
 
 
-def read_answers(file: Path, topic: str) -> dict:
+def read_answers(file: Path, hw: str) -> dict:
     if not file.exists():
-        return {'topic': topic, 'answers': {}}
+        return {'homework': hw, 'answers': {}}
     data = json.loads(file.read_text(encoding='utf-8'))
-    if not isinstance(data, dict) or not isinstance(data.get('answers'), dict):
-        raise ValueError('no "answers" field')
+    if not isinstance(data, dict) or 'homework' not in data or not isinstance(data.get('answers'), dict):
+        raise ValueError('no "homework" or "answers" field')
     return data
 
 
 def write_answers(file: Path, data: dict) -> None:
     order = lambda item: [int(s) if s.isdigit() else s for s in re.split(r'(\d+)', item[0])]
     answers = dict(sorted(data['answers'].items(), key=order))
-    text = json.dumps({'topic': data['topic'], 'answers': answers}, indent=2, ensure_ascii=False)
-    file.parent.mkdir(exist_ok=True)
+    text = json.dumps({'homework': data['homework'], 'answers': answers}, indent=2, ensure_ascii=False)
+    file.parent.mkdir(parents=True, exist_ok=True)
     temp = file.with_suffix('.tmp')
     temp.write_text(f'{text}\n', encoding='utf-8', newline='\n')
     temp.replace(file)
@@ -124,9 +124,9 @@ class Handler(SimpleHTTPRequestHandler):
     def quiz(self) -> None:
         if not self.from_this_site():
             return self.reply(403, {'error': 'Request from another site'})
-        topic = parse_qs(urlsplit(self.path).query).get('topic', [''])[0]
-        if not TOPIC.fullmatch(topic):
-            return self.reply(400, {'error': 'Invalid topic'})
+        hw = parse_qs(urlsplit(self.path).query).get('hw', [''])[0]
+        if not HOMEWORK.fullmatch(hw):
+            return self.reply(400, {'error': 'Invalid homework'})
 
         update = None
         if self.command == 'POST':
@@ -137,12 +137,12 @@ class Handler(SimpleHTTPRequestHandler):
             except (ValueError, KeyError, TypeError):
                 return self.reply(400, {'error': 'Invalid answer'})
 
-        file = QUIZZES / f'{topic}.json'
+        file = ASSIGNMENTS / hw / 'quiz.json'
         with LOCK:
             try:
-                data = read_answers(file, topic)
+                data = read_answers(file, hw)
             except ValueError as e:  # never overwrites a file that cannot be read
-                return self.reply(500, {'error': f'quizzes/{file.name} is not valid ({e}). Fix it, then reload.'})
+                return self.reply(500, {'error': f'assignments/{hw}/quiz.json is not valid ({e}). Fix it, then reload.'})
             if update:
                 data['answers'][update['id']] = update['answer']
                 write_answers(file, data)

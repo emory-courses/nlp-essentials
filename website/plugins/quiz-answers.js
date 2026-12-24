@@ -1,9 +1,9 @@
-// Saves quiz answers to quizzes/<topic>.json while the site runs on `npm start`.
+// Saves quiz answers to assignments/<hw>/quiz.json while the site runs on `npm start`.
 // This is for editing the pages; students use scripts/course_site.py, which saves the same way.
 const fs = require('fs');
 const path = require('path');
 
-const TOPIC = /^[a-z0-9_]+$/;
+const HOMEWORK = /^hw\d+$/;
 const QUESTION = /^Q\d+$/;
 
 function send(res, status, body) {
@@ -12,10 +12,10 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-function readAnswers(file, topic) {
-  if (!fs.existsSync(file)) return {topic, answers: {}};
+function readAnswers(file, hw) {
+  if (!fs.existsSync(file)) return {homework: hw, answers: {}};
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (!data || typeof data.answers !== 'object') throw new Error('no "answers" field');
+  if (!data?.homework || typeof data.answers !== 'object') throw new Error('no "homework" or "answers" field');
   return data;
 }
 
@@ -23,7 +23,7 @@ function writeAnswers(file, data) {
   const sorted = Object.keys(data.answers).sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
   const answers = Object.fromEntries(sorted.map((id) => [id, data.answers[id]]));
   fs.mkdirSync(path.dirname(file), {recursive: true});
-  fs.writeFileSync(`${file}.tmp`, `${JSON.stringify({topic: data.topic, answers}, null, 2)}\n`);
+  fs.writeFileSync(`${file}.tmp`, `${JSON.stringify({homework: data.homework, answers}, null, 2)}\n`);
   fs.renameSync(`${file}.tmp`, file);
 }
 
@@ -38,17 +38,17 @@ function handler(siteDir) {
   return (req, res) => {
     if (!fromThisSite(req)) return send(res, 403, {error: 'Request from another site'});
 
-    const topic = new URL(req.url, 'http://localhost').searchParams.get('topic') ?? '';
-    if (!TOPIC.test(topic)) return send(res, 400, {error: 'Invalid topic'});
-    const file = path.join(siteDir, '..', 'quizzes', `${topic}.json`);
+    const hw = new URL(req.url, 'http://localhost').searchParams.get('hw') ?? '';
+    if (!HOMEWORK.test(hw)) return send(res, 400, {error: 'Invalid homework'});
+    const file = path.join(siteDir, '..', 'assignments', hw, 'quiz.json');
 
     const reply = (update) => {
       let data;
       try {
-        data = readAnswers(file, topic);
+        data = readAnswers(file, hw);
       } catch (e) {
         // Never overwrite a file that cannot be read.
-        return send(res, 500, {error: `quizzes/${topic}.json is not valid (${e.message}). Fix it, then reload.`});
+        return send(res, 500, {error: `assignments/${hw}/quiz.json is not valid (${e.message}). Fix it, then reload.`});
       }
       if (update) {
         data.answers[update.id] = update.answer;

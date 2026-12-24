@@ -9,7 +9,7 @@ points:
 
 # Homework
 
-Create a [**distributional\_semantics.py**](https://github.com/emory-courses/nlp-essentials/blob/main/src/homework/distributional_semantics.py) file in the [src/homework/](https://github.com/emory-courses/nlp-essentials/tree/main/src/homework) directory.
+Create a [**distributional\_semantics.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw6/distributional_semantics.py) file in the [assignments/hw6/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw6) directory.
 
 ## Task 1
 

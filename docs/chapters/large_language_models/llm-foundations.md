@@ -21,7 +21,7 @@ The pieces that a language model reads are not necessarily words. They are **tok
 
 Tokens are learned from how often characters appear next to each other in a large amount of text. "_brainstormed_" splits into "_brainstorm_" + "_ed_", as the structure of the word would suggest, but "_trailblazing_" splits into "_trail_" + "_bl_" + "_azing_". Common words such as "_students_" stay whole (even though grammatically they would split into "_student_" + "_s_").
 
-<Quiz topic="large_language_models" id="Q1">
+<Quiz hw="hw1" id="Q1">
 
 **Q1** (0.2 pts): What are the benefits of splitting text into tokens like these instead of using whole words? Use the example from class.
 
@@ -37,7 +37,7 @@ A **language model** looks at the tokens so far and assigns a probability to eve
 
 A model built this way is called an **n-gram model**. It works well for short phrases, but most long sequences never appear even in a huge amount of text, so counting tells us nothing about what follows them.
 
-<Quiz topic="large_language_models" id="Q2">
+<Quiz hw="hw1" id="Q2">
 
 **Q2** (0.1 pts): Apart from LLMs generating text, in what everyday applications is next-word prediction useful? Use the example from class.
 
@@ -58,7 +58,7 @@ The probability of a sequence is the product of the probabilities of its tokens.
 | The → first → thing (greedy) | 0.40 × 0.20 | 0.08 |
 | The → students → brainstorm | 0.30 × 0.50 | **0.15** |
 
-<Quiz topic="large_language_models" id="Q3">
+<Quiz hw="hw1" id="Q3">
 
 **Q3** (0.2 pts): Is the most probable text always the most desirable output? Why or why not? Use the example from class.
 
@@ -74,7 +74,7 @@ A computer calculates with numbers, so text must be turned into lists of numbers
 
 Sentences that share more words are mapped to points that are closer together, so a computer can measure how similar two sentences are by the distance between them. However, these vectors treat "_brainstormed_" and "_shared_" as completely unrelated words, even though their meanings are related.
 
-<Quiz topic="large_language_models" id="Q4">
+<Quiz hw="hw1" id="Q4">
 
 **Q4** (0.2 pts): Why is it more challenging to represent text as numbers than to represent images or lab test results as numbers? Use the example from class.
 
@@ -92,7 +92,7 @@ As a result, words used in similar contexts end up close to each other, and a wo
 
 ![Paris and Seoul are grouped as cities and France and Korea as countries, while Paris is also grouped with France, and Seoul with Korea](/img/large_language_models/embeddings.svg)
 
-<Quiz topic="large_language_models" id="Q5">
+<Quiz hw="hw1" id="Q5">
 
 **Q5** (0.2 pts): Apart from placing similar words close together, what are the benefits of embeddings over vectors of ones and zeros like those above? Use the example from class.
 
@@ -110,7 +110,7 @@ Early encoder-decoder models read one token at a time and squeezed the whole inp
 
 ![Every word in the sentence is connected to every word by lines of different thickness](/img/large_language_models/attention.svg)
 
-<Quiz topic="large_language_models" id="Q6">
+<Quiz hw="hw1" id="Q6">
 
 **Q6** (0.2 pts): Why are GPUs preferred over CPUs for computing connections like the ones in the figure above? Use the example from class.
 

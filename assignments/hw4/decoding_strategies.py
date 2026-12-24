@@ -16,7 +16,7 @@
 
 __author__ = 'Jinho D. Choi'
 
-from src.homework.language_models import bigram_model
+from assignments.hw3.language_models import bigram_model
 from src.ngram_models import Bigram
 
 

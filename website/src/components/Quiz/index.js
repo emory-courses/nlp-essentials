@@ -15,9 +15,9 @@ async function request(url, options) {
   return body;
 }
 
-function AnswerBox({topic, id}) {
-  const url = `${useBaseUrl('/__quiz')}?topic=${topic}`;
-  const file = `quizzes/${topic}.json`;
+function AnswerBox({hw, id}) {
+  const url = `${useBaseUrl('/__quiz')}?hw=${hw}`;
+  const file = `assignments/${hw}/quiz.json`;
   const [answer, setAnswer] = useState('');
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState('Loading…');
@@ -88,7 +88,7 @@ function AnswerBox({topic, id}) {
   );
 }
 
-export default function Quiz({topic, id, children}) {
+export default function Quiz({hw, id, children}) {
   // Set after the page loads, so that the built HTML is the same everywhere.
   const [local, setLocal] = useState(false);
   useEffect(() => setLocal(LOCAL_HOSTS.includes(window.location.hostname)), []);
@@ -96,7 +96,7 @@ export default function Quiz({topic, id, children}) {
   return (
     <Admonition type="warning">
       {children}
-      {local && <AnswerBox key={`${topic}/${id}`} topic={topic} id={id} />}
+      {local && <AnswerBox key={`${hw}/${id}`} hw={hw} id={id} />}
     </Admonition>
   );
 }

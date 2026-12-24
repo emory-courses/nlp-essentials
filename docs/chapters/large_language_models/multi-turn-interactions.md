@@ -148,7 +148,7 @@ Both give the model guidance, but they differ in what happens after the request:
 
 Use a `developer` message for guidance that applies to the whole conversation, and `instructions` for a single request or for guidance that changes between turns.
 
-<Quiz topic="large_language_models" id="Q14">
+<Quiz hw="hw1" id="Q14">
 
 **Q14** (0.3 pts): Every turn of a conversation includes the whole history again. How does the input cost of each turn, and of the whole conversation, grow as the conversation gets longer? Use the example from class.
 
