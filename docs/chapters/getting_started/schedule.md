@@ -9,34 +9,34 @@ status: done
 | Date | Topic | Homework | Project |
 |:---:|:---:|:---:|:---:|
 | 01/11 | [Getting Started](/chapters/getting_started/overview) | [Homework 0](/chapters/getting_started/homework) |  |
-| 01/13 | [Large Language Models](/chapters/large_language_models/overview) |  | [Project Ideas](/projects/activities/project-ideas) |
+| 01/13 | [Large Language Models](/chapters/large_language_models/overview) |  |  |
 | 01/18 | Martin Luther King Day |  |  |
 | 01/20 | (continue) |  |  |
 | 01/25 | (continue) | [Homework 1](/chapters/large_language_models/homework) |  |
-| 01/27 | [Speed Dating](/projects/activities/project-ideas) |  | [Team Formation](/projects/activities/team-formation) |
+| 01/27 | [Project Design](/projects/activities/project-design) |  | [Project Ideas](/projects/activities/project-ideas) |
 | 02/01 | [Tokenization](/chapters/tokenization/overview) |  |  |
 | 02/03 | (continue) |  |  |
 | 02/08 | (continue) | [Homework 2](/chapters/tokenization/homework) |  |
-| 02/10 | [Language Models](/chapters/language_models/overview) |  | [Project Pitch](/projects/activities/project-pitch) |
-| 02/15 | [Project Design](/projects/activities/project-design) |  |  |
+| 02/10 | [Language Models](/chapters/language_models/overview) |  | [Team Formation](/projects/activities/team-formation) |
+| 02/15 | [Speed Dating](/projects/activities/project-ideas) |  |  |
 | 02/17 | (continue) |  |  |
 | 02/22 | (continue) | [Homework 3](/chapters/language_models/homework) |  |
-| 02/24 | [Decoding Strategies](/chapters/decoding_strategies/overview) |  | [Proposal Report](/projects/activities/proposal-report) |
+| 02/24 | [Decoding Strategies](/chapters/decoding_strategies/overview) |  | [Project Pitch](/projects/activities/project-pitch) |
 | 03/01 | (continue) |  |  |
 | 03/03 | (continue) | [Homework 4](/chapters/decoding_strategies/homework) |  |
 | 03/08 | Spring Break |  |  |
 | 03/10 | Spring Break |  |  |
-| 03/15 | [**Project Pitches**](/projects/team_projects/current-projects) |  |  |
+| 03/15 | [**Project Pitches**](/projects/team_projects/current-projects) |  | [Proposal Report](/projects/activities/proposal-report) |
 | 03/17 | [**Project Pitches**](/projects/team_projects/current-projects) |  |  |
 | 03/22 | [Distributional Semantics](/chapters/distributional_semantics/overview) |  |  |
-| 03/24 | (continue) |  |  |
+| 03/24 | (continue) |  | [Live Demonstration](/projects/activities/live-demonstration) |
 | 03/29 | (continue) | [Homework 5](/chapters/distributional_semantics/homework) |  |
-| 03/31 | [Sequence Modeling](/chapters/contextual_encoding/overview) |  | [Live Demonstration](/projects/activities/live-demonstration) |
+| 03/31 | [Sequence Modeling](/chapters/contextual_encoding/overview) |  |  |
 | 04/05 | (continue) |  |  |
 | 04/07 | (continue) | [Homework 6](/chapters/contextual_encoding/homework) |  |
-| 04/12 | [Towards Agentic AI](/chapters/transformers_to_llms/overview) |  | [Final Report](/projects/activities/final-report) |
+| 04/12 | [Towards Agentic AI](/chapters/transformers_to_llms/overview) |  |  |
 | 04/14 | (continue) |  |  |
-| 04/19 | [**Live Demonstrations**](/projects/team_projects/current-projects) |  |  |
+| 04/19 | [**Live Demonstrations**](/projects/team_projects/current-projects) |  | [Final Report](/projects/activities/final-report) |
 | 04/21 | [**Live Demonstrations**](/projects/team_projects/current-projects) |  |  |
 | 04/26 | (continue) | [Homework 7](/chapters/transformers_to_llms/homework) |  |
 

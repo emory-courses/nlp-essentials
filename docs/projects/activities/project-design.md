@@ -4,7 +4,7 @@ title: Project Design
 
 # Project Design
 
-This class session helps your team turn an idea into a project that can be built in one semester. Come with your team's candidate ideas, since you will use them to prepare your [project pitch](project-pitch).
+This class session helps you turn an idea into a project that can be built in one semester. Come with a few candidate ideas, since you will use this session to develop your [project idea](project-ideas) and, later, your [project pitch](project-pitch).
 
 ## Scoping
 
