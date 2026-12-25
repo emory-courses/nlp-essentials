@@ -49,14 +49,10 @@ BPE learns from a training text in four steps:
 from collections import Counter
 
 def merge(tokens: list[bytes], pair: tuple[bytes, bytes]) -> list[bytes]:
-    merged, i = [], 0
-    while i < len(tokens):
-        if tuple(tokens[i:i + 2]) == pair:
-            merged.append(tokens[i] + tokens[i + 1])
-            i += 2
-        else:
-            merged.append(tokens[i])
-            i += 1
+    merged = []
+    for token in tokens:
+        if merged and (merged[-1], token) == pair: merged[-1] += token
+        else: merged.append(token)
     return merged
 
 def train(text: str, n: int) -> list[tuple[bytes, bytes]]:
@@ -78,11 +74,11 @@ def train(text: str, n: int) -> list[tuple[bytes, bytes]]:
     return merges
 ```
 
-* L3-12: Join every occurrence of `pair` in a list of tokens, going from left to right.
-* L15-16: Count each distinct chunk, and split it into bytes. A chunk that appears many times is processed only once. L16 is a [dictionary comprehension](https://docs.python.org/3/tutorial/datastructures.html#dictionaries), which works like a list comprehension but creates a dictionary.
-* L20-23: Count the pairs. [`zip()`](https://docs.python.org/3/library/functions.html#zip) goes through two lists in parallel, here the tokens and the same tokens starting from the second one, which gives every pair of neighbors. Each pair counts as many times as its chunk appears.
-* L24: Stop if every chunk is already a single token.
-* L26-28: Find the most frequent pair, save it, and apply the merge to all chunks. If several pairs are equally frequent, `max()` takes the one that was counted first.
+* L4-8: Go through the tokens from left to right. If the last token in `merged` and the current one form the `pair`, join them. Otherwise, add the current token to the list.
+* L11-12: Count each distinct chunk, and split it into bytes. A chunk that appears many times is processed only once. L12 is a [dictionary comprehension](https://docs.python.org/3/tutorial/datastructures.html#dictionaries), which works like a list comprehension but creates a dictionary.
+* L16-19: Count the pairs. [`zip()`](https://docs.python.org/3/library/functions.html#zip) goes through two lists in parallel, here the tokens and the same tokens starting from the second one, which gives every pair of neighbors. Each pair counts as many times as its chunk appears.
+* L20: Stop if every chunk is already a single token.
+* L22-24: Find the most frequent pair, save it, and apply the merge to all chunks. If several pairs are equally frequent, `max()` takes the one that was counted first.
 
 Let us learn eight merges from seven words:
 

@@ -5,7 +5,7 @@ status: in-progress
 
 # Pattern-based Tokenization
 
-**Pattern-based tokenization** splits a text by describing what a token looks like, such as "one or more digits". In [Word-based Tokenization](word-based-tokenization), each special case takes several lines of code. Here, a single pattern does the same job.
+**Pattern-based tokenization** splits a text by describing what a token looks like, such as "one or more digits". In [Word-based Tokenization](word-based-tokenization), splitting the words and joining the special cases again takes three functions. Here, a single pattern does the same job.
 
 ## Regular Expressions
 
@@ -118,7 +118,7 @@ True
 </Run>
 
 * Every part fixes one kind of error, until nothing is missing.
-* The last line compares the tokens of `word_pattern` with the correct ones: they are exactly the same 363 tokens as `tokenize_word()`, in the same order. Seven short parts replace the more than 20 lines of `delimit()` and `postprocess()`.
+* The last line compares the tokens of `word_pattern` with the correct ones: they are exactly the same 363 tokens as `tokenize_word()`, in the same order. Seven short parts replace the 20 lines of `delimit()`, `count_joined()` and `postprocess()`.
 
 Regular expressions are also used to find and change information in a text. For example, `re.search()` returns the first match with its position (a [match object](https://docs.python.org/3/library/re.html#match-objects)), and `re.sub()` replaces every match with another string. The Python documentation describes the [full syntax](https://docs.python.org/3/library/re.html#regular-expression-syntax), and [regex101](https://regex101.com) lets you try a pattern and explains each part of it.
 

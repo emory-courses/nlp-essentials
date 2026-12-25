@@ -255,6 +255,7 @@ morphemes: 436 tokens, 186 types
 
 * The number of tokens grows from 363 to 436, because every suffix and every feature is a token of its own.
 * The number of types drops only from 189 to 186. Eleven types merge with another form of the same word, such as "_centers_" with "_center_", but the five suffixes and the three features are new types. The benefit is small because most words of a short article appear in only one form. In a longer text, more forms of the same word appear, while the number of suffixes and features hardly grows.
+* `set()` receives a [generator expression](https://docs.python.org/3/tutorial/classes.html#generator-expressions), which works like a list comprehension but produces its items one at a time instead of creating a list.
 * The last line shows all 45 types that are split, which are all the inflected words of the article. "_united_" becomes "_unite_" + "_ed_", not "_unit_" + "_ed_", because the ending "_ed_" is a rule for verbs, and "_unit_" is listed only as a noun.
 
 Morphemes solve one problem of word-based tokenization: the forms of a word are no longer unrelated. This matters because a model has a fixed **vocabulary**, the set of types that it knows, and a word outside it is an **unknown word**. If the vocabulary has "_center_" but not "_centers_", a word-based tokenizer makes "_centers_" an unknown word. With morphemes, it is known as long as "_center_" and "_s_" are in the vocabulary. However, this comes at a cost:
@@ -283,3 +284,4 @@ Morphemes solve one problem of word-based tokenization: the forms of a word are 
 3. [An algorithm for suffix stripping](https://doi.org/10.1108/eb046814), Porter, Program, 14(3), 1980.
 4. [SimpleNamespace](https://docs.python.org/3/library/types.html#types.SimpleNamespace), Python documentation.
 5. [str.removesuffix()](https://docs.python.org/3/library/stdtypes.html#str.removesuffix), Python documentation.
+6. [Generator expressions](https://docs.python.org/3/tutorial/classes.html#generator-expressions), Python documentation.

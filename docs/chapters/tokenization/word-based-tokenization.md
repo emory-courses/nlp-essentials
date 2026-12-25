@@ -73,24 +73,18 @@ Punctuation marks can be used as **delimiters**, characters at which a word is s
 
 ```python showLineNumbers
 def delimit(word: str, delimiters: set[str]) -> list[str]:
-    i = next((i for i, c in enumerate(word) if c in delimiters), -1)
-    if i < 0: return [word]
-    tokens = []
-
-    if i > 0: tokens.append(word[:i])
-    tokens.append(word[i])
-
-    if i + 1 < len(word):
-        tokens.extend(delimit(word[i + 1:], delimiters))
-
-    return tokens
+    tokens = ['']
+    for c in word:
+        if c in delimiters: tokens.extend([c, ''])
+        else: tokens[-1] += c
+    return [token for token in tokens if token]
 ```
 
 * L1: `delimiters` is a [set](https://docs.python.org/3/tutorial/datastructures.html#sets), which keeps one copy of each item and quickly checks whether it contains an item.
-* L2: Find the position of the first delimiter in the word. [`enumerate()`](https://docs.python.org/3/library/functions.html#enumerate) gives each character with its position, the [generator expression](https://docs.python.org/3/tutorial/classes.html#generator-expressions) in the parentheses produces the positions of the delimiters one at a time, and [`next()`](https://docs.python.org/3/library/functions.html#next) takes the first one, or `-1` if there is none.
-* L3: If there is no delimiter, the whole word is one token.
-* L6-7: Add the part before the delimiter, if any, and then the delimiter itself.
-* L9-10: If anything is left after the delimiter, `delimit()` calls itself on the rest (_recursion_) and adds the resulting tokens to the list.
+* L2: Start with one empty token.
+* L4: A delimiter becomes a token of its own, followed by a new empty token for the characters after it. `extend()` adds every item of a list to the end of another list.
+* L5: Any other character is added to the last token.
+* L6: Leave out the tokens that are still empty, such as the one after a delimiter at the end of the word.
 
 The run splits every word of the article, and counts the tokens again:
 
@@ -146,36 +140,35 @@ Whether a split is correct can depend on the task. If you want to treat all refe
 
 ## Special Cases
 
-To fix these errors, `postprocess()` goes through the tokens of a word and joins those that belong together:
+To fix these errors, some tokens must be joined again. The function `count_joined()` returns how many tokens at the beginning of a list belong together, and `postprocess()` goes through the tokens of a word and joins that many at a time:
 
 ```python showLineNumbers
+def count_joined(tokens: list[str]) -> int:
+    match tokens:
+        case ["'", 's' | 'S', *_]: return 2
+        case ['[', n, ']', *_] if n.isnumeric(): return 3
+        case [m, ',', n, *_] if m.isnumeric() and n.isnumeric(): return 3
+        case ['U', '.', 'S', '.', *_]: return 4
+        case _: return 1
+
 def postprocess(tokens: list[str]) -> list[str]:
     i, new_tokens = 0, []
 
     while i < len(tokens):
-        if i + 1 < len(tokens) and tokens[i] == "'" and tokens[i + 1].lower() == 's':
-            new_tokens.append(''.join(tokens[i:i + 2]))
-            i += 1
-        elif i + 2 < len(tokens) and \
-                ((tokens[i] == '[' and tokens[i + 1].isnumeric() and tokens[i + 2] == ']') or
-                 (tokens[i].isnumeric() and tokens[i + 1] == ',' and tokens[i + 2].isnumeric())):
-            new_tokens.append(''.join(tokens[i:i + 3]))
-            i += 2
-        elif i + 3 < len(tokens) and ''.join(tokens[i:i + 4]) == 'U.S.':
-            new_tokens.append(''.join(tokens[i:i + 4]))
-            i += 3
-        else:
-            new_tokens.append(tokens[i])
-        i += 1
+        n = count_joined(tokens[i:])
+        new_tokens.append(''.join(tokens[i:i + n]))
+        i += n
 
     return new_tokens
 ```
 
-* L4: Go through the tokens, where `i` is the current position.
-* L5-7: Case 1 joins an apostrophe and "_s_". `i` moves one position further, to skip the token that was joined.
-* L8-12: Case 2 joins a number in brackets, or two numbers with a comma between them, and skips two tokens.
-* L13-15: Case 3 joins the four pieces of "_U.S._", and skips three tokens.
-* L16-17: Any other token is kept as it is.
+* L2: A [`match` statement](https://docs.python.org/3/tutorial/controlflow.html#match-statements) compares the list with the pattern of each `case`, from top to bottom, and uses the first one that fits. In a pattern, `|` means "or", `*_` stands for any remaining tokens, and a name such as `n` stands for any single token. An `if` after the pattern adds a condition.
+* L3: The possessive: an apostrophe and "_s_".
+* L4: A reference: a number in brackets.
+* L5: A number with a comma, such as "_149,000_".
+* L6: The four pieces of "_U.S._".
+* L7: `_` fits anything, so any other token stays on its own.
+* L13-15: Join the next `n` tokens into one, and move `n` positions further.
 
 <Run>
 
@@ -225,7 +218,7 @@ print([token for token in counts if not token.isalpha()])
 * The article has 363 tokens and 197 types. Both numbers are lower than with `delimit()` alone, because the pieces of the special cases are joined again.
 * The last line lists every type that contains anything other than letters. All of them are what we want: the references, "_'s_", "_149,000_" and "_U.S._" are each one token. Together with the words, which contain only letters, the whole article is now split correctly.
 
-However, `postprocess()` takes several lines of code for each special case. [Pattern-based Tokenization](pattern-based-tokenization) describes all of these cases in a single pattern.
+However, this takes three functions. [Pattern-based Tokenization](pattern-based-tokenization) does the same with a single pattern.
 
 <Quiz hw="hw2" id="Q1">
 
@@ -239,7 +232,6 @@ However, `postprocess()` takes several lines of code for each special case. [Pat
 2. [Emory University](https://en.wikipedia.org/wiki/Emory_University), Wikipedia (as of October 18, 2023), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 3. [Counter](https://docs.python.org/3/library/collections.html#collections.Counter), Python documentation.
 4. [Common sequence operations](https://docs.python.org/3/library/stdtypes.html#common-sequence-operations), Python documentation.
-5. [enumerate()](https://docs.python.org/3/library/functions.html#enumerate) and [next()](https://docs.python.org/3/library/functions.html#next), Python documentation.
-6. [Generator expressions](https://docs.python.org/3/tutorial/classes.html#generator-expressions), Python documentation.
-7. [Sets](https://docs.python.org/3/tutorial/datastructures.html#sets), Python documentation.
-8. [ELIT Tokenizer](https://github.com/emorynlp/elit-tokenizer), a rule-based tokenizer with many more cases.
+5. [Sets](https://docs.python.org/3/tutorial/datastructures.html#sets), Python documentation.
+6. [match statements](https://docs.python.org/3/tutorial/controlflow.html#match-statements), Python documentation.
+7. [ELIT Tokenizer](https://github.com/emorynlp/elit-tokenizer), a rule-based tokenizer with many more cases.

@@ -20,37 +20,29 @@ from collections import Counter
 
 
 def delimit(word: str, delimiters: set[str]) -> list[str]:
-    i = next((i for i, c in enumerate(word) if c in delimiters), -1)
-    if i < 0: return [word]
-    tokens = []
+    tokens = ['']
+    for c in word:
+        if c in delimiters: tokens.extend([c, ''])
+        else: tokens[-1] += c
+    return [token for token in tokens if token]
 
-    if i > 0: tokens.append(word[:i])
-    tokens.append(word[i])
 
-    if i + 1 < len(word):
-        tokens.extend(delimit(word[i + 1:], delimiters))
-
-    return tokens
+def count_joined(tokens: list[str]) -> int:
+    match tokens:
+        case ["'", 's' | 'S', *_]: return 2
+        case ['[', n, ']', *_] if n.isnumeric(): return 3
+        case [m, ',', n, *_] if m.isnumeric() and n.isnumeric(): return 3
+        case ['U', '.', 'S', '.', *_]: return 4
+        case _: return 1
 
 
 def postprocess(tokens: list[str]) -> list[str]:
     i, new_tokens = 0, []
 
     while i < len(tokens):
-        if i + 1 < len(tokens) and tokens[i] == "'" and tokens[i + 1].lower() == 's':
-            new_tokens.append(''.join(tokens[i:i + 2]))
-            i += 1
-        elif i + 2 < len(tokens) and \
-                ((tokens[i] == '[' and tokens[i + 1].isnumeric() and tokens[i + 2] == ']') or
-                 (tokens[i].isnumeric() and tokens[i + 1] == ',' and tokens[i + 2].isnumeric())):
-            new_tokens.append(''.join(tokens[i:i + 3]))
-            i += 2
-        elif i + 3 < len(tokens) and ''.join(tokens[i:i + 4]) == 'U.S.':
-            new_tokens.append(''.join(tokens[i:i + 4]))
-            i += 3
-        else:
-            new_tokens.append(tokens[i])
-        i += 1
+        n = count_joined(tokens[i:])
+        new_tokens.append(''.join(tokens[i:i + n]))
+        i += n
 
     return new_tokens
 

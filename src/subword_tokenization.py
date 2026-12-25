@@ -26,14 +26,10 @@ def to_bytes(chunk: str) -> list[bytes]:
 
 
 def merge(tokens: list[bytes], pair: tuple[bytes, bytes]) -> list[bytes]:
-    merged, i = [], 0
-    while i < len(tokens):
-        if tuple(tokens[i:i + 2]) == pair:
-            merged.append(tokens[i] + tokens[i + 1])
-            i += 2
-        else:
-            merged.append(tokens[i])
-            i += 1
+    merged = []
+    for token in tokens:
+        if merged and (merged[-1], token) == pair: merged[-1] += token
+        else: merged.append(token)
     return merged
 
 
