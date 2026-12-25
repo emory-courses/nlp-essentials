@@ -202,15 +202,15 @@ The table follows the word " lower", with its tokens separated by `|`. Merges th
 
 The number of merges is a choice. The vocabulary consists of the 256 bytes plus one token for each merge, so more merges give a larger vocabulary and split a text into fewer tokens.
 
-<Quiz hw="hw2" id="Q6">
+<Quiz hw="hw2" id="Q5">
 
-**Q6** (0.2 pts): Why does BPE count pairs only within chunks, instead of across the whole text?
+**Q5** (0.2 pts): Why does BPE count pairs only within chunks, instead of across the whole text?
 
 </Quiz>
 
-<Quiz hw="hw2" id="Q7">
+<Quiz hw="hw2" id="Q6">
 
-**Q7** (0.2 pts): How would the learned tokens change if the training text came from one specialized field?
+**Q6** (0.2 pts): How would the learned tokens change if the training text came from one specialized field?
 
 </Quiz>
 
@@ -322,7 +322,48 @@ for word in [' walking', ' tallest', ' slowly', ' centers']: print(f'{word:>8} -
 
 What a machine finds is therefore different from what a linguist would find, and people cannot easily interpret it. Still, it works well for machines: [learned subwords](https://aclanthology.org/P16-1162/) translated rare words more accurately than word-based methods, and LLMs today rely on learned pieces instead of lexica written by hand. This is a common trade-off in natural language processing: the representation that works best for a machine is often not the one that people can interpret.
 
+## Morphologically Rich Languages
+
+In a **morphologically rich language**, such as Korean, Turkish or Finnish, a word often consists of many morphemes, so one stem appears in many different forms. For example, the Korean word "국가들의" (of nations) is "국가" (nation) + "들" (plural) + "의" (of). Let us learn 300 merges from the [Korean translation](https://github.com/emory-courses/nlp-essentials/blob/main/dat/udhr/korean.txt) of the Universal Declaration of Human Rights, without changing the code:
+
+<Run>
+
+```python
+with open('dat/udhr/korean.txt') as fin:
+    korean_merges = train(fin.read(), 300)
+
+for word in [' 국가는', ' 국가들의', ' 자유가', ' 자유를', ' 권리와', ' 권리를']: print(word, '->', [token.decode() for token in encode(word, korean_merges)])
+```
+
+```text
+ 국가는 -> [' 국가', '는']
+ 국가들의 -> [' 국가', '들', '의']
+ 자유가 -> [' 자유', '가']
+ 자유를 -> [' 자유를']
+ 권리와 -> [' 권리와']
+ 권리를 -> [' 권리를']
+```
+
+</Run>
+
+* "국가는" (nation + topic) and "국가들의" are split exactly into their morphemes.
+* "자유가" (freedom + subject) is split into its morphemes too, but "자유를" (freedom + object) is a single token, and so are "권리와" (right + and) and "권리를" (right + object). These tokens do not show that they contain "자유" or "권리" (right).
+
+Because of such pieces, many people who worked on these languages were reluctant to use subwords, and preferred tokenizers based on morphological analysis. Experiments on end tasks gave a different picture:
+
+* **Little data:** in translation between English and [Nepali, Sinhala and Kazakh](https://aclanthology.org/2021.eacl-srw.22/), neither morphemes nor BPE was a clear winner.
+* **Korean:** in translation learned from [about 800,000 sentence pairs](https://aclanthology.org/2020.aacl-main.17/), BPE was better overall than morphemes, because many morphemes were still unknown words. The best results came from combining the two, by splitting words into morphemes first and applying BPE to them.
+* **Turkish:** with language models [pretrained on a large collection of web text](https://arxiv.org/abs/2204.08832), BPE and WordPiece gave the best results, and a morphological tokenizer was only slightly behind.
+
+Tokens that make sense to people are therefore no guarantee of better results. Morphemes can still help BPE, but they need an analyzer for every language. LLMs learn from far more text than any of these studies used, and they rely on learned subwords for all of their languages.
+
 [Tokenization in LLMs](tokenization-in-llms) looks at a tokenizer with far more merges.
+
+<Quiz hw="hw2" id="Q7">
+
+**Q7** (0.2 pts): BPE keeps some forms of a Korean word whole but splits others into a stem and endings. Why can this work well for a model, although it looks inconsistent to a linguist?
+
+</Quiz>
 
 <Quiz hw="hw2" id="Q8">
 
@@ -343,3 +384,6 @@ BPE is not the only method. WordPiece, used by BERT, is similar but chooses its 
 5. [encoder.py](https://github.com/openai/gpt-2/blob/master/src/encoder.py), the tokenizer of GPT-2, OpenAI.
 6. [Google's Neural Machine Translation System](https://arxiv.org/abs/1609.08144) (WordPiece), Wu et al., arXiv, 2016.
 7. [SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing](https://aclanthology.org/D18-2012/), Kudo and Richardson, EMNLP, 2018.
+8. [The Effectiveness of Morphology-aware Segmentation in Low-Resource Neural Machine Translation](https://aclanthology.org/2021.eacl-srw.22/), Sälevä and Lignos, EACL Student Research Workshop, 2021.
+9. [An Empirical Study of Tokenization Strategies for Various Korean NLP Tasks](https://aclanthology.org/2020.aacl-main.17/), Park et al., AACL, 2020.
+10. [Impact of Tokenization on Language Models: An Analysis for Turkish](https://arxiv.org/abs/2204.08832), Toraman et al., ACM TALLIP, 22(4), 2023.

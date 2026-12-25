@@ -17,18 +17,24 @@
 __author__ = 'Jinho D. Choi'
 
 import json
-import os
+import re
 from types import SimpleNamespace
 
-from src.word_based_tokenization import tokenize_word
+from src.pattern_based_tokenization import tokenize_pattern
 
 
-def get_lexica(res_dir: str) -> list[SimpleNamespace]:
+def split_suffix(word: str) -> list[str]:
+    word = word.lower()
+    match = re.fullmatch(r'(\w+)(s|ed|ing|est)', word)
+    return list(match.groups()) if match else [word]
+
+
+def get_lexica() -> list[SimpleNamespace]:
     lexica = []
     for pos in ['verbs', 'nouns', 'adjectives']:
-        with open(os.path.join(res_dir, f'{pos}.txt')) as fin: base = set(fin.read().split())
-        with open(os.path.join(res_dir, f'{pos}_irregular.json')) as fin: irregular = json.load(fin)
-        with open(os.path.join(res_dir, f'{pos}_rules.json')) as fin: rules = json.load(fin)
+        with open(f'dat/{pos}.txt') as fin: base = set(fin.read().split())
+        with open(f'dat/{pos}_irregular.json') as fin: irregular = json.load(fin)
+        with open(f'dat/{pos}_rules.json') as fin: rules = json.load(fin)
         lexica.append(SimpleNamespace(pos=pos, base=base, irregular=irregular, rules=rules))
     return lexica
 
@@ -48,32 +54,31 @@ def lemmatize(lexica: list[SimpleNamespace], word: str) -> str:
     return analyze(lexica, word)[0]
 
 
-def tokenize_morph(lexica: list[SimpleNamespace], word: str) -> list[str]:
-    return analyze(lexica, word)
+def tokenize_morph(lexica: list[SimpleNamespace], text: str) -> list[str]:
+    return [morph for token in tokenize_pattern(text) for morph in analyze(lexica, token)]
 
 
 if __name__ == '__main__':
     # Word Forms
-    tokens = tokenize_word('dat/emory-wiki.txt')
-    print([token for token in sorted(set(tokens)) if token.lower().startswith('universit')])
+    with open('dat/emory-wiki.txt') as fin:
+        text = fin.read()
+
+    tokens = tokenize_pattern(text)
+    types = set(tokens)
+    print([token for token in sorted(types) if token.lower().startswith('universit')])
+
+    # Stemming
+    for word in ['centers', 'elected', 'leading', 'congress', 'universities', 'cited', 'united', 'was', 'alumni']: print(f'{word:<12} -> {split_suffix(word)}')
 
     # Lemma Lexica
-    lexica = get_lexica('dat/')
+    lexica = get_lexica()
     for lexicon in lexica:
         print(f'{lexicon.pos}: {len(lexicon.base)} base forms')
         print('irregular:', lexicon.irregular)
         print('rules:', lexicon.rules, end='\n\n')
 
-    # Lemmatization
-    examples = {
-        'verbs': ['operates', 'cited', 'elected', 'classified', 'leading', 'including', 'has', 'was'],
-        'nouns': ['centers', 'universities', 'alumni'],
-        'adjectives': ['largest', 'more']
-    }
-    for pos, words in examples.items():
-        print(pos)
-        for word in words: print(f'{word:<12} -> {lemmatize(lexica, word)}')
-        print()
+    # Morphological Analysis
+    for word in ['centers', 'congress', 'universities', 'cited', 'united', 'was', 'alumni', 'leading', 'including', 'largest', 'more']: print(f'{word:<12} -> {analyze(lexica, word)}')
 
     lowered = [token.lower() for token in tokens]
     lemmas = [lemmatize(lexica, token) for token in tokens]
@@ -84,13 +89,13 @@ if __name__ == '__main__':
     for word in ['walked', 'mountains', 'international']: print(f'{word:<13} -> {lemmatize(lexica, word)}')
 
     # Morphemes
-    for word in ['centers', 'universities', 'including', 'largest', 'alumni', 'is', 'was']: print(f'{word:<12} -> {tokenize_morph(lexica, word)}')
-
-    analyses = [tokenize_morph(lexica, token) for token in tokens]
-    morphs = [morph for analysis in analyses for morph in analysis]
+    morphs = tokenize_morph(lexica, text)
     for name, words in [('lowercase', lowered), ('morphemes', morphs)]:
         print(f'{name:>9}: {len(words)} tokens, {len(set(words))} types')
-    print()
 
-    split = sorted(set('+'.join(analysis) for analysis in analyses if len(analysis) > 1))
-    print(len(split), split)
+    analyses = [analyze(lexica, token) for token in lowered]
+    split = set('+'.join(analysis) for analysis in analyses if len(analysis) > 1)
+    same = split & set('+'.join(split_suffix(token)) for token in lowered)
+
+    print(f'{len(split)} types split with the lexica, {len(same)} of them in the same way with the pattern')
+    print(sorted(split - same))

@@ -119,3 +119,9 @@ if __name__ == '__main__':
 
     # Morphemes and Subwords
     for word in [' walking', ' tallest', ' slowly', ' centers']: print(f'{word:>8} ->', [token.decode() for token in encode(word, merges)])
+
+    # Morphologically Rich Languages
+    with open('dat/udhr/korean.txt') as fin:
+        korean_merges = train(fin.read(), 300)
+
+    for word in [' 국가는', ' 국가들의', ' 자유가', ' 자유를', ' 권리와', ' 권리를']: print(word, '->', [token.decode() for token in encode(word, korean_merges)])
