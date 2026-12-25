@@ -55,7 +55,7 @@ for question in questions:
 
 </Run>
 
-`:>6` after a value in an f-string is a [format specification](https://docs.python.org/3/library/string.html#formatspec): it right-aligns the value in a field of 6 characters, so the columns line up. The header uses `write` for `cache_write_tokens`.
+`:>6` after a value in an f-string is a [format specification](https://docs.python.org/3/library/string.html#formatspec): it right-aligns the value in a field of 6 characters, so the columns line up (`:<6` would left-align it). The header uses `write` for `cache_write_tokens`.
 
 The numbers show the caching in action:
 

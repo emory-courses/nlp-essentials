@@ -22,57 +22,34 @@ from types import SimpleNamespace
 
 from src.word_based_tokenization import DELIMS, tokenize_word
 
-SUFFIXES = ['s', 'ed', 'ing']
+
+def get_lexica(res_dir: str) -> list[SimpleNamespace]:
+    lexica = []
+    for pos in ['verbs', 'nouns', 'adjectives']:
+        with open(os.path.join(res_dir, f'{pos}.txt')) as fin: base = set(fin.read().split())
+        with open(os.path.join(res_dir, f'{pos}_irregular.json')) as fin: irregular = json.load(fin)
+        with open(os.path.join(res_dir, f'{pos}_rules.json')) as fin: rules = json.load(fin)
+        lexica.append(SimpleNamespace(pos=pos, base=base, irregular=irregular, rules=rules))
+    return lexica
 
 
-def get_lexica(res_dir: str) -> SimpleNamespace:
-    with open(os.path.join(res_dir, 'nouns.txt')) as fin: nouns = {noun.strip() for noun in fin}
-    with open(os.path.join(res_dir, 'verbs.txt')) as fin: verbs = {verb.strip() for verb in fin}
-    with open(os.path.join(res_dir, 'nouns_irregular.json')) as fin: nouns_irregular = json.load(fin)
-    with open(os.path.join(res_dir, 'verbs_irregular.json')) as fin: verbs_irregular = json.load(fin)
-    with open(os.path.join(res_dir, 'nouns_rules.json')) as fin: nouns_rules = json.load(fin)
-    with open(os.path.join(res_dir, 'verbs_rules.json')) as fin: verbs_rules = json.load(fin)
-
-    return SimpleNamespace(
-        nouns=nouns,
-        verbs=verbs,
-        nouns_irregular=nouns_irregular,
-        verbs_irregular=verbs_irregular,
-        nouns_rules=nouns_rules,
-        verbs_rules=verbs_rules
-    )
-
-
-def lemmatize(lexica: SimpleNamespace, word: str) -> str:
-    def aux(word: str, vocabs: set[str], irregular: dict[str, str], rules: list[tuple[str, str]]):
-        lemma = irregular.get(word, None)
-        if lemma is not None: return lemma
-
-        for p, s in rules:
-            if not word.endswith(p): continue
-            lemma = word[:-len(p)] + s
-            if lemma in vocabs: return lemma
-
-        return None
-
+def analyze(lexica: list[SimpleNamespace], word: str) -> list[str]:
     word = word.lower()
-    lemma = aux(word, lexica.verbs, lexica.verbs_irregular, lexica.verbs_rules)
-
-    if lemma is None:
-        lemma = aux(word, lexica.nouns, lexica.nouns_irregular, lexica.nouns_rules)
-
-    return lemma if lemma else word
-
-
-def tokenize_morph(lexica: SimpleNamespace, word: str) -> list[str]:
-    word = word.lower()
-    lemma = lemmatize(lexica, word)
-    if lemma == word or word in lexica.verbs_irregular or word in lexica.nouns_irregular: return [word]
-
-    for suffix in SUFFIXES:
-        if word.endswith(suffix): return [lemma, suffix]
-
+    for lexicon in lexica:
+        if word in lexicon.base: return [word]
+        if word in lexicon.irregular: return lexicon.irregular[word]
+        for ending, replacement, suffix in lexicon.rules:
+            lemma = word.removesuffix(ending) + replacement
+            if word.endswith(ending) and lemma in lexicon.base: return [lemma, suffix]
     return [word]
+
+
+def lemmatize(lexica: list[SimpleNamespace], word: str) -> str:
+    return analyze(lexica, word)[0]
+
+
+def tokenize_morph(lexica: list[SimpleNamespace], word: str) -> list[str]:
+    return analyze(lexica, word)
 
 
 if __name__ == '__main__':
@@ -82,32 +59,38 @@ if __name__ == '__main__':
 
     # Lemma Lexica
     lexica = get_lexica('dat/')
-    print(len(lexica.nouns), len(lexica.verbs))
-    print(lexica.nouns_irregular)
-    print(lexica.verbs_irregular)
-    print(lexica.nouns_rules)
-    print(lexica.verbs_rules)
+    for lexicon in lexica:
+        print(f'{lexicon.pos}: {len(lexicon.base)} base forms')
+        print('irregular:', lexicon.irregular)
+        print('rules:', lexicon.rules, end='\n\n')
 
     # Lemmatization
-    nouns = ['studies', 'crosses', 'areas', 'gentlemen', 'vertebrae', 'alumni', 'children', 'crises']
-    print([(word, lemmatize(lexica, word)) for word in nouns])
-
-    verbs = ['applies', 'cried', 'pushes', 'entered', 'takes', 'heard', 'lying', 'studying', 'taking', 'drawn', 'clung', 'was', 'bought']
-    print([(word, lemmatize(lexica, word)) for word in verbs])
+    examples = {
+        'verbs': ['operates', 'cited', 'elected', 'classified', 'leading', 'including', 'has', 'was'],
+        'nouns': ['centers', 'universities', 'alumni'],
+        'adjectives': ['largest', 'more']
+    }
+    for pos, words in examples.items():
+        print(pos)
+        for word in words: print(f'{word:<12} -> {lemmatize(lexica, word)}')
+        print()
 
     lowered = [token.lower() for token in tokens]
     lemmas = [lemmatize(lexica, token) for token in tokens]
-    for words in [tokens, lowered, lemmas]: print(len(words), len(set(words)))
-    print([lemmatize(lexica, word) for word in ['Universities', 'heads', 'largest', 'found']])
+    for name, words in [('original', tokens), ('lowercase', lowered), ('lemmas', lemmas)]:
+        print(f'{name:>9}: {len(words)} tokens, {len(set(words))} types')
+    print()
+
+    for word in ['walked', 'mountains', 'international']: print(f'{word:<13} -> {lemmatize(lexica, word)}')
 
     # Morphemes
-    for word in ['centers', 'universities', 'including', 'united', 'was', 'heads', 'international']: print(word, '->', tokenize_morph(lexica, word))
+    for word in ['centers', 'universities', 'including', 'largest', 'alumni', 'is', 'was']: print(f'{word:<12} -> {tokenize_morph(lexica, word)}')
 
-    morphs = [morph for token in tokens for morph in tokenize_morph(lexica, token)]
-    for words in [lowered, morphs]: print(len(words), len(set(words)))
+    analyses = [tokenize_morph(lexica, token) for token in tokens]
+    morphs = [morph for analysis in analyses for morph in analysis]
+    for name, words in [('lowercase', lowered), ('morphemes', morphs)]:
+        print(f'{name:>9}: {len(words)} tokens, {len(set(words))} types')
+    print()
 
-    types = sorted(set(lowered))
-    split = [word for word in types if len(tokenize_morph(lexica, word)) > 1]
-    missed = [word for word in types if word not in split and lemmatize(lexica, word) != word]
-    print(len(split), ['+'.join(tokenize_morph(lexica, word)) for word in split])
-    print(len(missed), missed)
+    split = sorted(set('+'.join(analysis) for analysis in analyses if len(analysis) > 1))
+    print(len(split), split)

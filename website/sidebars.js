@@ -49,8 +49,8 @@ const sidebars = {
       items: [
         'chapters/tokenization/overview',
         'chapters/tokenization/word-based-tokenization',
-        'chapters/tokenization/morpheme-based-tokenization',
         'chapters/tokenization/pattern-based-tokenization',
+        'chapters/tokenization/morpheme-based-tokenization',
         'chapters/tokenization/subword-tokenization',
         'chapters/tokenization/tokenization-in-llms',
         'chapters/tokenization/homework',

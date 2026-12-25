@@ -225,6 +225,8 @@ print([token for token in counts if not token.isalpha()])
 * The article has 363 tokens and 197 types. Both numbers are lower than with `delimit()` alone, because the pieces of the special cases are joined again.
 * The last line lists every type that contains anything other than letters. All of them are what we want: the references, "_'s_", "_149,000_" and "_U.S._" are each one token. Together with the words, which contain only letters, the whole article is now split correctly.
 
+However, `postprocess()` takes several lines of code for each special case. [Pattern-based Tokenization](pattern-based-tokenization) describes all of these cases in a single pattern.
+
 <Quiz hw="hw2" id="Q1">
 
 **Q1** (0.2 pts): Our tokenizer makes no mistakes on the article. Why is this not enough to call it a good tokenizer, and how would you test it?

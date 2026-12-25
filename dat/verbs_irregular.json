@@ -1,7 +1,5 @@
 {
-  "is": "be",
-  "was": "be",
-  "has": "have",
-  "had": "have",
-  "bought": "buy"
+  "has": ["have", "PRESENT"],
+  "is": ["be", "PRESENT"],
+  "was": ["be", "PAST"]
 }

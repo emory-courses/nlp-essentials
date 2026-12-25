@@ -5,7 +5,7 @@ status: in-progress
 
 # Tokenization in LLMs
 
-Many LLMs, including the GPT models, tokenize text with the steps of the previous two pages, a pattern followed by byte pair encoding, but with far more merges, learned from far more text. Every request to a model is tokenized before the model reads it, so its price is counted in these tokens.
+Many LLMs, including the GPT models, tokenize text with a [pattern](pattern-based-tokenization#text-chunks) followed by [byte pair encoding](subword-tokenization), but with far more merges, learned from far more text. Every request to a model is tokenized before the model reads it, so its price is counted in these tokens.
 
 ## GPT Tokenizer
 

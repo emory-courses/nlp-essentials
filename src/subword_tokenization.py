@@ -94,3 +94,6 @@ if __name__ == '__main__':
 
     sentence = 'The students brainstormed trailblazing ideas.'
     for n in [0, 10, 100, 500]: print(n, len(encode(sentence, merges[:n])))
+
+    # Morphemes and Subwords
+    for word in [' walking', ' tallest', ' slowly', ' centers']: print(f'{word:>8} ->', [token.decode() for token in encode(word, merges)])

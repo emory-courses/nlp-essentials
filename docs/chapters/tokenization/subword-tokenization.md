@@ -218,9 +218,35 @@ for n in [0, 10, 100, 500]: print(n, len(encode(sentence, merges[:n])))
 
 The first merges save the most, because they join the most frequent pairs. Each further merge is rarer and helps less, so real tokenizers need tens of thousands of them.
 
+## Morphemes and Subwords
+
+BPE can be seen as a statistical way of looking for morphemes. Instead of reading them from lexica, it learns the pieces that appear often, and many of these are shared by related words. Let us split a few words with the 500 merges:
+
+<Run>
+
+```python
+for word in [' walking', ' tallest', ' slowly', ' centers']: print(f'{word:>8} ->', [token.decode() for token in encode(word, merges)])
+```
+
+```text
+ walking -> [' w', 'alk', 'ing']
+ tallest -> [' t', 'all', 'est']
+  slowly -> [' sl', 'ow', 'ly']
+ centers -> [' c', 'ent', 'ers']
+```
+
+</Run>
+
+* "_ing_", "_est_" and "_ly_" are real suffixes, which BPE has found without any list.
+* The other pieces are not morphemes in the linguistic sense. In Morpheme-based Tokenization, "_centers_" is "_center_" + "_s_", and both parts have a meaning. Nobody can say what "_ent_" means here.
+
+What a machine finds is therefore different from what a linguist would find, and people cannot easily interpret it. Still, it works well for machines: [learned subwords](https://aclanthology.org/P16-1162/) translated rare words more accurately than word-based methods, and LLMs today rely on learned pieces instead of lexica written by hand. This is a common trade-off in natural language processing: the representation that works best for a machine is often not the one that people can interpret.
+
+[Tokenization in LLMs](tokenization-in-llms) looks at a tokenizer with far more merges.
+
 <Quiz hw="hw2" id="Q8">
 
-**Q8** (0.2 pts): The pieces learned by BPE often do not match morphemes. Why does this happen, and is it a problem?
+**Q8** (0.2 pts): When would you prefer tokens that people can interpret, even if other tokens work better for a machine?
 
 </Quiz>
 
