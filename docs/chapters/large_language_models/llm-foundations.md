@@ -66,7 +66,7 @@ The probability of a sequence is the product of the probabilities of its tokens.
 
 ## Text into Vectors {#text-into-vectors}
 
-<span className="chapter-tag">[→ Vector Space Models](/chapters/vector_space_models/overview)</span>
+<span className="chapter-tag">[→ Distributional Semantics](/chapters/distributional_semantics/overview)</span>
 
 A computer calculates with numbers, so text must be turned into lists of numbers, called **vectors**. A vector is also a point in space. A simple way to make one is to mark which words of a vocabulary appear in a sentence (1) and which do not (0):
 

@@ -10,7 +10,7 @@ By [Jinho D. Choi](https://www.emorynlp.org/faculty/jinho-choi) (2027 Edition)
 
 Natural Language Processing (NLP) is a dynamic field within Artificial Intelligence focused on developing computational models to understand, interpret, and generate human language. As NLP technologies become increasingly embedded in our daily lives, understanding its fundamentals  is crucial for both leveraging its potential and enhancing our interaction with language-based systems.
 
-This course is designed to build a robust foundation in the core principles of modern NLP. We begin with large language models, learning how to use them through an API and how to measure their performance. We then open up the box: tokenization shows how text is broken into tokens, language models show how the probability of the next token is estimated, and decoding strategies show how text is generated from those probabilities. Vector space models introduce mathematical representations of documents for similarity and classification tasks. Distributional semantics reveals how word meanings emerge from their usage patterns in large text corpora. Finally, sequence modeling explains the Transformer, the neural network inside large language models, and we close with how Transformers became the LLMs we use today.
+This course is designed to build a robust foundation in the core principles of modern NLP. We begin with large language models, learning how to use them through an API and how to measure their performance. We then open up the box: tokenization shows how text is broken into tokens, language models show how the probability of the next token is estimated, and decoding strategies show how text is generated from those probabilities. Distributional semantics introduces how text is represented as vectors and reveals how word meanings emerge from their usage patterns in large text corpora. Finally, sequence modeling explains the Transformer, the neural network inside large language models, and we close with how Transformers became the LLMs we use today.
 
 The latter part of the course focuses on practical application through team projects. Students will have the opportunity to work with cutting-edge NLP technologies, such as large language models, to develop real-world applications. This hands-on approach encourages creativity and innovation, with students proposing their own ideas and presenting demonstrations to their peers.
 
@@ -23,7 +23,6 @@ Learning assessment combines concept quizzes to reinforce theoretical understand
 1. [Tokenization](chapters/tokenization/overview)
 1. [Language Models](chapters/language_models/overview)
 1. [Decoding Strategies](chapters/decoding_strategies/overview)
-1. [Vector Space Models](chapters/vector_space_models/overview)
 1. [Distributional Semantics](chapters/distributional_semantics/overview)
 1. [Sequence Modeling](chapters/contextual_encoding/overview)
 1. [Towards Agentic AI](chapters/transformers_to_llms/overview)

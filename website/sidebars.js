@@ -80,17 +80,6 @@ const sidebars = {
     },
     {
       type: 'category',
-      label: 'Vector Space Models',
-      items: [
-        'chapters/vector_space_models/overview',
-        'chapters/vector_space_models/bag-of-words-model',
-        'chapters/vector_space_models/term-weighting',
-        'chapters/vector_space_models/document-similarity',
-        'chapters/vector_space_models/document-classification',
-      ],
-    },
-    {
-      type: 'category',
       label: 'Distributional Semantics',
       items: [
         'chapters/distributional_semantics/overview',
