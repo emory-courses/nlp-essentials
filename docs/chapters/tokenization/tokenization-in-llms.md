@@ -5,7 +5,7 @@ status: in-progress
 
 # Tokenization in LLMs
 
-Many LLMs, including the GPT models, tokenize text with a [pattern](pattern-based-tokenization#text-chunks) followed by [byte pair encoding](subword-tokenization), but with far more merges, learned from far more text. Every request to a model is tokenized before the model reads it, so its price is counted in these tokens.
+Many LLMs, including the GPT models, tokenize text with a [pattern](subword-tokenization#text-chunks) followed by [byte pair encoding](subword-tokenization), but with far more merges, learned from far more text. Every request to a model is tokenized before the model reads it, so its price is counted in these tokens.
 
 ## GPT Tokenizer
 
@@ -109,10 +109,10 @@ digits       1000      334          3.0
 
 </Run>
 
-* In English prose, a token is between four and five characters long on average. The Emory article has 305 words separated by spaces and 432 tokens, about 1.4 tokens for each word.
+* In English prose, a token is between four and five characters long on average. [emory-wiki.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/emory-wiki.txt) has 305 words separated by spaces and 432 tokens, about 1.4 tokens for each word.
 * The last sample repeats the ten digits 100 times. Digits need the most tokens for their length, because no token has more than three of them.
 
-With these numbers, you can estimate a price. If 1,000 requests each contain the Emory article, they send 432,000 tokens of it, which cost about \$0.04 with GPT-6 Luna and \$3.46 with GPT-6.3 Astra (see [Price and Context Window](../large_language_models/llm-comparisons#price-and-context-window)). The instructions, the questions and the answers come on top of that.
+With these numbers, you can estimate a price. If 1,000 requests each contain [emory-wiki.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/emory-wiki.txt), they send 432,000 tokens of it, which cost about \$0.04 with GPT-6 Luna and \$3.46 with GPT-6.3 Astra (see [Price and Context Window](../large_language_models/llm-comparisons#price-and-context-window)). The instructions, the questions and the answers come on top of that.
 
 An estimate is enough for planning. For the exact numbers, read the `usage` of a response, which also includes the tokens that the API adds and those spent on reasoning.
 

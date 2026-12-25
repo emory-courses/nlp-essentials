@@ -337,3 +337,8 @@ div[class*='codeBlockContainer'] div[class*='codeBlockTitle'] {
 .run-pane__output [class*='codeBlockTitle'] {
   display: none;
 }
+
+/* Keep a space at the start of inline code, which the browser drops otherwise (e.g., ` ?\d+`) */
+:not(pre) > code {
+  white-space: pre-wrap;
+}

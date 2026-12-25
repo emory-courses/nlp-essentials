@@ -9,12 +9,14 @@ A **morpheme** is the smallest unit of a language that has a meaning. **Morpheme
 
 ## Word Forms
 
-The tokenizer in [Word-based Tokenization](word-based-tokenization) splits the Emory article correctly, but it treats every form of a word as a different type. Let us look at the types that start with "_universit_", using the same `tokenize_word()` and `delims`:
+The tokenizer in [Word-based Tokenization](word-based-tokenization) splits [emory-wiki.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/emory-wiki.txt) correctly, but it treats every form of a word as a different type. Let us look at the types that start with "_universit_", using its `tokenize_word()`:
 
 <Run>
 
 ```python
-tokens = tokenize_word('dat/emory-wiki.txt', delims)
+from src.word_based_tokenization import tokenize_word
+
+tokens = tokenize_word('dat/emory-wiki.txt')
 print([token for token in sorted(set(tokens)) if token.lower().startswith('universit')])
 ```
 
@@ -23,6 +25,8 @@ print([token for token in sorted(set(tokens)) if token.lower().startswith('unive
 ```
 
 </Run>
+
+`set()` turns the tokens into a [set](https://docs.python.org/3/tutorial/datastructures.html#sets), which keeps one copy of each item, so it contains the types. A set also quickly checks whether it contains an item.
 
 One noun gives four types, because it varies in two ways: capitalization, used for names and at the beginning of a sentence, and pluralization. Verbs also vary, by tense and aspect: "_study_", "_studies_", "_studied_" and "_studying_".
 
@@ -282,6 +286,7 @@ Morphemes solve one problem of word-based tokenization: the forms of a word are 
 1. Source: [src/morpheme_based_tokenization.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/morpheme_based_tokenization.py).
 2. [ELIT Morphological Analyzer](https://github.com/emorynlp/elit-morph_analyzer), a rule-based lemmatizer with much larger lexica.
 3. [An algorithm for suffix stripping](https://doi.org/10.1108/eb046814), Porter, Program, 14(3), 1980.
-4. [SimpleNamespace](https://docs.python.org/3/library/types.html#types.SimpleNamespace), Python documentation.
-5. [str.removesuffix()](https://docs.python.org/3/library/stdtypes.html#str.removesuffix), Python documentation.
-6. [Generator expressions](https://docs.python.org/3/tutorial/classes.html#generator-expressions), Python documentation.
+4. [Sets](https://docs.python.org/3/tutorial/datastructures.html#sets), Python documentation.
+5. [SimpleNamespace](https://docs.python.org/3/library/types.html#types.SimpleNamespace), Python documentation.
+6. [str.removesuffix()](https://docs.python.org/3/library/stdtypes.html#str.removesuffix), Python documentation.
+7. [Generator expressions](https://docs.python.org/3/tutorial/classes.html#generator-expressions), Python documentation.

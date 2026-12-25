@@ -48,13 +48,13 @@ counts = Counter(words)
 <Run>
 
 ```python
-print(len(words), len(counts))
+print(f'{len(words)} tokens, {len(counts)} types')
 print(counts.most_common(5))
 print(counts.most_common()[-5:])
 ```
 
 ```text
-305 180
+305 tokens, 180 types
 [('the', 18), ('and', 15), ('of', 12), ('Emory', 11), ('in', 10)]
 [('clubs', 1), ('established', 1), ('worldwide', 1), ('20', 1), ('countries.[31][32][33]', 1)]
 ```
@@ -72,52 +72,51 @@ One of the least frequent types reveals a problem: "_countries.[31][32][33]_" is
 Punctuation marks can be used as **delimiters**, characters at which a word is split. The function `delimit()` splits a word at every delimiter, and keeps each delimiter as a token of its own:
 
 ```python showLineNumbers
-def delimit(word: str, delimiters: set[str]) -> list[str]:
+import string
+
+def delimit(word: str) -> list[str]:
     tokens = ['']
     for c in word:
-        if c in delimiters: tokens.extend([c, ''])
+        if c in string.punctuation: tokens.extend([c, ''])
         else: tokens[-1] += c
     return [token for token in tokens if token]
 ```
 
-* L1: `delimiters` is a [set](https://docs.python.org/3/tutorial/datastructures.html#sets), which keeps one copy of each item and quickly checks whether it contains an item.
-* L2: Start with one empty token.
-* L4: A delimiter becomes a token of its own, followed by a new empty token for the characters after it. `extend()` adds every item of a list to the end of another list.
-* L5: Any other character is added to the last token.
-* L6: Leave out the tokens that are still empty, such as the one after a delimiter at the end of the word.
+* L4: Start with one empty token.
+* L6: The delimiters are the characters in [`string.punctuation`](https://docs.python.org/3/library/string.html#string.punctuation), a string of 32 punctuation marks and symbols. A delimiter becomes a token of its own, followed by a new empty token for the characters after it. `extend()` adds every item of a list to the end of another list.
+* L7: Any other character is added to the last token.
+* L8: Leave out the tokens that are still empty, such as the one after a delimiter at the end of the word.
 
 The run splits every word of the article, and counts the tokens again:
 
 <Run>
 
 ```python
-delims = {'"', "'", '(', ')', '[', ']', ':', '-', ',', '.'}
-tokens = [token for word in words for token in delimit(word, delims)]
+tokens = [token for word in words for token in delimit(word)]
 counts = Counter(tokens)
 
-print(len(tokens), len(counts))
+print(f'{len(tokens)} tokens, {len(counts)} types')
 print(counts.most_common()[-10:])
 ```
 
 ```text
-409 199
+411 tokens, 201 types
 [('000', 1), ('with', 1), ('75', 1), ('clubs', 1), ('established', 1), ('worldwide', 1), ('countries', 1), ('31', 1), ('32', 1), ('33', 1)]
 ```
 
 </Run>
 
-* `delims` holds the marks to split at. `&` is left out so that "_R&D_" stays one token.
 * The list comprehension for `tokens` has two loops: for each word, and for each token of that word.
-* The article now has 409 tokens instead of 305, because every delimiter is a token of its own. The number of types also grows, from 180 to 199, because the delimiters and the pieces of numbers and references are new types.
+* The article now has 411 tokens instead of 305, because every delimiter is a token of its own. The number of types also grows, from 180 to 201, because the delimiters and the pieces of numbers, references, abbreviations and possessives are new types.
 * Among the least frequent types, "_countries_" is now a clean word. However, "_31_", "_32_" and "_33_" have lost their brackets, so they look like ordinary numbers, and "_000_" is only a part of a number.
 
-To see where such pieces come from, let us look at five words of the article:
+To see where such pieces come from, let us look at six words of the article:
 
 <Run>
 
 ```python
-examples = ["Department's", 'activity"[26]', 'centers.[21][22]', '149,000', 'U.S.']
-for word in examples: print(f'{word:<17}', delimit(word, delims))
+examples = ["Department's", 'activity"[26]', 'centers.[21][22]', '149,000', 'U.S.', '(R&D)']
+for word in examples: print(f'{word:<17}', delimit(word))
 ```
 
 ```text
@@ -126,6 +125,7 @@ activity"[26]     ['activity', '"', '[', '26', ']']
 centers.[21][22]  ['centers', '.', '[', '21', ']', '[', '22', ']']
 149,000           ['149', ',', '000']
 U.S.              ['U', '.', 'S', '.']
+(R&D)             ['(', 'R', '&', 'D', ')']
 ```
 
 </Run>
@@ -134,7 +134,7 @@ None of them is split as it should be:
 
 * "_Department's_" should give "_'s_" as one token, because the apostrophe and the "_s_" together mark the possessive.
 * "_[26]_", "_[21]_" and "_[22]_" should each stay together, because each one stands for a reference.
-* "_149,000_" is one number, and "_U.S._" is one abbreviation.
+* "_149,000_" is one number, and "_U.S._" and "_R&D_" are abbreviations, which should each be one token.
 
 Whether a split is correct can depend on the task. If you want to treat all references alike, for example, splitting "_[26]_" into a bracket, a number and a bracket would be better. Here, we keep each reference as one token because it identifies a specific source.
 
@@ -149,6 +149,7 @@ def count_joined(tokens: list[str]) -> int:
         case ['[', n, ']', *_] if n.isnumeric(): return 3
         case [m, ',', n, *_] if m.isnumeric() and n.isnumeric(): return 3
         case ['U', '.', 'S', '.', *_]: return 4
+        case [m, '&', n, *_] if m.isalpha() and n.isalpha(): return 3
         case _: return 1
 
 def postprocess(tokens: list[str]) -> list[str]:
@@ -163,17 +164,18 @@ def postprocess(tokens: list[str]) -> list[str]:
 ```
 
 * L2: A [`match` statement](https://docs.python.org/3/tutorial/controlflow.html#match-statements) compares the list with the pattern of each `case`, from top to bottom, and uses the first one that fits. In a pattern, `|` means "or", `*_` stands for any remaining tokens, and a name such as `n` stands for any single token. An `if` after the pattern adds a condition.
-* L3: The possessive: an apostrophe and "_s_".
+* L3: The possessive: an apostrophe and "_s_", also in capital letters.
 * L4: A reference: a number in brackets.
 * L5: A number with a comma, such as "_149,000_".
 * L6: The four pieces of "_U.S._".
-* L7: `_` fits anything, so any other token stays on its own.
-* L13-15: Join the next `n` tokens into one, and move `n` positions further.
+* L7: Letters joined by "_&_", such as "_R&D_".
+* L8: `_` fits anything, so any other token stays on its own.
+* L14-16: Join the next `n` tokens into one, and move `n` positions further.
 
 <Run>
 
 ```python
-for word in examples: print(f'{word:<17}', postprocess(delimit(word, delims)))
+for word in examples: print(f'{word:<17}', postprocess(delimit(word)))
 ```
 
 ```text
@@ -182,19 +184,20 @@ activity"[26]     ['activity', '"', '[26]']
 centers.[21][22]  ['centers', '.', '[21]', '[22]']
 149,000           ['149,000']
 U.S.              ['U.S.']
+(R&D)             ['(', 'R&D', ')']
 ```
 
 </Run>
 
-All five words are now split as we want.
+All six words are now split as we want.
 
 Finally, `tokenize_word()` reads a file, and applies `delimit()` and `postprocess()` to each of its words:
 
 ```python showLineNumbers
-def tokenize_word(path: str, delimiters: set[str]) -> list[str]:
+def tokenize_word(path: str) -> list[str]:
     with open(path) as fin:
         words = fin.read().split()
-    return [token for word in words for token in postprocess(delimit(word, delimiters))]
+    return [token for word in words for token in postprocess(delimit(word))]
 ```
 
 * L4: The tokens of all words are collected in one list.
@@ -202,21 +205,21 @@ def tokenize_word(path: str, delimiters: set[str]) -> list[str]:
 <Run>
 
 ```python
-tokens = tokenize_word('dat/emory-wiki.txt', delims)
+tokens = tokenize_word('dat/emory-wiki.txt')
 counts = Counter(tokens)
-print(len(tokens), len(counts))
+print(f'{len(tokens)} tokens, {len(counts)} types')
 print([token for token in counts if not token.isalpha()])
 ```
 
 ```text
-363 197
+363 tokens, 197 types
 [',', '.', '1836', '[18]', '[19]', '[20]', '[21]', '[22]', 'U.S.', "'s", '[23]', '[24]', '[25]', '15th', '-', '[9]', '"', 'R1', ':', '[26]', '[27]', '36th', '(', 'R&D', ')', '[28]', '[29]', '1995', '65', '[5]', '2', '9', '11', '21', '6', '500', '[30]', '149,000', '75', '20', '[31]', '[32]', '[33]']
 ```
 
 </Run>
 
 * The article has 363 tokens and 197 types. Both numbers are lower than with `delimit()` alone, because the pieces of the special cases are joined again.
-* The last line lists every type that contains anything other than letters. All of them are what we want: the references, "_'s_", "_149,000_" and "_U.S._" are each one token. Together with the words, which contain only letters, the whole article is now split correctly.
+* The last line lists every type that contains anything other than letters. All of them are what we want: the references, "_'s_", "_149,000_", "_U.S._" and "_R&D_" are each one token. Together with the words, which contain only letters, the whole article is now split correctly.
 
 However, this takes three functions. [Pattern-based Tokenization](pattern-based-tokenization) does the same with a single pattern.
 
@@ -232,6 +235,6 @@ However, this takes three functions. [Pattern-based Tokenization](pattern-based-
 2. [Emory University](https://en.wikipedia.org/wiki/Emory_University), Wikipedia (as of October 18, 2023), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 3. [Counter](https://docs.python.org/3/library/collections.html#collections.Counter), Python documentation.
 4. [Common sequence operations](https://docs.python.org/3/library/stdtypes.html#common-sequence-operations), Python documentation.
-5. [Sets](https://docs.python.org/3/tutorial/datastructures.html#sets), Python documentation.
+5. [string.punctuation](https://docs.python.org/3/library/string.html#string.punctuation), Python documentation.
 6. [match statements](https://docs.python.org/3/tutorial/controlflow.html#match-statements), Python documentation.
 7. [ELIT Tokenizer](https://github.com/emorynlp/elit-tokenizer), a rule-based tokenizer with many more cases.

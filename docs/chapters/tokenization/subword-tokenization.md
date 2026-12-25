@@ -7,6 +7,90 @@ status: in-progress
 
 A **subword** is a piece of a word, which may or may not have a meaning of its own. **Subword tokenization** learns its pieces from a text instead of following rules written by people. The most common method in LLMs is **byte pair encoding** (BPE), which starts from the smallest pieces and repeatedly joins the two that appear together most often.
 
+## Text Chunks
+
+The tokens of `tokenize_pattern()` in Pattern-based Tokenization do not include the spaces. Joining the tokens of [emory-wiki.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/emory-wiki.txt) with a space between every two gives almost the original text, but not exactly:
+
+<Run>
+
+```python
+from src.pattern_based_tokenization import tokenize_pattern
+
+with open('dat/emory-wiki.txt') as fin:
+    text = fin.read()
+
+print(text[:70])
+print(' '.join(tokenize_pattern(text)[:12]))
+```
+
+```text
+Emory University is a private research university in Atlanta, Georgia.
+Emory University is a private research university in Atlanta , Georgia .
+```
+
+</Run>
+
+The original has no space before the comma and the period, but the tokens do not tell us that. A model that writes text must get every space right, so its tokenizer needs a pattern that keeps the spaces. The function `pre_tokenize()` uses a simplified version of the pattern of [GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf), an LLM released by OpenAI in 2019:
+
+```python showLineNumbers
+import re
+
+chunk_pattern = '|'.join([
+    r"'(?:[sdmt]|ll|ve|re)",
+    r' ?[^\W\d_]+',
+    r' ?\d+',
+    r' ?(?:[^\s\w]|_)+',
+    r'\s+(?!\S)',
+    r'\s+'
+])
+
+def pre_tokenize(text: str) -> list[str]:
+    return re.findall(chunk_pattern, text)
+```
+
+* L4-9: The pattern has six alternatives, written with the syntax in [Pattern-based Tokenization](pattern-based-tokenization#regular-expressions):
+
+| Alternative | Matches | Example |
+|---|---|---|
+| `'(?:[sdmt]\|ll\|ve\|re)` | The end of a contraction | "'t" |
+| ` ?[^\W\d_]+` | Letters, with an optional space before them | " idea" |
+| ` ?\d+` | Digits, with an optional space before them | " 25" |
+| ` ?(?:[^\s\w]\|_)+` | Punctuation marks and other symbols, with an optional space before them | "!" |
+| `\s+(?!\S)` | Whitespace, except the last one before a word | Three of the four spaces that indent a line of code |
+| `\s+` | Any whitespace that is left | A line break before a word |
+
+* L5: `[^\W\d_]` means "not a non-word character, not a digit, and not an underscore", which leaves only letters.
+* L8: `(?!\S)` means that the next character must not be a non-whitespace character. `\s+` therefore leaves the last space to the word after it.
+
+The run applies it to a sentence and a piece of code, which are not from the article, and then to the whole article:
+
+<Run>
+
+```python
+sentence = "The students' idea wasn't bad: 25 votes!"
+print(pre_tokenize(sentence))
+print(pre_tokenize('def f(x):\n    return x'))
+print(''.join(pre_tokenize(text)) == text)
+```
+
+```text
+['The', ' students', "'", ' idea', ' wasn', "'t", ' bad', ':', ' 25', ' votes', '!']
+['def', ' f', '(', 'x', '):', '\n   ', ' return', ' x']
+True
+```
+
+</Run>
+
+* A space belongs to the beginning of the chunk after it: " students" is one chunk, not a space and a word.
+* In the code, the line break and three of the four spaces are one chunk, and the last space belongs to " return".
+* Joining the chunks of the article gives back exactly the original text, so nothing is lost.
+
+This step is called **pre-tokenization**, because its chunks are not the final tokens. BPE splits each chunk further.
+
+:::info
+The original pattern of GPT-2 uses `\p{L}` for letters and `\p{N}` for numbers in any language. Python's `re` does not support them, but the separate [regex](https://pypi.org/project/regex/) package does.
+:::
+
 ## Text as Bytes
 
 A computer stores text as **bytes**, numbers from 0 to 255. In the standard encoding, UTF-8, an English letter takes one byte, and other characters take two to four:
@@ -40,7 +124,7 @@ Python shows a byte as a letter if it stands for one, and as a code such as `\xc
 
 BPE learns from a training text in four steps:
 
-1. Split the text into chunks with the pattern in [Pattern-based Tokenization](pattern-based-tokenization#text-chunks), and each chunk into bytes.
+1. Split the text into chunks with `pre_tokenize()`, and each chunk into bytes.
 2. Count how often each pair of neighboring tokens appears within the chunks.
 3. Join the most frequent pair into a new token everywhere. This is called a **merge**.
 4. Repeat steps 2 and 3 until there are as many merges as you want.
@@ -256,5 +340,6 @@ BPE is not the only method. WordPiece, used by BERT, is similar but chooses its 
 2. [str.encode()](https://docs.python.org/3/library/stdtypes.html#str.encode) and [zip()](https://docs.python.org/3/library/functions.html#zip), Python documentation.
 3. [Neural Machine Translation of Rare Words with Subword Units](https://aclanthology.org/P16-1162/), Sennrich et al., ACL, 2016.
 4. [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (GPT-2), Radford et al., 2019.
-5. [Google's Neural Machine Translation System](https://arxiv.org/abs/1609.08144) (WordPiece), Wu et al., arXiv, 2016.
-6. [SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing](https://aclanthology.org/D18-2012/), Kudo and Richardson, EMNLP, 2018.
+5. [encoder.py](https://github.com/openai/gpt-2/blob/master/src/encoder.py), the tokenizer of GPT-2, OpenAI.
+6. [Google's Neural Machine Translation System](https://arxiv.org/abs/1609.08144) (WordPiece), Wu et al., arXiv, 2016.
+7. [SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing](https://aclanthology.org/D18-2012/), Kudo and Richardson, EMNLP, 2018.

@@ -16,13 +16,14 @@
 
 __author__ = 'Jinho D. Choi'
 
+import string
 from collections import Counter
 
 
-def delimit(word: str, delimiters: set[str]) -> list[str]:
+def delimit(word: str) -> list[str]:
     tokens = ['']
     for c in word:
-        if c in delimiters: tokens.extend([c, ''])
+        if c in string.punctuation: tokens.extend([c, ''])
         else: tokens[-1] += c
     return [token for token in tokens if token]
 
@@ -33,6 +34,7 @@ def count_joined(tokens: list[str]) -> int:
         case ['[', n, ']', *_] if n.isnumeric(): return 3
         case [m, ',', n, *_] if m.isnumeric() and n.isnumeric(): return 3
         case ['U', '.', 'S', '.', *_]: return 4
+        case [m, '&', n, *_] if m.isalpha() and n.isalpha(): return 3
         case _: return 1
 
 
@@ -47,13 +49,11 @@ def postprocess(tokens: list[str]) -> list[str]:
     return new_tokens
 
 
-def tokenize_word(path: str, delimiters: set[str]) -> list[str]:
+def tokenize_word(path: str) -> list[str]:
     with open(path) as fin:
         words = fin.read().split()
-    return [token for word in words for token in postprocess(delimit(word, delimiters))]
+    return [token for word in words for token in postprocess(delimit(word))]
 
-
-DELIMS = {'"', "'", '(', ')', '[', ']', ':', '-', ',', '.'}
 
 if __name__ == '__main__':
     # Whitespace
@@ -61,23 +61,23 @@ if __name__ == '__main__':
         words = fin.read().split()
 
     counts = Counter(words)
-    print(len(words), len(counts))
+    print(f'{len(words)} tokens, {len(counts)} types')
     print(counts.most_common(5))
     print(counts.most_common()[-5:])
 
     # Delimiters
-    tokens = [token for word in words for token in delimit(word, DELIMS)]
+    tokens = [token for word in words for token in delimit(word)]
     counts = Counter(tokens)
-    print(len(tokens), len(counts))
+    print(f'{len(tokens)} tokens, {len(counts)} types')
     print(counts.most_common()[-10:])
 
-    examples = ["Department's", 'activity"[26]', 'centers.[21][22]', '149,000', 'U.S.']
-    for word in examples: print(f'{word:<17}', delimit(word, DELIMS))
+    examples = ["Department's", 'activity"[26]', 'centers.[21][22]', '149,000', 'U.S.', '(R&D)']
+    for word in examples: print(f'{word:<17}', delimit(word))
 
     # Special Cases
-    for word in examples: print(f'{word:<17}', postprocess(delimit(word, DELIMS)))
+    for word in examples: print(f'{word:<17}', postprocess(delimit(word)))
 
-    tokens = tokenize_word('dat/emory-wiki.txt', DELIMS)
+    tokens = tokenize_word('dat/emory-wiki.txt')
     counts = Counter(tokens)
-    print(len(tokens), len(counts))
+    print(f'{len(tokens)} tokens, {len(counts)} types')
     print([token for token in counts if not token.isalpha()])

@@ -16,9 +16,23 @@
 
 __author__ = 'Jinho D. Choi'
 
+import re
 from collections import Counter
 
-from src.pattern_based_tokenization import pre_tokenize
+from src.pattern_based_tokenization import tokenize_pattern
+
+CHUNK_PATTERN = '|'.join([
+    r"'(?:[sdmt]|ll|ve|re)",
+    r' ?[^\W\d_]+',
+    r' ?\d+',
+    r' ?(?:[^\s\w]|_)+',
+    r'\s+(?!\S)',
+    r'\s+'
+])
+
+
+def pre_tokenize(text: str) -> list[str]:
+    return re.findall(CHUNK_PATTERN, text)
 
 
 def to_bytes(chunk: str) -> list[bytes]:
@@ -67,6 +81,18 @@ def decode(tokens: list[bytes]) -> str:
 
 
 if __name__ == '__main__':
+    # Text Chunks
+    with open('dat/emory-wiki.txt') as fin:
+        text = fin.read()
+
+    print(text[:70])
+    print(' '.join(tokenize_pattern(text)[:12]))
+
+    sentence = "The students' idea wasn't bad: 25 votes!"
+    print(pre_tokenize(sentence))
+    print(pre_tokenize('def f(x):\n    return x'))
+    print(''.join(pre_tokenize(text)) == text)
+
     # Text as Bytes
     print(to_bytes('low'))
     print(to_bytes('é'))

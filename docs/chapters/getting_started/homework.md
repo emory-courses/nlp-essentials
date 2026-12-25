@@ -58,6 +58,8 @@ Your copy of the course repository already contains a partial test program, [ass
    1. Click the *Run Python File* button at the top right of the editor, or
    2. Run `python -m assignments.hw0.main` in the terminal.
 
+The second way works for every program in the src and assignments directories. Run it from the project directory with `-m`, and write its path with periods instead of slashes and without `.py`. The *Run Python File* button does not work for programs that import code from the src directory, because Python cannot find it.
+
 :::tip
 You may see a `UserWarning` about `pkg_resources` above the output. It is harmless; the program prints two more lines below it, the tokens and their offsets.
 :::

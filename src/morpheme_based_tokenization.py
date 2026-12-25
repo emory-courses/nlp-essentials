@@ -20,7 +20,7 @@ import json
 import os
 from types import SimpleNamespace
 
-from src.word_based_tokenization import DELIMS, tokenize_word
+from src.word_based_tokenization import tokenize_word
 
 
 def get_lexica(res_dir: str) -> list[SimpleNamespace]:
@@ -54,7 +54,7 @@ def tokenize_morph(lexica: list[SimpleNamespace], word: str) -> list[str]:
 
 if __name__ == '__main__':
     # Word Forms
-    tokens = tokenize_word('dat/emory-wiki.txt', DELIMS)
+    tokens = tokenize_word('dat/emory-wiki.txt')
     print([token for token in sorted(set(tokens)) if token.lower().startswith('universit')])
 
     # Lemma Lexica

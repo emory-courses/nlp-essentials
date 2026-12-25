@@ -19,54 +19,61 @@ __author__ = 'Jinho D. Choi'
 import re
 from collections import Counter
 
-from src.word_based_tokenization import DELIMS, tokenize_word
+from src.word_based_tokenization import tokenize_word
 
-PARTS = [
-    r"'s\b",
+WORD_PATTERN = '|'.join([
+    r"'[sS]\b",
     r'\[\d+\]',
     r'\d+,\d+',
     r'U\.S\.',
     r'\w+&\w+',
     r'\w+',
     r'[^\w\s]'
-]
-WORD_PATTERN = '|'.join(PARTS)
-PATTERN = r"'(?:[sdmt]|ll|ve|re)| ?[^\W\d_]+| ?\d+| ?(?:[^\s\w]|_)+|\s+(?!\S)|\s+"
+])
 
 
-def find_missing(tokens: list[str], correct: list[str]) -> list[str]:
-    return list(Counter(correct) - Counter(tokens))
+def find_matches(text: str, patterns: list[str]):
+    print('text:', text)
+    for pattern in patterns: print(f'{pattern:<12} {re.findall(pattern, text)}')
 
 
-def pre_tokenize(text: str) -> list[str]:
-    return re.findall(PATTERN, text)
+def diff(a: list[str], b: list[str]) -> tuple[list[str], list[str]]:
+    a, b = Counter(a), Counter(b)
+    return list(a - b), list(b - a)
+
+
+def tokenize_pattern(text: str) -> list[str]:
+    return re.findall(WORD_PATTERN, text)
 
 
 if __name__ == '__main__':
     # Regular Expressions
+    find_matches('5 cats, 65 dogs', [r'cat', r'[sdmt]', r'[^sdmt]', r'\d', r'\w', r'\s', r'\W', r'[^\w\s]'])
+    find_matches('UTSA, U.S. [5]', [r'U.S.', r'U\.S\.', r'[5]', r'\[5\]'])
+    find_matches('5 cats, 65 dogs, 1 cat', [r'\d', r'\d+', r'cats', r'cats?', r' ?\w+'])
+    find_matches('h, ha, haaa', [r'ha?', r'ha+', r'ha*'])
+    find_matches('R&D', [r'\w+|\w+&\w+', r'\w+&\w+|\w+'])
+    find_matches("it's, wasn't, we'll", [r"'[st]|ll", r"'(?:[st]|ll)", r"'([st]|ll)"])
+    find_matches('haha, ha', [r'ha+', r'(?:ha)+'])
+    find_matches('this is', [r'is', r'\bis\b'])
+    find_matches('cats, cat', [r'cat', r'cat(?!s)'])
+
+    # Token Differences
+    word_tokens = tokenize_word('dat/emory-wiki.txt')
+
     with open('dat/emory-wiki.txt') as fin:
         text = fin.read()
-    correct = tokenize_word('dat/emory-wiki.txt', DELIMS)
 
-    for pattern in [r'\w+', r'\w+|[^\w\s]']:
-        tokens = re.findall(pattern, text)
-        print(f'{pattern}: {len(tokens)} tokens')
-        print(find_missing(tokens, correct), end='\n\n')
+    pattern_tokens = re.findall(r'\w+|[^\w\s]', text)
+    more_pattern, more_word = diff(pattern_tokens, word_tokens)
+    print(f'{len(pattern_tokens)} tokens')
+    print('more in pattern:', more_pattern)
+    print('more in word:', more_word)
 
     # Special Cases
-    for i in reversed(range(6)):
-        tokens = re.findall('|'.join(PARTS[i:]), text)
-        print(f'{PARTS[i]:>8}: {len(tokens)} tokens, missing types: {len(find_missing(tokens, correct))}')
-    print()
-
-    tokens = re.findall(WORD_PATTERN, text)
-    print(tokens == correct)
-
-    # Text Chunks
-    print(text[:62])
-    print(''.join(tokens)[:54])
-
-    sentence = "The students' idea wasn't bad: 25 votes!"
-    print(pre_tokenize(sentence))
-    print(pre_tokenize('def f(x):\n    return x'))
-    print(''.join(pre_tokenize(text)) == text)
+    pattern_tokens = tokenize_pattern(text)
+    more_pattern, more_word = diff(pattern_tokens, word_tokens)
+    print(f'{len(pattern_tokens)} tokens')
+    print('more in pattern:', more_pattern)
+    print('more in word:', more_word)
+    print('same order:', pattern_tokens == word_tokens)
