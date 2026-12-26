@@ -64,6 +64,7 @@ def split_suffix(word: str) -> list[str]:
     return list(match.groups()) if match else [word]
 ```
 
+* L3: `word` is a single word. The function returns a list with the part before the ending and the ending, or with only the word if it has none of the four endings.
 * L5: [`fullmatch()`](https://docs.python.org/3/library/re.html#re.fullmatch) checks whether the pattern matches the whole word, from beginning to end. It returns `None` if not.
 * L6: `groups()` returns what the two capturing groups have captured: the part before the ending, and the ending.
 
@@ -113,6 +114,7 @@ def get_lexica() -> list[SimpleNamespace]:
     return lexica
 ```
 
+* L4: The function has no parameters. It returns a list with one lexicon for each part of speech.
 * L6: Load the same three resources for each part of speech.
 * L7: The base forms of [verbs](https://github.com/emory-courses/nlp-essentials/blob/main/dat/verbs.txt), [nouns](https://github.com/emory-courses/nlp-essentials/blob/main/dat/nouns.txt) and [adjectives](https://github.com/emory-courses/nlp-essentials/blob/main/dat/adjectives.txt). They tell whether what is left without an ending is a word.
 * L8: The irregular forms of [verbs](https://github.com/emory-courses/nlp-essentials/blob/main/dat/verbs_irregular.json), [nouns](https://github.com/emory-courses/nlp-essentials/blob/main/dat/nouns_irregular.json) and [adjectives](https://github.com/emory-courses/nlp-essentials/blob/main/dat/adjectives_irregular.json). `json.load()` reads JSON from a file, as `json.loads()` does from a string.
@@ -152,7 +154,7 @@ rules: [['est', 'e', 'est']]
 
 ## Morphological Analysis
 
-The function `analyze()` looks for a word among the verbs first, then among the nouns, and then among the adjectives. It returns the lemma, followed by the suffix or the feature if there is one:
+The function `analyze()` looks for a word among the verbs first, then among the nouns, and then among the adjectives:
 
 ```python showLineNumbers
 def analyze(lexica: list[SimpleNamespace], word: str) -> list[str]:
@@ -166,6 +168,7 @@ def analyze(lexica: list[SimpleNamespace], word: str) -> list[str]:
     return [word]
 ```
 
+* L1: `lexica` is the list that `get_lexica()` returns, and `word` is the word to analyze. The function returns a list with the lemma, followed by the suffix or the feature if there is one.
 * L2: Lowercase letters remove the difference in capitalization.
 * L4-5: A base form is its own lemma, and an irregular form is looked up.
 * L6-8: Replace the ending of the word according to each rule, and accept the result only if it is a base form. [`removesuffix()`](https://docs.python.org/3/library/stdtypes.html#str.removesuffix) returns the word without the ending.
@@ -206,6 +209,7 @@ def lemmatize(lexica: list[SimpleNamespace], word: str) -> str:
     return analyze(lexica, word)[0]
 ```
 
+* L1: The parameters are the same as those of `analyze()`, but the function returns only the lemma, as a string.
 * L2: The lemma is always the first item.
 
 Let us apply it to the whole article:
@@ -247,6 +251,7 @@ def tokenize_morph(lexica: list[SimpleNamespace], text: str) -> list[str]:
     return [morph for token in tokenize_pattern(text) for morph in analyze(lexica, token)]
 ```
 
+* L1: `lexica` is the list that `get_lexica()` returns, and `text` is the text to split. The function returns the lemmas, suffixes and features of all words in one list.
 * L2: Split the text into words with the pattern, and each word into its lemma and its suffix or feature. Derived words stay whole (e.g., "_international_"), because our lexica cover only inflection.
 
 <Run>

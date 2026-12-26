@@ -5,7 +5,7 @@ status: in-progress
 
 # Tokenization in LLMs
 
-Many LLMs, including the GPT models, tokenize text with a [pattern](subword-tokenization#text-chunks) followed by [byte pair encoding](subword-tokenization), but with far more merges, learned from far more text. Every request to a model is tokenized before the model reads it, so its price is counted in these tokens.
+Many LLMs, including the GPT models, tokenize text with a [pattern](subword-tokenization#pre-tokenization) followed by [byte pair encoding](subword-tokenization), but with far more merges, learned from far more text. Every request to a model is tokenized before the model reads it, so its price is counted in these tokens.
 
 ## GPT Tokenizer
 
@@ -27,6 +27,7 @@ def pieces(text: str) -> list[str]:
 ```
 
 * L3: Load the tokenizer. The first time, it is downloaded from the internet.
+* L5: `text` is the text to tokenize. The function returns the text of each token as a list of strings.
 * L6: `encode()` returns a list of integers, and `decode()` turns such a list back into text. Decoding one integer at a time shows the text of each token.
 
 <Run>
@@ -73,9 +74,9 @@ for text in ['strawberry', ' strawberry', 'unhappiness', ' unhappiness', '123456
 * "_strawberry_" is three tokens at the beginning of a text, but one token after a space, where the word usually appears.
 * "_1234567_" is split from the left into groups of up to three digits, not into the groups of 1,234,567. The pattern of this tokenizer allows at most three digits in a chunk.
 
-<Quiz hw="hw2" id="Q9">
+<Quiz hw="hw2" id="Q8">
 
-**Q9** (0.2 pts): Why can an LLM fail to count the letters of a word that it uses correctly, and how can you get a reliable answer?
+**Q8** (0.2 pts): Why can an LLM fail to count the letters of a word that it uses correctly, and how can you get a reliable answer?
 
 </Quiz>
 
@@ -129,7 +130,7 @@ def count_tokens(language: str) -> tuple[int, int, int]:
     return len(text), len(gpt2.encode(text)), len(tokenizer.encode(text))
 ```
 
-* L6: Return the number of characters, GPT-2 tokens and `o200k_base` tokens.
+* L3: `language` is the name of a file without its extension, such as `'korean'`. The function returns three numbers: the characters of the text, its GPT-2 tokens, and its `o200k_base` tokens.
 
 <Run>
 
@@ -154,9 +155,80 @@ amharic    5462  16223  10843
 
 With GPT-2, the Hindi text needs over eight times as many tokens as the English one, and the Korean text almost five times. With `o200k_base`, these drop to about 1.6 and 1.4 times, so a larger vocabulary learned from more languages has closed much of the gap. It has not closed it for every language: Amharic, spoken by tens of millions of people in Ethiopia, still needs more than five times as many tokens as English.
 
+<Quiz hw="hw2" id="Q9">
+
+**Q9** (0.2 pts): Two texts have the same meaning, but one needs three times as many tokens as the other. What are the consequences for someone using an LLM, besides the price?
+
+</Quiz>
+
+## Morphologically Rich Languages
+
+In a **morphologically rich language**, such as Korean, Turkish or Finnish, a word often consists of many morphemes, so one stem appears in many different forms. For example, the Korean word "사람들의" (_saram-deul-ui_, "of people") consists of _saram_ (person), _deul_ (plural) and _ui_ (of). Let us see how `o200k_base` splits six forms of two nouns, _saram_ and _gukga_ (nation):
+
+<Run>
+
+```python
+words = {
+    '사람은': 'saram-eun', '사람이': 'saram-i', '사람들이': 'saram-deul-i',
+    '사람들의': 'saram-deul-ui', '국가가': 'gukga-ga', '국가는': 'gukga-neun'
+}
+for word, sound in words.items(): print(f'{sound:>13}: {pieces(" " + word)}')
+```
+
+```text
+    saram-eun: [' 사람', '은']
+      saram-i: [' 사람이']
+ saram-deul-i: [' 사람들이']
+saram-deul-ui: [' 사람', '들의']
+     gukga-ga: [' 국가', '가']
+   gukga-neun: [' 국', '가는']
+```
+
+</Run>
+
+The table shows the same words in Latin letters, with `+` between two morphemes or two tokens:
+
+| Word | Meaning | Morphemes | Tokens |
+|---|---|---|---|
+| 사람은 | person (topic) | saram + eun | saram + eun |
+| 사람이 | person (subject) | saram + i | sarami |
+| 사람들이 | people (subject) | saram + deul + i | saramdeuli |
+| 사람들의 | of people | saram + deul + ui | saram + deului |
+| 국가가 | nation (subject) | gukga + ga | gukga + ga |
+| 국가는 | nation (topic) | gukga + neun | guk + ganeun |
+
+* Only "사람은" and "국가가" are split exactly into their morphemes. "사람이" and "사람들이" are single tokens, which do not show that they contain _saram_.
+* "국가는" is even split in the middle of its stem: neither _guk_ nor _ganeun_ is a morpheme of this word.
+
+The tokenizer of GPT-2 does not find any of these pieces in "국가는":
+
+<Run>
+
+```python
+word = ' 국가는'
+print(len(word.encode()), 'bytes,', len(gpt2.encode(word)), 'tokens')
+print([gpt2.decode([i]) for i in gpt2.encode(word)])
+```
+
+```text
+10 bytes, 10 tokens
+[' ', '�', '�', '�', '�', '�', '�', '�', '�', '�']
+```
+
+</Run>
+
+Each of the three characters takes three bytes, and every byte is a token of its own. One byte of a character cannot be shown alone, so Python prints a � instead, but all tokens together still give back the exact word. Much of the Korean text is split into such small pieces, which is why it needs so many tokens with GPT-2.
+
+Because subwords often do not match the morphemes, many people who worked on these languages were reluctant to use subwords, and preferred tokenizers based on morphological analysis. Experiments on end tasks gave a different picture:
+
+* **Korean:** in translation learned from [about 800,000 sentence pairs](https://aclanthology.org/2020.aacl-main.17/), BPE was better overall than morphemes, because many morphemes were still unknown words. The best results came from combining the two, by splitting words into morphemes first and applying BPE to them.
+* **Turkish:** with language models [pretrained on a large collection of web text](https://arxiv.org/abs/2204.08832), BPE and WordPiece gave the best results, and a morphological tokenizer was only slightly behind.
+
+Tokens that make sense to people are therefore no guarantee of better results. Morphemes can still help BPE, but they need an analyzer for every language. LLMs learn from far more text than either of these studies used, and they rely on learned subwords for all of their languages.
+
 <Quiz hw="hw2" id="Q10">
 
-**Q10** (0.2 pts): Two texts have the same meaning, but one needs three times as many tokens as the other. What are the consequences for someone using an LLM, besides the price?
+**Q10** (0.2 pts): The tokenizer `o200k_base` splits the Korean word "국가는" (_gukga-neun_, nation + topic) into _guk_ + _ganeun_, in the middle of its stem. Why can this still work well for a model, although neither piece has the meaning of the word?
 
 </Quiz>
 
@@ -178,3 +250,5 @@ You never write these tokens yourself when you use the API, which adds them arou
 2. [tiktoken](https://github.com/openai/tiktoken), OpenAI.
 3. [OpenAI Harmony Response Format](https://developers.openai.com/cookbook/articles/openai-harmony), OpenAI documentation.
 4. [Universal Declaration of Human Rights](https://www.ohchr.org/en/human-rights/universal-declaration/universal-declaration-human-rights/about-universal-declaration-human-rights-translation-project), United Nations. The texts are from the [udhr](https://github.com/wooorm/udhr) package.
+5. [An Empirical Study of Tokenization Strategies for Various Korean NLP Tasks](https://aclanthology.org/2020.aacl-main.17/), Park et al., AACL, 2020.
+6. [Impact of Tokenization on Language Models: An Analysis for Turkish](https://arxiv.org/abs/2204.08832), Toraman et al., ACM TALLIP, 22(4), 2023.

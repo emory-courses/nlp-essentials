@@ -9,14 +9,21 @@ Many requests start with the same long text, such as instructions, reference doc
 
 ## Prefix
 
-The example sends three unrelated questions as three separate requests. All of them use the same long `instructions`, which describe Captain Redbeard and his pirate ship [Salty Gull](https://github.com/emory-courses/nlp-essentials/blob/main/dat/pirate_captain.txt) in about 1,070 tokens:
+The example sends three unrelated questions as three separate requests. All of them use the same long `instructions`, which describe Captain Redbeard and his pirate ship [Salty Gull](https://github.com/emory-courses/nlp-essentials/blob/main/dat/pirate_captain.txt) in about 1,070 tokens. The function `read()` loads them from a file:
 
 ```python showLineNumbers
-from openai.types.responses import Response
-
 def read(path: str) -> str:
     with open(path) as fin:
         return fin.read()
+```
+
+* L1: `path` is the path of a text file. The function returns the content of the file as a string.
+* L2-3: `open(path)` [opens the file](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files) at `path` and returns a file object, which `as fin` names `fin`, and `fin.read()` returns the whole content of the file as a string. The `with` statement is a [context manager](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement): it closes the file automatically when the block ends, even if an error occurs.
+
+The function `ask()` sends one question together with the instructions:
+
+```python showLineNumbers
+from openai.types.responses import Response
 
 def ask(client: OpenAI, instructions: str, question: str) -> Response:
     return client.responses.create(
@@ -29,8 +36,7 @@ def ask(client: OpenAI, instructions: str, question: str) -> Response:
 ```
 
 * L1: [`Response`](https://developers.openai.com/api/reference/python/resources/responses) is the class of the object that `client.responses.create()` returns, the `response` of the earlier pages. It is imported here only for the return annotation of `ask()`.
-* L3-5: Return the content of a text file as a string. `open(path)` [opens the file](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files) at `path` and returns a file object, which `as fin` names `fin`, and `fin.read()` returns the whole content of the file as a string. The `with` statement is a [context manager](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement): it closes the file automatically when the block ends, even if an error occurs.
-* L7-14: Send one question with the given instructions, and return the whole response so that its `usage` can be read.
+* L3: `client` is the one created in [LLM API](llm-api), `instructions` is the text that all requests share, and `question` is the question to ask. The function returns the whole response, so that its `usage` can be read.
 
 The run prints the `input_tokens` of each request, followed by its `cached_tokens` and `cache_write_tokens`, in aligned columns:
 

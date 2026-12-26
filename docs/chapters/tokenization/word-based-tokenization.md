@@ -82,6 +82,7 @@ def delimit(word: str) -> list[str]:
     return [token for token in tokens if token]
 ```
 
+* L3: `word` is one of the words that `split()` returns. The function returns its tokens as a list of strings.
 * L4: Start with one empty token.
 * L6: The delimiters are the characters in [`string.punctuation`](https://docs.python.org/3/library/string.html#string.punctuation), a string of 32 punctuation marks and symbols. A delimiter becomes a token of its own, followed by a new empty token for the characters after it. `extend()` adds every item of a list to the end of another list.
 * L7: Any other character is added to the last token.
@@ -140,7 +141,7 @@ Whether a split is correct can depend on the task. If you want to treat all refe
 
 ## Special Cases
 
-To fix these errors, some tokens must be joined again. The function `count_joined()` returns how many tokens at the beginning of a list belong together, and `postprocess()` goes through the tokens of a word and joins that many at a time:
+To fix these errors, some tokens must be joined again. The function `count_joined()` finds out how many tokens at the beginning of a list belong together:
 
 ```python showLineNumbers
 def count_joined(tokens: list[str]) -> int:
@@ -151,7 +152,20 @@ def count_joined(tokens: list[str]) -> int:
         case ['U', '.', 'S', '.', *_]: return 4
         case [m, '&', n, *_] if m.isalpha() and n.isalpha(): return 3
         case _: return 1
+```
 
+* L1: `tokens` is a list of tokens that are not joined yet. The function returns how many of them, from the first one on, form one token.
+* L2: A [`match` statement](https://docs.python.org/3/tutorial/controlflow.html#match-statements) compares the list with the pattern of each `case`, from top to bottom, and uses the first one that fits. In a pattern, `|` means "or", `*_` stands for any remaining tokens, and a name such as `n` stands for any single token. An `if` after the pattern adds a condition.
+* L3: The possessive: an apostrophe and "_s_", also in capital letters.
+* L4: A reference: a number in brackets.
+* L5: A number with a comma, such as "_149,000_".
+* L6: The four pieces of "_U.S._".
+* L7: Letters joined by "_&_", such as "_R&D_".
+* L8: `_` fits anything, so any other token stays on its own.
+
+The function `postprocess()` goes through the tokens of a word, and joins as many of them at a time as `count_joined()` says:
+
+```python showLineNumbers
 def postprocess(tokens: list[str]) -> list[str]:
     i, new_tokens = 0, []
 
@@ -163,14 +177,8 @@ def postprocess(tokens: list[str]) -> list[str]:
     return new_tokens
 ```
 
-* L2: A [`match` statement](https://docs.python.org/3/tutorial/controlflow.html#match-statements) compares the list with the pattern of each `case`, from top to bottom, and uses the first one that fits. In a pattern, `|` means "or", `*_` stands for any remaining tokens, and a name such as `n` stands for any single token. An `if` after the pattern adds a condition.
-* L3: The possessive: an apostrophe and "_s_", also in capital letters.
-* L4: A reference: a number in brackets.
-* L5: A number with a comma, such as "_149,000_".
-* L6: The four pieces of "_U.S._".
-* L7: Letters joined by "_&_", such as "_R&D_".
-* L8: `_` fits anything, so any other token stays on its own.
-* L14-16: Join the next `n` tokens into one, and move `n` positions further.
+* L1: `tokens` is the list that `delimit()` returns for one word. The function returns a new list, in which the tokens that belong together are joined.
+* L5-7: Join the next `n` tokens into one, and move `n` positions further.
 
 <Run>
 
@@ -200,6 +208,7 @@ def tokenize_word(path: str) -> list[str]:
     return [token for word in words for token in postprocess(delimit(word))]
 ```
 
+* L1: `path` is the path of a text file. The function returns the tokens of the whole text as a list of strings.
 * L4: The tokens of all words are collected in one list.
 
 <Run>

@@ -59,3 +59,14 @@ if __name__ == '__main__':
     for language in languages:
         chars, old, new = count_tokens(language)
         print(f'{language:<8} {chars:>6} {old:>6} {new:>6}')
+
+    # Morphologically Rich Languages
+    words = {
+        '사람은': 'saram-eun', '사람이': 'saram-i', '사람들이': 'saram-deul-i',
+        '사람들의': 'saram-deul-ui', '국가가': 'gukga-ga', '국가는': 'gukga-neun'
+    }
+    for word, sound in words.items(): print(f'{sound:>13}: {pieces(" " + word)}')
+
+    word = ' 국가는'
+    print(len(word.encode()), 'bytes,', len(GPT2.encode(word)), 'tokens')
+    print([GPT2.decode([i]) for i in GPT2.encode(word)])

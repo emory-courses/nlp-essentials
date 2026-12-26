@@ -48,14 +48,21 @@ The model answers in the pirate voice that the first message set, and `input_tok
 
 ## History
 
-For each turn, the program adds the user's message to a list, called the **history**, sends the whole history, and adds the model's answer to it. The first message in the history is a long `developer` message that describes Captain Redbeard and his pirate ship [Salty Gull](https://github.com/emory-courses/nlp-essentials/blob/main/dat/pirate_captain.txt), so that the model can chat with you as the captain:
+For each turn, the program adds the user's message to a list, called the **history**, sends the whole history, and adds the model's answer to it. The first message in the history is a long `developer` message that describes Captain Redbeard and his pirate ship [Salty Gull](https://github.com/emory-courses/nlp-essentials/blob/main/dat/pirate_captain.txt), so that the model can chat with you as the captain. The function `developer_message()` creates this message:
 
 ```python showLineNumbers
-from openai.types.responses import Response
-
 def developer_message(path: str = 'dat/pirate_captain.txt') -> dict:
     with open(path) as fin:
         return {'role': 'developer', 'content': fin.read()}
+```
+
+* L1: `path` is the path of the text file with the description. The function returns the message as a dictionary with its `role` and `content`.
+* L2-3: The file is read as in [Prompt Caching](prompt-caching#prefix).
+
+The function `reply()` performs one turn of the conversation:
+
+```python showLineNumbers
+from openai.types.responses import Response
 
 def reply(client: OpenAI, history: list[dict], message: str) -> Response:
     history.append({'role': 'user', 'content': message})
@@ -69,8 +76,8 @@ def reply(client: OpenAI, history: list[dict], message: str) -> Response:
     return response
 ```
 
-* L3-5: Build the `developer` message from a text file, which is read as in [Prompt Caching](prompt-caching#prefix).
-* L7-16: `history: list[dict]` annotates a [list](https://docs.python.org/3/tutorial/datastructures.html#more-on-lists) whose items are dictionaries, and `append()` adds an item at the end of the list. The function changes the caller's `history` in place, so the caller does not need to reassign it.
+* L3: `client` is the one created in [LLM API](llm-api), `history` is the list of all messages so far, and `message` is the new message of the user. The function returns the whole response.
+* L3-12: `history: list[dict]` annotates a [list](https://docs.python.org/3/tutorial/datastructures.html#more-on-lists) whose items are dictionaries, and `append()` adds an item at the end of the list. The function changes the caller's `history` in place, so the caller does not need to reassign it.
 
 <Run>
 

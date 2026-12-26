@@ -9,12 +9,20 @@ A **prompt** is the input given to a model, including any instructions. **Prompt
 
 ## Clear Prompts
 
-Compare two prompts that ask a model to summarize the same text into bullet points:
+The function `ask()` sends a prompt to a model:
 
 ```python showLineNumbers
 def ask(client: OpenAI, prompt: str) -> str:
     return client.responses.create(model='gpt-6-luna', input=prompt).output_text
+```
 
+* L1: `client: OpenAI` and `prompt: str` are [type annotations](https://docs.python.org/3/tutorial/controlflow.html#function-annotations) on the parameters, and `-> str` annotates the value the function returns. They tell the reader what goes in and what comes out, but Python does not enforce them, and [Structured Output](structured-output#pydantic) uses the same idea for the fields of a class.
+* L1: `client` is the one created in [LLM API](llm-api), and `prompt` is the text to send. The function returns the reply of the model.
+* L2: `ask()` sends the prompt as the `input` and returns `output_text`.
+
+Compare two prompts that ask the model to summarize the same text into bullet points, `vague_prompt()` and `clear_prompt()`:
+
+```python showLineNumbers
 def vague_prompt(client: OpenAI, text: str) -> str:
     return ask(client, f'Summarize this text into bullet points: "{text}"')
 
@@ -22,10 +30,9 @@ def clear_prompt(client: OpenAI, text: str) -> str:
     return ask(client, f'Summarize the text below as a bulleted timeline in chronological order, with one bullet per day, starting with the day and at most 10 words long. Keep every fact, add nothing, and reply with the bullet points only.\n\nText: {text}')
 ```
 
-* L1: `client: OpenAI` and `prompt: str` are [type annotations](https://docs.python.org/3/tutorial/controlflow.html#function-annotations) on the parameters, and `-> str` annotates the value the function returns. They tell the reader what goes in and what comes out, but Python does not enforce them, and [Structured Output](structured-output#pydantic) uses the same idea for the fields of a class.
-* L2: `ask()` sends the prompt as the `input` and returns `output_text`.
-* L5: A string that starts with `f` is an [f-string](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals) (formatted string literal). Each `{...}` is replaced by the value of the expression inside it, so `{text}` becomes the text to summarize. The prompt is built from a template, and the same function works for any text.
-* L8: The `f` prefix is needed, otherwise `{text}` is sent as literal text. `\n\n` is a blank line that separates the instruction from the text.
+* L1, L4: `text` is the text to summarize. Both functions return the reply of the model.
+* L2: A string that starts with `f` is an [f-string](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals) (formatted string literal). Each `{...}` is replaced by the value of the expression inside it, so `{text}` becomes the text to summarize. The prompt is built from a template, and the same function works for any text.
+* L5: The `f` prefix is needed, otherwise `{text}` is sent as literal text. `\n\n` is a blank line that separates the instruction from the text.
 
 Run each prompt on the same text:
 
@@ -66,7 +73,7 @@ Run it again and the replies will differ, since the model samples its answer. A 
 
 ## Instructions and Data
 
-When the data is pasted into the prompt, the model has to tell which part is yours and which part is the text to work on. The text may even contain sentences that look like instructions. Put the guidance in `instructions` and mark where the data begins and ends:
+When the data is pasted into the prompt, the model has to tell which part is yours and which part is the text to work on. The text may even contain sentences that look like instructions. Put the guidance in `instructions` and mark where the data begins and ends, as the function `delimited_prompt()` does:
 
 ```python showLineNumbers
 def delimited_prompt(client: OpenAI, text: str) -> str:
@@ -77,6 +84,7 @@ def delimited_prompt(client: OpenAI, text: str) -> str:
     ).output_text
 ```
 
+* L1: `text` is the text to summarize. The function returns the reply of the model.
 * L4: The instructions name the tags and say how to treat what is inside them.
 * L5: The text is the only content of `input`, wrapped in the tags.
 
@@ -111,6 +119,7 @@ def timeline_prompt(client: OpenAI, text: str, shots: str = '') -> str:
     return ask(client, f'Summarize the text inside the <text> tags as a timeline.\n\n{shots}<text>{text}</text>\nTimeline:')
 ```
 
+* L1: `text` is the text to summarize, and `shots` contains the solved examples. The function returns the reply of the model.
 * L1: A parameter with a [default value](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values) is optional: if the caller leaves it out, Python uses the default. `shots` is `''` by default, so `timeline_prompt(client, text)` is a zero-shot prompt, and passing examples makes it few-shot.
 * L2: The question ends at `Timeline:` so that the model's next words are the timeline.
 

@@ -19,6 +19,7 @@ def find_matches(text: str, patterns: list[str]):
     for pattern in patterns: print(f'{pattern:<12} {re.findall(pattern, text)}')
 ```
 
+* L3: `text` is the text to search, and `patterns` is a list of regular expressions. The function prints its results and returns nothing, so it has no `->`.
 * L5: `findall()` goes through the text from left to right, and returns a list of all the strings that match the pattern. Anything that does not match is skipped.
 
 We apply it to short texts made up for this section.
@@ -207,7 +208,7 @@ cat(?!s)     ['cat']
 
 ## Token Differences
 
-To see how a pattern differs from the word-based tokenizer, we need to compare their tokens. The function `diff()` takes two lists of tokens, and returns the types that appear more often in the first list and those that appear more often in the second:
+To see how a pattern differs from the word-based tokenizer, we need to compare their tokens. The function `diff()` finds the types that appear more often in one of two lists than in the other:
 
 ```python showLineNumbers
 from collections import Counter
@@ -217,6 +218,7 @@ def diff(a: list[str], b: list[str]) -> tuple[list[str], list[str]]:
     return list(a - b), list(b - a)
 ```
 
+* L3: `a` and `b` are two lists of tokens. The function returns two lists of types: those that appear more often in `a`, and those that appear more often in `b`.
 * L5: Subtracting one `Counter` from another keeps only the items with a count above zero, so `a - b` has the types that `a` contains more often than `b`.
 
 Let us try a pattern on [emory-wiki.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/emory-wiki.txt), and compare its tokens with those of `tokenize_word()`:
@@ -278,6 +280,7 @@ def tokenize_pattern(text: str) -> list[str]:
 * L3: References such as "_[26]_". The backslashes make the brackets ordinary characters.
 * L4-6: "_149,000_", "_U.S._" and "_R&D_".
 * L7-8: All other words, numbers and punctuation marks.
+* L11: `text` is the text to split. The function returns its tokens as a list of strings.
 
 <Run>
 
