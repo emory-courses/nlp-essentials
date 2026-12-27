@@ -313,7 +313,7 @@ Morphemes solve a problem that word-based and pattern-based tokenization share: 
 
 <Quiz hw="hw2" id="Q5">
 
-**Q5** (0.2 pts): Today's tokenizers learn their tokens from data. When would you still give a tokenizer a lexicon made by people, and why?
+**Q5** (0.2 pts): The tokenizers of LLMs learn their tokens from data. When would you still give a tokenizer a lexicon made by people, and why?
 
 </Quiz>
 

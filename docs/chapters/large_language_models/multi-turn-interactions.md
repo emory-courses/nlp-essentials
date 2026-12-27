@@ -155,7 +155,7 @@ Both give the model guidance, but they differ in what happens after the request:
 
 Use a `developer` message for guidance that applies to the whole conversation, and `instructions` for a single request or for guidance that changes between turns.
 
-This chapter has counted tokens on almost every page, but not explained how a text is split into them. [Tokenization](/chapters/tokenization/overview) begins with the most natural pieces, words, and ends with the tokens of today's LLMs.
+This chapter has counted tokens on almost every page, but not explained how a text is split into them. [Tokenization](/chapters/tokenization/overview) begins with the most natural pieces, words, and ends with the tokens of LLMs.
 
 <Quiz hw="hw1" id="Q14">
 
