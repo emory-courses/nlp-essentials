@@ -126,7 +126,7 @@ A Transformer that is made much larger and [trained in stages](https://arxiv.org
 
 Such a model can be asked to translate, summarize, or answer questions, tasks that used to need separate models. Given tools such as a web search or a code runner, the model can ask to use one, read the result, and continue until the task is done. A model working this way is called an **agent**. In every case, it still produces one token at a time, so what it writes is likely but not always true.
 
-Today's LLMs share these foundations, but they differ in what they can do, what they cost, and whether you can run them yourself. [LLM Comparisons](llm-comparisons) looks at how to choose among them.
+LLMs share these foundations, but they differ in what they can do, what they cost, and whether you can run them yourself. [LLM Comparisons](llm-comparisons) looks at how to choose among them.
 
 ## References
 

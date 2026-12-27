@@ -6,6 +6,10 @@ title: Greedy and Beam Search
 
 **Search** strategies look for a sequence with a high probability. They always produce the same output for the same input.
 
+:::info
+All examples in this chapter use the bigram model from [N-gram Models](/chapters/language_models/n-gram-models), estimated from [dat/chronicles_of_narnia.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/chronicles_of_narnia.txt), without smoothing. The source is [decoding_strategies.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/decoding_strategies.py).
+:::
+
 ## Greedy Search
 
 **Greedy search** takes the most probable next word at every step:

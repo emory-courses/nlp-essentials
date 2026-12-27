@@ -6,7 +6,7 @@ status: done
 
 # Getting Started
 
-Working in NLP means writing code, running it, and sharing results that others can reproduce. A common setup lets everyone in the course run the same programs and get comparable results.
+Working in NLP means writing code, running it, and sharing results that others can reproduce. A common setup makes this possible: the same program runs on every computer, so people can check, compare and build on each other's work.
 
 * [Syllabus](syllabus)
 * [Schedule](schedule)

@@ -6,7 +6,7 @@ sidebar_label: Overview
 
 # Tokenization
 
-Before a language model can do anything with a text, the text must be split into tokens, and every later step depends on how this is done. The tokens determine what a model sees of a word or a number, how well it handles different languages, and how much each request costs. Many surprising mistakes of large language models start here, before the model has computed anything.
+**Tokenization** is the step that divides a text into tokens, the units that a computer works with. It comes at the start of most systems that process human language, and every later step builds on its result. LLMs read and write text only as tokens, so tokenization determines what they see of a word or a number, and how much text they can take in at once.
 
 * [Word-based Tokenization](word-based-tokenization)
 * [Pattern-based Tokenization](pattern-based-tokenization)

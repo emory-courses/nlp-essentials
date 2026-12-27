@@ -1,11 +1,12 @@
 ---
 title: "Language Models: Overview"
+status: done
 sidebar_label: Overview
 ---
 
 # Language Models
 
-Every large language model does one thing at a time: it estimates how likely each token is to come next. The oldest way to do this is to count which words follow each other, and it is simple enough to check every step by hand. It also shows what a good estimate needs, how to measure whether one model is better than another, and why counting alone was not enough.
+A **language model** captures how a language is used, so that it can tell a likely text from an unlikely one. It gives computers a sense of what sounds natural, without anyone having to write down the rules of the language. LLMs are built on the same idea: they are trained mainly to predict the next token given its context, and this single objective is behind much of what they can do.
 
 * [N-gram Models](n-gram-models)
 * [Sequence Probability](sequence-probability)
