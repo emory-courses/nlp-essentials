@@ -150,7 +150,7 @@ never seen after "said": 0.8426
 </Run>
 
 * The probabilities sum to 1, as they must.
-* "_said_" appears about 1,900 times in the books, and is followed by only 92 different words. Laplace smoothing adds a count for each of the 10,746 words of the vocabulary, so the added counts are far more than the real ones, and 84% of the probability goes to pairs that were never seen. This is far too much: in Tik-Tok of Oz, only 43% of the words after "_said_" had never followed it in the training books.
+* "_said_" appears about 1,900 times in the books, and is followed by only 92 different words. Laplace smoothing adds a count for each of the 10,746 words of the vocabulary, so the added counts are far more than the real ones, and 84% of the probability goes to pairs that were never seen. This is far too much: in Tik-Tok of Oz, only 43% of the words after "_said_" (144 of 336) had never followed it in the training books.
 
 <Quiz hw="hw3" id="Q7">
 

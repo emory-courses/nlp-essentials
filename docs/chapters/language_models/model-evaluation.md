@@ -99,7 +99,7 @@ bigram, weight 0.9       39         215
 * On the training set, the perplexity keeps falling as the bigrams get more weight, so we would choose 0.9. The pairs of the training set are exactly the ones that the model counted, so these numbers do not show how it does on a new text.
 * On the development set, which the models have never seen, 0.7 is best. Too much weight on the unigrams wastes the context, and too much on the bigrams leaves too little for unseen pairs.
 
-[Smoothing](smoothing#smoothed-bigrams) showed that Laplace smoothing moves too much probability to unseen pairs, but the result is still surprising: the bigram model with Laplace smoothing is the worst of all, although it knows the previous word and the unigram model does not. The probabilities of three pairs show why:
+[Smoothing](smoothing#smoothed-bigrams) showed that Laplace smoothing moves too much probability to unseen pairs, but one result is still surprising: with it, the bigram model is the worst of all, although it knows the previous word and the unigram model does not. The probabilities of three pairs show why:
 
 <Run>
 

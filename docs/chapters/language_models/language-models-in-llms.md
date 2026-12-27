@@ -100,7 +100,7 @@ def loss(prob: float) -> float:
 
 * L1: `prob` is the probability that a model gave to the token that really came next. The function returns the loss, which is 0 for a probability of 1 and grows as the probability falls.
 
-In the first Oz book, the Tin Woodman does raise his axe. The bigram model was trained on this very sentence, but its loss for this word is still much higher than that of GPT-6 Luna:
+In the first Oz book, the Tin Woodman does raise his axe. This is the loss of both models for this word:
 
 <Run>
 
@@ -116,7 +116,9 @@ GPT-6 Luna: probability 0.930, loss 0.07
 
 </Run>
 
-This is the self-information of [Entropy and Perplexity](entropy-and-perplexity), with the natural logarithm instead of base 2. The average loss over a text is therefore the cross-entropy, and $e^\text{loss}$ is the perplexity. When a report says that the loss of an LLM fell from 3 to 2 during training, its perplexity fell from about 20 to about 7. Counting has the same goal, because it is [maximum likelihood estimation](sequence-probability#markov-assumption): it finds the probabilities with the lowest loss that a table of pairs can have on the training text.
+The loss of the bigram model is much higher, although it was trained on this very sentence.
+
+The loss is the self-information of [Entropy and Perplexity](entropy-and-perplexity), with the natural logarithm instead of base 2. The average loss over a text is therefore the cross-entropy, and $e^\text{loss}$ is the perplexity. When a report says that the loss of an LLM fell from 3 to 2 during training, its perplexity fell from about 20 to about 7. Counting has the same goal, because it is [maximum likelihood estimation](sequence-probability#markov-assumption): it finds the probabilities with the lowest loss that a table of pairs can have on the training text.
 
 <Quiz hw="hw3" id="Q13">
 
