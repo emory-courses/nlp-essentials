@@ -25,32 +25,26 @@ Once you complete the [course setup](course-setup):
    python -m pip install --upgrade pip
    ```
 
-3. Install [setuptools](https://pypi.org/project/setuptools/), version 80 or earlier, because the ELIT Tokenizer needs its `pkg_resources` module, which newer versions removed:
+3. Install [tiktoken](https://github.com/openai/tiktoken), a package by OpenAI with the tokenizers of the GPT models:
 
    ```bash
-   pip install "setuptools<81"
+   pip install tiktoken
    ```
 
-4. Install the [ELIT Tokenizer](https://github.com/emorynlp/elit-tokenizer):
-
-   ```bash
-   pip install elit_tokenizer
-   ```
-
-5. You will know the installation is successful when you see "_Successfully installed ..._" messages for each package in the terminal output.
+4. You will know the installation is successful when you see a "_Successfully installed ..._" message in the terminal output.
 
 ### Test Program
 
-Your copy of the course repository already contains a partial test program, [assignments/hw0/main.py](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw0/main.py). It defines a short text and imports the ELIT Tokenizer you just installed, but it does not tokenize anything yet.
+Your copy of the course repository already contains a partial test program, [assignments/hw0/main.py](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw0/main.py). It defines a short text and imports the package you just installed, but it does not tokenize anything yet.
 
 1. Open assignments/hw0/main.py in VS Code.
 2. Copy the following code and paste it in place of the `# TODO` line, keeping the same indentation:
 
    ```python showLineNumbers
-   tokenizer = EnglishTokenizer()
-   sentence = tokenizer.decode(text)
-   print(sentence.tokens)
-   print(sentence.offsets)
+   tokenizer = tiktoken.get_encoding('o200k_base')
+   ids = tokenizer.encode(text)
+   print(ids)
+   print([tokenizer.decode([i]) for i in ids])
    ```
 
 3. Save the file and run the program:
@@ -61,7 +55,7 @@ Your copy of the course repository already contains a partial test program, [ass
 The second way works for every program in the src and assignments directories. Run it from the project directory with `-m`, and write its path with periods instead of slashes and without `.py`. The *Run Python File* button does not work for programs that import code from the src directory, because Python cannot find it.
 
 :::tip
-You may see a `UserWarning` about `pkg_resources` above the output. It is harmless; the program prints two more lines below it, the tokens and their offsets.
+The first run needs an internet connection, because it downloads the tokenizer. The program prints two lines: a list of numbers, called token IDs, and the pieces of the text that they stand for. [Tokenization](/chapters/tokenization/overview) explains both.
 :::
 
 ### Quiz
@@ -70,7 +64,7 @@ Answer the question in the box below it on your local course site. What you past
 
 <Quiz hw="hw0" id="Q1">
 
-**Q1**: Paste the two lines (the tokens and the offsets, not the warning) that the program printed in the terminal.
+**Q1**: Paste the two lines (the token IDs and the tokens) that the program printed in the terminal.
 
 </Quiz>
 
@@ -109,5 +103,5 @@ Once your homework is graded, your results are added to your GitHub repository a
   * assignments/hw0/quiz.json is created, committed and pushed to GitHub.
   * .venv/, .env, .site/, and \_\_pycache\_\_/ are not committed.
 * **Test Program Output** (0.4 points):
+  * The token IDs line is correct, pasted as printed in the Q1 answer.
   * The tokens line is correct, pasted as printed in the Q1 answer.
-  * The offsets line is correct, pasted as printed in the Q1 answer.

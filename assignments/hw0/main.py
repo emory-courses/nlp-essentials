@@ -14,7 +14,7 @@
 # limitations under the License.
 # ========================================================================
 
-from elit_tokenizer import EnglishTokenizer
+import tiktoken
 
 __author__ = 'Jinho D. Choi'
 

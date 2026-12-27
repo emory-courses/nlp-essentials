@@ -9,13 +9,7 @@ An LLM never sees the text that you send. A tokenizer first turns it into a list
 
 ## GPT Tokenizer
 
-OpenAI publishes its tokenizers in the [tiktoken](https://github.com/openai/tiktoken) package. Install it in the terminal of VS Code:
-
-```bash
-pip install tiktoken
-```
-
-The tokenizer is called `o200k_base`, after its vocabulary of about 200,000 tokens. The function `pieces()` shows how it splits a text:
+OpenAI publishes its tokenizers in the [tiktoken](https://github.com/openai/tiktoken) package, which you installed in [Homework 0](../getting_started/homework#package-installation). The tokenizer is called `o200k_base`, after its vocabulary of about 200,000 tokens. The function `pieces()` shows how it splits a text:
 
 ```python showLineNumbers
 import tiktoken
@@ -26,7 +20,7 @@ def pieces(text: str) -> list[str]:
     return [tokenizer.decode([i]) for i in tokenizer.encode(text)]
 ```
 
-* L3: Load the tokenizer. The first time, it is downloaded from the internet.
+* L3: Load the tokenizer.
 * L5: `text` is the text to tokenize. The function returns the text of each token as a list of strings.
 * L6: `encode()` returns a list of integers, and `decode()` turns such a list back into text. Decoding one integer at a time shows the text of each token.
 
@@ -84,7 +78,7 @@ article, o200k_base:  432 tokens
 
 </Run>
 
-* The method is the same, but with a vocabulary of about 200,000 tokens, common words are no longer split, and the article needs less than half as many tokens.
+* The method is the same, but with a vocabulary of about 200,000 tokens, common words are no longer split, and the article is split into less than half as many tokens.
 * "_Emory_" is the exception. It is one token for our tokenizer, which was trained on an article about Emory, but two for `o200k_base`. What becomes a token depends on the training text.
 
 A token ID does not show what is inside the token, and the same word can have different tokens:

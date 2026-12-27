@@ -43,7 +43,7 @@ If an announcement does not say something, such as a last day to register, the f
 
 ### Getting Started
 
-1. Get the latest course files, as described in [Course Updates](/chapters/getting_started/course-updates). In assignments/hw1/, you should see main.py (the program) and report.md (the questions to answer). The announcements are in dat/event_series/: 15 to test on and 6 to use as examples, all with their correct records.
+1. Get the latest course files, as described in [Course Updates](/chapters/getting_started/course-updates). In [assignments/hw1/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw1), you should see [main.py](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw1/main.py) (the program) and [report.md](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw1/report.md) (the questions to answer). The announcements are in [dat/event_series/](https://github.com/emory-courses/nlp-essentials/tree/main/dat/event_series): 15 to test on and 6 to use as examples, all with their correct records.
 2. On the OpenAI platform, [create a project](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform) for this homework and an API key in it, and put the key in your .env file. Use this key only for this homework, so that you can see its cost in Task 6.
 3. In the settings of the project, set a [monthly spend limit](https://developers.openai.com/api/docs/guides/spend-limits) of \$2 and turn on the hard limit.
 

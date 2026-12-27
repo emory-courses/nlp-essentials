@@ -414,12 +414,12 @@ morphemes:  436 tokens, 186 types
 
 </Run>
 
-* BPE needs more than twice as many tokens, because with only 100 merges, most words are still split into several short pieces. It has fewer types only because the vocabulary is still small: the article has 70 different characters, so 100 merges give at most 170 types.
+* BPE gives more than twice as many tokens, because with only 100 merges, most words are still split into several short pieces. It has fewer types only because the vocabulary is still small: the article has 70 different characters, so 100 merges give at most 170 types.
 * The lexica are customized for this article, and the merges are learned from it, so these numbers do not show how well either method works on other texts.
 
 What a machine finds is different from what a linguist would find, and people cannot easily interpret it. Still, it works well for machines: [learned subwords](https://aclanthology.org/P16-1162/) translated rare words more accurately than word-based methods, and LLMs today rely on learned pieces instead of lexica written by hand. This is a common trade-off in natural language processing: the representation that works best for a machine is often not the one that people can interpret.
 
-With more merges, the pieces become longer, and a text needs fewer tokens. [Tokenization in LLMs](tokenization-in-llms) looks at a tokenizer with a vocabulary of about 200,000 tokens, and at what its pieces mean for the use of a model.
+With more merges, the pieces become longer, and a text is split into fewer tokens. [Tokenization in LLMs](tokenization-in-llms) looks at a tokenizer with a vocabulary of about 200,000 tokens, and at what its pieces mean for the use of a model.
 
 ## References
 
