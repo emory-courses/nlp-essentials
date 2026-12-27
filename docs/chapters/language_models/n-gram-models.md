@@ -1,5 +1,6 @@
 ---
 title: N-gram Models
+status: done
 ---
 
 # N-gram Models
@@ -8,7 +9,7 @@ A **language model** assigns a probability to every word that could come next in
 
 ## Training Text
 
-A model learns from a **training text**. Ours is the first six books of the Oz series by L. Frank Baum, in [dat/oz/](https://github.com/emory-courses/nlp-essentials/tree/main/dat/oz), which begin with [The Wonderful Wizard of Oz](https://en.wikipedia.org/wiki/The_Wonderful_Wizard_of_Oz). A seventh file, [Tik-Tok of Oz](https://en.wikipedia.org/wiki/Tik-Tok_of_Oz), is kept apart to test our models. The function `read_paragraphs()` reads the books and splits them into words:
+A model learns from a **training text**. Ours is the first six books of the Oz series by L. Frank Baum, in [dat/oz/](https://github.com/emory-courses/nlp-essentials/tree/main/dat/oz), which begin with [The Wonderful Wizard of Oz](https://en.wikipedia.org/wiki/The_Wonderful_Wizard_of_Oz). The seventh file, [Tik-Tok of Oz](https://en.wikipedia.org/wiki/Tik-Tok_of_Oz), is the eighth book of the series, and is kept apart to test our models. The function `read_paragraphs()` reads the books and splits them into words:
 
 ```python showLineNumbers
 from pathlib import Path
@@ -43,7 +44,7 @@ paragraphs: 8499
 
 </Run>
 
-Punctuation marks are words too in this chapter, because a model that writes text must also decide where to put them.
+Punctuation marks and the parts of contractions, such as "_n't_", are words too in this chapter, because a model that writes text must produce them as well.
 
 ## Unigram Models
 
@@ -90,7 +91,7 @@ def top(probs: Unigram, n: int) -> list[tuple[str, float]]:
 * L1: `probs` has words and their probabilities, and `n` is how many to return. The function returns pairs of a word and its probability, starting with the most probable word.
 * L2: A [`lambda`](https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions) is a small function without a name. This one takes an `item`, a pair of a word and its probability, and returns the probability, by which the pairs are sorted.
 
-The run prints the five most probable words, then the most probable words that appear only with a capital letter:
+The first run prints the five most probable words, and the second one the most probable words that appear only with a capital letter:
 
 <Run>
 
@@ -100,11 +101,11 @@ for word, prob in top(unigrams, 5): print(f'{word:>4} {prob:.4f}')
 ```
 
 ```text
-   , 0.0564
- the 0.0527
-   " 0.0511
-   . 0.0412
- and 0.0299
+   , 0.0568
+ the 0.0531
+   " 0.0514
+   . 0.0415
+ and 0.0301
 ```
 
 </Run>
@@ -117,7 +118,7 @@ for word, prob in top(names, 8): print(f'{word:>8} {prob:.4f}')
 ```
 
 ```text
- Dorothy 0.0053
+ Dorothy 0.0054
       Oz 0.0020
     Ozma 0.0017
  Billina 0.0008
@@ -129,7 +130,7 @@ for word, prob in top(names, 8): print(f'{word:>8} {prob:.4f}')
 
 </Run>
 
-The first list would look similar for almost any English book, while the second one could only come from these books. A unigram model captures what a text is about, but it always predicts the same next word, a comma, whatever comes before it.
+The words of the first list are common in most English stories, while those of the second one clearly point to these books. A unigram model captures what a text is about, but it always predicts the same next word, a comma, whatever comes before it.
 
 <Quiz hw="hw3" id="Q1">
 
@@ -182,19 +183,38 @@ def bigram_estimation(paragraphs: list[list[str]]) -> Bigram:
 ```python
 bigrams = bigram_estimation(training)
 for prev in ['said', 'the', 'Emerald']:
-    print(f'{prev}:', ', '.join(f'{curr} {prob:.3f}' for curr, prob in top(bigrams[prev], 6)))
+    print(f'after "{prev}":')
+    for curr, prob in top(bigrams[prev], 6): print(f'{curr:>9} {prob:.3f}')
+    print()
 ```
 
 ```text
-said: the 0.365, Dorothy 0.131, , 0.071, : 0.055, to 0.046, he 0.044
-the: Scarecrow 0.038, Tin 0.022, Wizard 0.021, little 0.018, King 0.016, Emerald 0.014
-Emerald: City 0.996, , 0.004
+after "said":
+      the 0.365
+  Dorothy 0.131
+        , 0.071
+        : 0.055
+       to 0.046
+       he 0.044
+
+after "the":
+Scarecrow 0.038
+      Tin 0.022
+   Wizard 0.021
+   little 0.018
+     King 0.016
+  Emerald 0.014
+
+after "Emerald":
+     City 0.996
+        , 0.004
+
 ```
 
 </Run>
 
 * One word of context changes the predictions completely. "_Dorothy_" has a probability of 0.005 in the unigram model, but 0.131 after "_said_".
-* The model has learned some grammar without any rules: a noun or an adjective comes after "_the_", and a speaker after "_said_".
+* The model has learned some grammar without any rules: mostly nouns and adjectives come after "_the_", and often a speaker after "_said_".
 * After "_Emerald_", the model is almost certain. After "_the_", many words are possible, and none of them is likely.
 
 <Quiz hw="hw3" id="Q2">
@@ -230,9 +250,9 @@ for n in range(1, 6):
 ```text
 1-grams:   5% unseen
 2-grams:  30% unseen
-3-grams:  65% unseen
+3-grams:  66% unseen
 4-grams:  87% unseen
-5-grams:  95% unseen
+5-grams:  96% unseen
 ```
 
 </Run>

@@ -46,6 +46,15 @@ def tokenize_pattern(text: str) -> list[str]:
     return re.findall(WORD_PATTERN, text)
 
 
+# Contractions
+WORD_PATTERN = '|'.join([
+    r"\w+(?=n't\b)",
+    r"n't\b",
+    r"'(?:[dm]|ll|re|ve)\b",
+    WORD_PATTERN
+])
+
+
 if __name__ == '__main__':
     # Regular Expressions
     find_matches('5 cats, 65 dogs', [r'cat', r'[sdmt]', r'[^sdmt]', r'\d', r'\w', r'\s', r'\W', r'[^\w\s]'])
@@ -56,7 +65,7 @@ if __name__ == '__main__':
     find_matches("it's, wasn't, we'll", [r"'[st]|ll", r"'(?:[st]|ll)", r"'([st]|ll)"])
     find_matches('haha, ha', [r'ha+', r'(?:ha)+'])
     find_matches('this is', [r'is', r'\bis\b'])
-    find_matches('cats, cat', [r'cat', r'cat(?!s)'])
+    find_matches('cats, cat', [r'cat', r'cat(?=s)', r'cat(?!s)', r'cats'])
 
     # Words and Punctuation Marks
     with open('dat/emory-wiki.txt') as fin:
@@ -77,3 +86,7 @@ if __name__ == '__main__':
     print('more in pattern:', more_pattern)
     print('more in word:', more_word)
     print('same order:', pattern_tokens == word_tokens)
+
+    # Contractions
+    print(tokenize_pattern("I'm sure they'll say it's late, but we don't mind and won't leave."))
+    print('article unchanged:', tokenize_pattern(text) == word_tokens)

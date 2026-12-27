@@ -45,7 +45,7 @@ chunk_patterns = [
 ]
 ```
 
-* L4: The end of a contraction, such as "_'t_" or "_'ll_".
+* L4: The end of a contraction, such as "_'t_" or "_'ll_". Unlike `tokenize_pattern()`, this pattern splits "_don't_" into "_don_" and "_'t_", because it always cuts at the apostrophe.
 * L5: Letters, with an optional space before them. `[^\W\d_]` means "not a non-word character, not a digit, and not an underscore", which leaves only letters.
 * L6: Digits, with an optional space before them.
 * L7: All other characters except whitespace, such as punctuation marks, with an optional space before them.

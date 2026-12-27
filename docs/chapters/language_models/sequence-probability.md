@@ -166,13 +166,13 @@ P(at | looked) = 0.3294
 P(him | at) = 0.0300
 P(wonderingly | him) = 0.0012
 P(. | wonderingly) = 0.5000
-1549 of 1606 paragraphs have probability 0
+1550 of 1606 paragraphs have probability 0
 ```
 
 </Run>
 
 * The sentence is from Tik-Tok of Oz, and the model knows all of its words. In the training books, however, "_Polychrome_" is never followed by "_looked_", so this single pair makes the whole product 0.
-* The same happens in 96% of the paragraphs of the new book. The model cannot say which of them is more likely than another.
+* The same happens in 97% of the paragraphs of the new book. The model cannot say which of them is more likely than another.
 
 A pair that was never seen is not impossible. [Smoothing](smoothing) gives such pairs a small probability of their own.
 

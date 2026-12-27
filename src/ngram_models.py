@@ -45,6 +45,10 @@ def unigram_estimation(paragraphs: list[list[str]]) -> Unigram:
     return {word: count / total for word, count in counts.items()}
 
 
+def top(probs: Unigram, n: int) -> list[tuple[str, float]]:
+    return sorted(probs.items(), key=lambda item: item[1], reverse=True)[:n]
+
+
 def bigram_count(paragraphs: list[list[str]]) -> dict[str, Counter[str]]:
     counts = defaultdict(Counter)
     for words in paragraphs:
@@ -61,15 +65,12 @@ def bigram_estimation(paragraphs: list[list[str]]) -> Bigram:
     return bigrams
 
 
-def top(probs: Unigram, n: int) -> list[tuple[str, float]]:
-    return sorted(probs.items(), key=lambda item: item[1], reverse=True)[:n]
-
-
 def get_ngrams(paragraphs: list[list[str]], n: int) -> list[tuple[str, ...]]:
     return [tuple(words[i:i + n]) for words in paragraphs for i in range(len(words) - n + 1)]
 
 
 if __name__ == '__main__':
+    # Training Text
     training = read_paragraphs(BOOKS[:6])
     print('paragraphs:', len(training))
     print(training[600])
@@ -83,7 +84,9 @@ if __name__ == '__main__':
     # Bigram Models
     bigrams = bigram_estimation(training)
     for prev in ['said', 'the', 'Emerald']:
-        print(f'{prev}:', ', '.join(f'{curr} {prob:.3f}' for curr, prob in top(bigrams[prev], 6)))
+        print(f'after "{prev}":')
+        for curr, prob in top(bigrams[prev], 6): print(f'{curr:>9} {prob:.3f}')
+        print()
 
     # Longer Contexts
     test = read_paragraphs(BOOKS[6:])

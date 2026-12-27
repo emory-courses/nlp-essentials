@@ -162,9 +162,9 @@ for name, model in models.items(): print(f'{name:<20} {perplexity(model, trainin
 
 ```text
                      training  test
-unigram, Laplace          488   664
-bigram, Laplace           656  1157
-bigram, interpolated       63   239
+unigram, Laplace          488   665
+bigram, Laplace           671  1188
+bigram, interpolated       64   245
 ```
 
 </Run>
@@ -195,11 +195,11 @@ for weight in [0.1, 0.3, 0.5, 0.7, 0.9]:
 ```
 
 ```text
-weight 0.1: 319
-weight 0.3: 223
-weight 0.5: 190
-weight 0.7: 181
-weight 0.9: 207
+weight 0.1: 326
+weight 0.3: 229
+weight 0.5: 196
+weight 0.7: 188
+weight 0.9: 215
 ```
 
 </Run>
@@ -214,14 +214,14 @@ print(f'test, weight 0.7: {perplexity(final, test):.0f}')
 ```
 
 ```text
-test, weight 0.7: 231
+test, weight 0.7: 237
 ```
 
 </Run>
 
-The perplexity falls from 239 to 231. This way of working, with one text to train, one to choose the settings, and one to test, is the same for every model in this book.
+The perplexity falls from 245 to 237. This way of working, with one text to train, one to choose the settings, and one to test, is the same for every model in this book.
 
-Our best model still chooses as if among 231 words each time, because it sees only one word of context. [Language Models in LLMs](language-models-in-llms) looks at a model that sees the whole text before the next word.
+Our best model still chooses as if among 237 words each time, because it sees only one word of context. [Language Models in LLMs](language-models-in-llms) looks at a model that sees the whole text before the next word.
 
 ## References
 

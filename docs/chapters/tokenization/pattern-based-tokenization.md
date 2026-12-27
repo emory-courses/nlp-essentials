@@ -189,7 +189,7 @@ Some parts check a position in the text, but do not add any character to the mat
 
 ```python
 find_matches('this is', [r'is', r'\bis\b'])
-find_matches('cats, cat', [r'cat', r'cat(?!s)'])
+find_matches('cats, cat', [r'cat', r'cat(?=s)', r'cat(?!s)', r'cats'])
 ```
 
 ```text
@@ -198,13 +198,20 @@ is           ['is', 'is']
 \bis\b       ['is']
 text: cats, cat
 cat          ['cat', 'cat']
+cat(?=s)     ['cat']
 cat(?!s)     ['cat']
+cats         ['cats']
 ```
 
 </Run>
 
 * `\b` is the edge of a word. `\bis\b` finds only the word "_is_", and not the "_is_" in "_this_".
+* `(?= )` is a **positive lookahead**: what is inside it must come next, but it is not a part of the match. `cat(?=s)` finds only the "_cat_" in "_cats_", without the "_s_" that `cats` includes.
 * `(?! )` is a **negative lookahead**: what is inside it must not come next. `cat(?!s)` finds only the "_cat_" that is not followed by an "_s_".
+
+:::info
+Regular expressions can also find and change information in a text. For example, `re.search()` returns the first match with its position (a [match object](https://docs.python.org/3/library/re.html#match-objects)), and `re.sub()` replaces every match with another string. The Python documentation describes the [full syntax](https://docs.python.org/3/library/re.html#regular-expression-syntax), and [regex101](https://regex101.com) lets you try a pattern and explains each part of it.
+:::
 
 ## Words and Punctuation Marks
 
@@ -313,11 +320,42 @@ same order: True
 
 There is no difference left: `tokenize_pattern()` gives exactly the same 363 tokens as `tokenize_word()`, in the same order. Seven short parts replace the 21 lines of `delimit()`, `count_joined()` and `postprocess()`.
 
-Regular expressions are also used to find and change information in a text. For example, `re.search()` returns the first match with its position (a [match object](https://docs.python.org/3/library/re.html#match-objects)), and `re.sub()` replaces every match with another string.
+## Contractions
 
-:::info
-The Python documentation describes the [full syntax](https://docs.python.org/3/library/re.html#regular-expression-syntax), and [regex101](https://regex101.com) lets you try a pattern and explains each part of it.
-:::
+A **contraction** is a short form of two words, such as "_I'm_" for "_I am_" or "_don't_" for "_do not_". The article has none, but they are common in conversations and stories. We split them into their two words, as in the [Penn Treebank](https://aclanthology.org/J93-2004/), a collection of texts whose tokens many NLP tools have followed. The "_do_" in "_don't_" is then the same token as any other "_do_". This takes three more parts, placed before the ones that we have:
+
+```python showLineNumbers
+word_pattern = '|'.join([
+    r"\w+(?=n't\b)",
+    r"n't\b",
+    r"'(?:[dm]|ll|re|ve)\b",
+    word_pattern
+])
+```
+
+* L2: The word before "_n't_", such as "_do_" in "_don't_". `\w+` alone would also take the "_n_", but the lookahead makes it stop before "_n't_".
+* L3: The "_n't_" itself, which is left after L2.
+* L4: The endings "_'d_", "_'m_", "_'ll_", "_'re_" and "_'ve_". The ending "_'s_" is already covered by the part for the possessive.
+* L5: All parts from before. `tokenize_pattern()` needs no change, because it uses the new value of `word_pattern`.
+
+We apply it to a sentence made up for this section, and to the article again:
+
+<Run>
+
+```python
+print(tokenize_pattern("I'm sure they'll say it's late, but we don't mind and won't leave."))
+print('article unchanged:', tokenize_pattern(text) == word_tokens)
+```
+
+```text
+['I', "'m", 'sure', 'they', "'ll", 'say', 'it', "'s", 'late', ',', 'but', 'we', 'do', "n't", 'mind', 'and', 'wo', "n't", 'leave', '.']
+article unchanged: True
+```
+
+</Run>
+
+* The first part of a contraction is not always a word of its own: "_won't_" becomes "_wo_" and "_n't_", although it means "_will not_". A pattern can only cut a text into pieces, not change its letters.
+* The "_'s_" in "_it's_" means "_is_", while the one in "_Department's_" is a possessive. Both give the same token, because the pattern sees only the letters.
 
 A pattern describes only what a word looks like, so "_center_" and "_centers_" are still two unrelated tokens, although they are forms of the same word. [Morpheme-based Tokenization](morpheme-based-tokenization) looks inside words to connect them.
 
@@ -334,3 +372,4 @@ A pattern describes only what a word looks like, so "_center_" and "_centers_" a
 3. [Regular Expression HOWTO](https://docs.python.org/3/howto/regex.html), Python documentation.
 4. [Match objects](https://docs.python.org/3/library/re.html#match-objects), Python documentation.
 5. [Modules](https://docs.python.org/3/tutorial/modules.html), Python documentation.
+6. [Building a Large Annotated Corpus of English: The Penn Treebank](https://aclanthology.org/J93-2004/), Marcus et al., Computational Linguistics, 19(2), 1993.

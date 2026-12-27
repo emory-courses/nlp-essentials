@@ -54,9 +54,9 @@ for word in ['Dorothy', 'Polychrome', 'wonderingly', 'Quox']:
 ```
 
 ```text
-    Dorothy 0.0053406 -> 0.0051700
- Polychrome 0.0001529 -> 0.0001510
-wonderingly 0.0000499 -> 0.0000513
+    Dorothy 0.0053783 -> 0.0052056
+ Polychrome 0.0001540 -> 0.0001520
+wonderingly 0.0000503 -> 0.0000517
        Quox 0.0000000 -> 0.0000030
 ```
 
@@ -119,8 +119,8 @@ for prev, curr in pairs:
 ```
 
 ```text
-P(the | said): 0.36512 -> 0.05481
-P(Dorothy | said): 0.13119 -> 0.01974
+P(the | said): 0.36512 -> 0.05489
+P(Dorothy | said): 0.13119 -> 0.01977
 P(looked | Polychrome): 0.00000 -> 0.00009
 P(looked | Quox): 0.00000 -> 0.00009
 ```
@@ -145,7 +145,7 @@ seen after "said": 16%, never seen: 84%
 </Run>
 
 * The probabilities sum to 1, as they must.
-* "_said_" appears about 1,900 times in the books, and is followed by only 92 different words. Laplace smoothing adds a count for each of the 10,764 words of the vocabulary, so the added counts are far more than the real ones, and 84% of the probability goes to pairs that were never seen.
+* "_said_" appears about 1,900 times in the books, and is followed by only 92 different words. Laplace smoothing adds a count for each of the 10,746 words of the vocabulary, so the added counts are far more than the real ones, and 84% of the probability goes to pairs that were never seen.
 
 <Quiz hw="hw3" id="Q7">
 
@@ -181,10 +181,10 @@ for prev, curr in pairs:
 ```
 
 ```text
-P(the | said): 0.20805
-P(Dorothy | said): 0.06818
+P(the | said): 0.20823
+P(Dorothy | said): 0.06820
 P(looked | Polychrome): 0.00039
-P(looked | Quox): 0.00077
+P(looked | Quox): 0.00078
 ```
 
 </Run>
@@ -199,7 +199,7 @@ for curr in ['at', 'carpet']:
 ```
 
 ```text
-P(at | Polychrome): Laplace 0.00009, interpolation 0.00202
+P(at | Polychrome): Laplace 0.00009, interpolation 0.00203
 P(carpet | Polychrome): Laplace 0.00009, interpolation 0.00003
 ```
 
