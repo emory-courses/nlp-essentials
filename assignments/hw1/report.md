@@ -10,13 +10,13 @@ Choose a field that should be empty. What did the model write there with `all_re
 
 ## Task 2: Prompting
 
-Give one error that your clear prompt fixed and one that is still there with the examples. Why did better instructions not fix the second one?
+Give one wrong value that `clear_prompt` fixed and one that `examples` still gets wrong. Why did your instructions and the solved examples not fix the second one?
 
 **Answer:**
 
 ## Task 3: Reasoning
 
-Which fields did reasoning improve the most? Why those, and not the location or the start time?
+Which fields does `reasoning` get right more often than `examples`? Why does reasoning help with those fields, but not with the location or the start time?
 
 **Answer:**
 
@@ -29,16 +29,5 @@ Compare the cached tokens and the cost of `reasoning` and `announcement_first`. 
 ## Task 5: Model Choice
 
 Suppose that it costs $0.50 to fix a wrong record by hand. Would you use Luna or Terra, with or without reasoning, for 1,000 announcements? Support your choice with the cost of the model and of the corrections.
-
-**Answer:**
-
-## Task 6: Cost
-
-| Model | Calculated by your program | Charged by OpenAI |
-|---|---:|---:|
-| gpt-6-luna | | |
-| gpt-6.1-terra | | |
-
-Do the two costs match? If not, what is the most likely reason?
 
 **Answer:**

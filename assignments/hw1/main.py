@@ -59,16 +59,6 @@ VAGUE_PROMPT = 'Extract the event series information from the announcement.'
 CLEAR_PROMPT = ''  # TODO: Task 2
 
 
-def cost(model: str, usage: dict) -> float:
-    """
-    :param model: The name of the model, a key of PRICES.
-    :param usage: The number of tokens: input (all input tokens, including cached and write), cached, write, and output (including reasoning).
-    :return: The cost of these tokens in US dollars.
-    """
-    # TODO: Task 4
-    return 0
-
-
 @dataclass
 class Setup:
     prediction: int | None  # how many of the 15 records you expect to be correct
@@ -110,6 +100,16 @@ RUNS = 3
 
 def read_json(path: Path) -> list | dict:
     return json.loads(path.read_text(encoding='utf-8'))
+
+
+def cost(model: str, usage: dict) -> float:
+    """
+    :param model: The name of the model, a key of PRICES.
+    :param usage: The number of tokens: input (all input tokens, including cached and write), cached, write, and output (including reasoning).
+    :return: The cost of these tokens in US dollars.
+    """
+    price, other = PRICES[model], usage['input'] - usage['cached'] - usage['write']
+    return (price['input'] * other + price['cached'] * usage['cached'] + price['write'] * usage['write'] + price['output'] * usage['output']) / 1_000_000
 
 
 def full_prompt(setup: Setup) -> str:
@@ -172,11 +172,6 @@ def run(client: OpenAI, name: str):
     path = HOMEWORK / f'runs/{name}.json'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
-
-    # The ledger keeps the tokens of every run, including those that you repeat later.
-    results = [result for results in runs for result in results]
-    with open(HOMEWORK / 'ledger.jsonl', 'a', encoding='utf-8') as fout:
-        fout.write(json.dumps({'setup': name, 'model': setup.model, 'requests': len(results), 'usage': total_usage(results)}) + '\n')
     show_errors(name)
 
 
@@ -210,7 +205,7 @@ def show_errors(name: str):
 
 def show_tables():
     """
-    Prints the results of all saved setups and the total cost of each model, and saves them in assignments/hw1/results.md.
+    Prints the results of all saved setups, and saves them in assignments/hw1/results.md.
     """
     lines = ['| Setup | Predicted | Correct records (of 15) | Correct fields | Should be empty | Input | Cached | Output | Reasoning | Cost |', '|---|---:|:---:|---:|---:|---:|---:|---:|---:|---:|']
     items = read_json(DATA / 'announcements.json')
@@ -226,13 +221,7 @@ def show_tables():
         tokens = ' | '.join(f'{usage[key] / len(results):.0f}' for key in ('input', 'cached', 'output', 'reasoning'))
         lines.append(f'| {name} | {data["prediction"]} | {correct} | {fields:.0%} | {filled} | {tokens} | ${cost(data["model"], usage):.4f} |')
 
-    ledger = HOMEWORK / 'ledger.jsonl'
-    entries = [json.loads(line) for line in ledger.read_text(encoding='utf-8').splitlines()] if ledger.exists() else []
-    if not entries: return
-    lines += ['', '| Model | Requests | Total cost |', '|---|---:|---:|']
-    for model in PRICES:
-        rows = [entry for entry in entries if entry['model'] == model]
-        if rows: lines.append(f'| {model} | {sum(row["requests"] for row in rows)} | ${cost(model, total_usage(rows)):.4f} |')
+    if len(lines) == 2: return
     (HOMEWORK / 'results.md').write_text('\n'.join(['# Homework 1 Results', '', *lines]) + '\n', encoding='utf-8')
     print('\n' + '\n'.join(lines))
 
