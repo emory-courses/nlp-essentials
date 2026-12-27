@@ -4,314 +4,219 @@ title: Smoothing
 
 # Smoothing
 
-## Unigram Smoothing
+**Smoothing** moves a part of the probability from what a model has seen to what it has not. No probability is 0 afterwards, so a single unseen pair no longer makes a whole text impossible. The question is how much to move, and where to.
 
-The [unigram model](n-gram-models.md#unigram-estimation) in the previous section faces a challenge when confronted with words that do not occur in the corpus, resulting in a probability of 0. One common technique to address this challenge is **smoothing**, which tackles issues such as zero probabilities, data sparsity, and overfitting that emerge during probability estimation and predictive modeling with limited data.
+## Laplace Smoothing
 
-**Laplace smoothing** (aka. add-one smoothing) is a simple yet effective technique that avoids zero probabilities and distributes the probability mass more evenly. It adds the count of 1 to every word and recalculates the unigram probabilities:
-
-$$
-P_{\mathcal{L}}(w_i) = \frac{\#(w_i) + 1}{\sum_{\forall w_k \in V} (\#(w_k) + 1)} = \frac{\#(w_i) + 1}{\sum_{\forall w_k \in V} \#(w_k) + |V|}
-$$
-
-Thus, the probability of any unknown word $$w_*$$with Laplace smoothing is calculated as follows:
+**Laplace smoothing**, also called add-one smoothing, pretends that every word was seen once more than it was. For a unigram model, this gives:
 
 $$
-P_{\mathcal{L}}(w_*) = \frac{1}{\sum_{\forall w_k \in V} \#(w_k) + |V|}
+P(w_i) = \frac{\#(w_i) + 1}{\sum_{w_k \in V} \#(w_k) + |V|}
 $$
 
-The unigram probability of an unknown word is guaranteed to be lower than the unigram probabilities of any known words, whose counts have been adjusted to be greater than 1.
+The denominator grows by $|V|$, the size of the vocabulary, because each of its words gets one more count. The probabilities therefore still sum to 1.
 
-Note that the sum of all unigram probabilities adjusted by Laplace smoothing is still 1:
-
-$$
-\sum_{i=1}^v P(w_i) = \sum_{i=1}^v P_{\mathcal{L}}(w_i) = 1
-$$
-
-Let us define a function `unigram_smoothing()` that takes a file path and returns a dictionary with bigrams and their probabilities as keys and values, respectively, estimated by Laplace smoothing:
+Words outside the vocabulary need a probability too. We add one entry to the vocabulary, `[UNKNOWN]`, which stands for all words that are not in the training text. Its count is 0, so it gets a count of 1 like any other word that was never seen. The function `unigram_smoothing()` estimates the smoothed probabilities:
 
 ```python showLineNumbers
-from src.ngram_models import unigram_count, Unigram
+from src.ngram_models import Unigram, unigram_count
 
-UNKNOWN = ''
+UNKNOWN = '[UNKNOWN]'
 
-def unigram_smoothing(filepath: str) -> Unigram:
-    counts = unigram_count(filepath)
-    total = sum(counts.values()) + len(counts)
-    unigrams = {word: (count + 1) / total for word, count in counts.items()}
-    unigrams[UNKNOWN] = 1 / total
-    return unigrams
+def unigram_smoothing(paragraphs: list[list[str]]) -> Unigram:
+    counts = unigram_count(paragraphs)
+    counts[UNKNOWN] = 0
+    total = counts.total() + len(counts)
+    return {word: (count + 1) / total for word, count in counts.items()}
 ```
 
-* L1: Import the `unigram_count()` function from the [src.ngram\_models](https://github.com/emory-courses/nlp-essentials/blob/main/src/ngram_models.py) package.
-* L3: Define a constant representing the unknown word.
-* L7: Increment the total count by the vocabulary size.
-* L8: Increment each unigram count by 1.
-* L9: Add the unknown word to the unigrams with a probability of 1 divided by the total count.
+* L5: `paragraphs` is the training text. The function returns the smoothed probability of every word in it, and of `UNKNOWN`.
+* L8: `len(counts)` is $|V|$, which includes `UNKNOWN`.
 
-We then test `unigram_smoothing()` with a text file [dat/chronicles\_of\_narnia.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/chronicles_of_narnia.txt):
-
-```python showLineNumbers title="Run"
-from src.ngram_models import test_unigram
-
-corpus = 'dat/chronicles_of_narnia.txt'
-test_unigram(corpus, unigram_smoothing)
-```
-
-* L1: Import `test_unigram()` from the [ngram\_models](https://github.com/emory-courses/nlp-essentials/blob/main/src/ngram_models.py) package.
-
-```text title="Output"
-         I 0.010225
-     Aslan 0.001796
-      Lucy 0.001762
-    Edmund 0.001369
-    Narnia 0.001339
-   Caspian 0.001300
-      Jill 0.001226
-     Peter 0.001005
-    Shasta 0.000902
-    Digory 0.000899
-   Eustace 0.000853
-     Susan 0.000636
-    Tirian 0.000585
-     Polly 0.000533
-    Aravis 0.000523
-      Bree 0.000479
-Puddleglum 0.000479
-    Scrubb 0.000469
-    Andrew 0.000396
-```
-
-```text title="Comparison"
-   Unigram  With Smoothing   W/O Smoothing
-         I        0.010225        0.010543
-     Aslan        0.001796        0.001850
-      Lucy        0.001762        0.001815
-    Edmund        0.001369        0.001409
-    Narnia        0.001339        0.001379
-   Caspian        0.001300        0.001338
-      Jill        0.001226        0.001262
-     Peter        0.001005        0.001034
-    Shasta        0.000902        0.000928
-    Digory        0.000899        0.000925
-   Eustace        0.000853        0.000877
-     Susan        0.000636        0.000654
-    Tirian        0.000585        0.000601
-     Polly        0.000533        0.000547
-    Aravis        0.000523        0.000537
-      Bree        0.000479        0.000492
-Puddleglum        0.000479        0.000492
-    Scrubb        0.000469        0.000482
-    Andrew        0.000396        0.000406
-```
-
-Compared to the unigram results without smoothing (see the "Comparison" tab above), the probabilities for these top unigrams have slightly decreased.
-
-:::warning
-**Q4**: When applying **Laplace smoothing**, do **unigram probabilities** always decrease? If not, what conditions can cause a unigram's probability to increase?
-:::
-
-The unigram probability of any word (including unknown) can be retrieved using the `UNKNOWN` key:
+The function `smoothed_unigram()` looks up a word:
 
 ```python showLineNumbers
-def smoothed_unigram(probs: Unigram, word: str) -> float:
-    return probs.get(word, unigram[UNKNOWN])
+def smoothed_unigram(unigrams: Unigram, word: str) -> float:
+    return unigrams.get(word, unigrams[UNKNOWN])
 ```
 
-* L2: Use [`get()`](https://docs.python.org/3/library/stdtypes.html#dict.get) to retrieve the probability of the target word from `probs`. If the word is not present, default to the probability of the `UNKNOWN` token.
+* L1: `unigrams` is the result of `unigram_smoothing()`. The function returns the probability of `word`, or that of `UNKNOWN` if the word is not in the vocabulary.
 
-```python showLineNumbers title="Run"
-unigram = unigram_smoothing(corpus)
-for word in ['Aslan', 'Jinho']:
-    print(f'{word} {smoothed_unigram(unigram, word):.6f}')
+<Run>
+
+```python
+from src.ngram_models import BOOKS, read_paragraphs, unigram_estimation
+
+training = read_paragraphs(BOOKS[:6])
+before, after = unigram_estimation(training), unigram_smoothing(training)
+for word in ['Dorothy', 'Polychrome', 'wonderingly', 'Quox']:
+    print(f'{word:>11} {before.get(word, 0):.7f} -> {smoothed_unigram(after, word):.7f}')
 ```
 
-* L2: Test a known word, '_Aslan_', and an unknown word, '_Jinho_'.
-
-```text title="Output"
-Aslan 0.001796
-Jinho 0.000002
+```text
+    Dorothy 0.0053406 -> 0.0051700
+ Polychrome 0.0001529 -> 0.0001510
+wonderingly 0.0000499 -> 0.0000513
+       Quox 0.0000000 -> 0.0000030
 ```
 
-## Bigram Smoothing
+</Run>
 
-The bigram model can also be enhanced by applying Laplace smoothing:
+The unknown word "_Quox_", a dragon who first appears in Tik-Tok of Oz, now has a small probability. The other words have hardly changed, because the training text has about 320,000 words, and smoothing adds only about 11,000 counts.
 
-$$
-P_{\mathcal{L}}(w_i|w_{i-1}) = \frac{\#(w_{i-1},w_{i}) + 1}{\sum_{\forall w_k \in V_{i}} \#(w_{i-1},w_k) + |V|}
-$$
+## Smoothed Bigrams
 
-Thus, the probability of an unknown bigram $$(w_{u-1}, w_{*})$$ where $$w_{u-1}$$ is known but $$w_{*}$$ is unknown  is calculated as follows:
+Laplace smoothing works the same way for bigrams. Every word of the vocabulary is counted once more after every previous word:
 
 $$
-P_{\mathcal{L}}(w_*|w_{u-1}) = \frac{1}{\sum_{\forall w_k \in V_{i}} \#(w_{u-1},w_k) + |V|}
+P(w_i|w_{i-1}) = \frac{\#(w_{i-1},w_i) + 1}{\sum_{w_k \in V} \#(w_{i-1},w_k) + |V|}
 $$
 
-:::warning
-**Q5**: What does the **Laplace smoothed bigram probability** of $$(w_{u-1}, w_{u})$$ represent when $$w_{u-1}$$ is unknown, and what is a potential problem with this estimation?
-:::
-
-Let us define a function `bigram_smoothing()` that takes a file path and returns a dictionary with unigrams and their probabilities as keys and values, respectively, estimated by Laplace smoothing:
+The function `bigram_smoothing()` estimates these probabilities:
 
 ```python showLineNumbers
-from src.ngram_models import bigram_count, Bigram
+from src.ngram_models import Bigram, bigram_count
 
-def bigram_smoothing(filepath: str) -> Bigram:
-    counts = bigram_count(filepath)
-    vocab = set(counts.keys())
-    for _, css in counts.items():
-        vocab.update(css.keys())
-
-    bigrams = dict()
-    for prev, ccs in counts.items():
-        total = sum(ccs.values()) + len(vocab)
-        d = {curr: (count + 1) / total for curr, count in ccs.items()}
-        d[UNKNOWN] = 1 / total
-        bigrams[prev] = d
-
-    bigrams[UNKNOWN] = 1 / len(vocab)
+def bigram_smoothing(paragraphs: list[list[str]]) -> Bigram:
+    counts = bigram_count(paragraphs)
+    vocab = {curr for counter in counts.values() for curr in counter} | {UNKNOWN}
+    bigrams = {UNKNOWN: {UNKNOWN: 1 / len(vocab)}}
+    for prev, counter in counts.items():
+        total = counter.total() + len(vocab)
+        bigrams[prev] = {curr: (count + 1) / total for curr, count in counter.items()}
+        bigrams[prev][UNKNOWN] = 1 / total
     return bigrams
 ```
 
-* L1: Import the `bigram_count()` function from the [src.ngram\_models](https://github.com/emory-courses/nlp-essentials/blob/main/src/ngram_models.py) package.
-* L5: Create a set `vocab` containing all unique $$w_{i-1}$$.
-* L6-7: Add all unique $$w_i$$ to `vocab`.
-* L11: Calculate the total count of all bigrams with the same previous word.
-* L12: Calculate and store the probabilities of each current word given the previous word
-* L13: Calculate the probability for an unknown current word.
-* L16: Add a probability for an unknown previous word.
+* L3: `paragraphs` is the training text with `INIT`, from `add_init()`. The function returns the probabilities of the words that follow each previous word.
+* L5: Every word that follows another one is in the vocabulary. Because of `INIT`, this includes the first word of each paragraph. `|` joins two sets.
+* L6: After an unknown previous word, all counts are 0, so every word gets the same probability, $1/|V|$.
+* L10: All words that never followed `prev` have the same probability, so it is stored only once, under `UNKNOWN`.
 
-We then test `bigram_smoothing()` with the same text file:
-
-```python showLineNumbers title="Run"
-from src.ngram_models import test_bigram
-
-corpus = 'dat/chronicles_of_narnia.txt'
-test_bigram(corpus, bigram_smoothing)
-```
-
-* L1: Import the `test_bigram()` function from the [ngram\_models](https://github.com/emory-courses/nlp-essentials/blob/main/src/ngram_models.py) package.
-
-```text title="Output"
-I
-        'm 0.020590
-        do 0.019136
-       've 0.011143
-       was 0.010598
-      have 0.009629
-        am 0.009084
-       'll 0.008236
-     think 0.008115
-        'd 0.006661
-      know 0.006540
-the
-      same 0.008403
-     other 0.007591
-      King 0.007096
-     Witch 0.006673
-     whole 0.005119
-    others 0.005084
-     first 0.004978
-     Dwarf 0.004872
-      door 0.004837
-     great 0.004837
-said
-       the 0.039038
-         , 0.018270
-      Lucy 0.014312
-    Edmund 0.011206
-   Caspian 0.010049
-     Peter 0.009805
-      Jill 0.008709
-         . 0.008648
-    Digory 0.007734
-     Aslan 0.007491
-```
-
-Finally, we test the bigram estimation using smoothing for unknown sequences:
+The function `smoothed_bigram()` looks up a pair:
 
 ```python showLineNumbers
-def smoothed_bigram(probs: Bigram, prev: str, curr: str) -> float:
-    d = probs.get(prev, None)
-    return probs[UNKNOWN] if d is None else d.get(curr, d[UNKNOWN])
+def smoothed_bigram(bigrams: Bigram, prev: str, curr: str) -> float:
+    probs = bigrams.get(prev, bigrams[UNKNOWN])
+    return probs.get(curr, probs[UNKNOWN])
 ```
 
-* L2: Retrieve the bigram probabilities of the previous word, or set it to `None` if not present.
-* L3: Return the probability of the current word given the previous word with smoothing. If the previous word is not present, return the probability for an unknown previous word.
+* L1: `bigrams` is the result of `bigram_smoothing()`. The function returns the probability of `curr` after `prev`.
+* L2-3: Use `UNKNOWN` for a previous word that was never seen, and for a current word that never followed it.
 
-```python showLineNumbers title="Run"
-bigram = bigram_smoothing(corpus)
-for word in [('Aslan', 'is'), ('Aslan', 'Jinho'), ('Jinho', 'is')]:
-    print(f'{word} {smoothed_bigram(bigram, *word):.6f}')
+Let us compare the probabilities before and after smoothing for two pairs that are in the training text, and for two that are not:
+
+<Run>
+
+```python
+from src.ngram_models import bigram_estimation
+from src.sequence_probability import add_init
+
+unsmoothed, smoothed = bigram_estimation(add_init(training)), bigram_smoothing(add_init(training))
+pairs = [('said', 'the'), ('said', 'Dorothy'), ('Polychrome', 'looked'), ('Quox', 'looked')]
+for prev, curr in pairs:
+    print(f'P({curr} | {prev}): {unsmoothed.get(prev, {}).get(curr, 0):.5f} -> {smoothed_bigram(smoothed, prev, curr):.5f}')
 ```
 
-* L3: The tuple word is [unpacked](https://docs.python.org/3/tutorial/controlflow.html#tut-unpacking-arguments) as passed as the second and third parameters.
-
-```text title="Output"
-('Aslan', 'is') 0.001146
-('Aslan', 'Jinho') 0.000076
-('Jinho', 'is') 0.000081
+```text
+P(the | said): 0.36512 -> 0.05481
+P(Dorothy | said): 0.13119 -> 0.01974
+P(looked | Polychrome): 0.00000 -> 0.00009
+P(looked | Quox): 0.00000 -> 0.00009
 ```
 
-## Normalization
+</Run>
 
-Unlike the unigram case, the sum of all bigram probabilities adjusted by Laplace smoothing given a word $$w_i$$ is not guaranteed to be 1. To illustrate this point, let us consider the following corpus comprising only two sentences:
+No pair has a probability of 0 anymore, but the pairs that the model knew well have lost most of theirs. The next run adds up the probabilities of all words after "_said_", then only those of the words that really followed it:
 
+<Run>
+
+```python
+print(f'{sum(smoothed_bigram(smoothed, "said", word) for word in after):.4f}')
+seen = sum(smoothed_bigram(smoothed, 'said', curr) for curr in unsmoothed['said'])
+print(f'seen after "said": {seen:.0%}, never seen: {1 - seen:.0%}')
 ```
-You are a student
-You and I are students
+
+```text
+1.0000
+seen after "said": 16%, never seen: 84%
 ```
 
-There are seven word types in this corpus, \{"_I_", "_You_", "_a_", "_and_", "_are_", "_student_", "_students_"\}, such that $$v=7$$. Before Laplace smoothing, the bigram probabilities of $$(w_{i-1} = \textit{You}, w_{i} = *)$$ are estimated as follows:
+</Run>
+
+* The probabilities sum to 1, as they must.
+* "_said_" appears about 1,900 times in the books, and is followed by only 92 different words. Laplace smoothing adds a count for each of the 10,764 words of the vocabulary, so the added counts are far more than the real ones, and 84% of the probability goes to pairs that were never seen.
+
+<Quiz hw="hw3" id="Q7">
+
+**Q7** (0.2 pts): "_Polychrome looked_" and "_the the_" both have a count of 0 in the training books. Are they unseen for the same reason? What can a smoothing method that only sees the counts do about it?
+
+</Quiz>
+
+## Interpolation
+
+Laplace smoothing gives the same probability to every word that never followed "_Polychrome_", whether it is a common word such as "_at_" or a rare one such as "_carpet_". The unigram model knows the difference. **Interpolation** mixes the two models, with a weight $\lambda$ between 0 and 1:
 
 $$
-\begin{align*}
-P(\text{\textit{are}|\textit{You}}) = P(\text{\textit{and}|\textit{You}}) &= 1/2 \\
-P(\text{\textit{are}|\textit{You}}) + P(\text{\textit{and}|\textit{You}}) &= 1
-\end{align*}
+P(w_i|w_{i-1}) = \lambda \cdot P_\text{bigram}(w_i|w_{i-1}) + (1 - \lambda) \cdot P_\text{unigram}(w_i)
 $$
 
-However, after applying Laplace smoothing, the bigram probabilities undergo significant changes, and their sum no longer equals 1:
+The bigram probabilities are the ones without smoothing. Only the unigram model is smoothed, so that no result is 0. The function `interpolated_bigram()` calculates the mix:
 
-$$
-\begin{align*}
-P_{\mathcal{L}}(\text{\textit{are}|\textit{You}}) = P_{\mathcal{L}}(\text{\textit{and}|\textit{You}}) &= (1+1)/(2+7) = 2/9 \\
-P_{\mathcal{L}}(\text{\textit{are}|\textit{You}}) + P_{\mathcal{L}}(\text{\textit{and}|\textit{You}}) &= 4/9
-\end{align*}
-$$
+```python showLineNumbers
+def interpolated_bigram(bigrams: Bigram, unigrams: Unigram, prev: str, curr: str, weight: float = 0.5) -> float:
+    unigram = smoothed_unigram(unigrams, curr)
+    if prev not in bigrams: return unigram
+    return weight * bigrams[prev].get(curr, 0) + (1 - weight) * unigram
+```
 
-The bigram distribution for $$w_{i-1}$$ can be **normalized** to 1 by adding the total number of word types occurring after $$w_{i-1}$$, denoted as $$|V_i|$$, to the denominator instead of $$v$$:
+* L1: `bigrams` is the result of `bigram_estimation()`, `unigrams` is the result of `unigram_smoothing()`, and `weight` is $\lambda$. The function returns the probability of `curr` after `prev`.
+* L3: If the previous word was never seen, the bigram model knows nothing, so the unigram model decides alone.
 
-$$
-P_{\mathcal{L}}(w_i|w_{i-1}) = \frac{\#(w_{i-1},w_{i}) + 1}{\sum_{\forall w_k \in V_{i}} \#(w_{i-1},w_k) + |V_i|}
-$$
+<Run>
 
-Consequently, the probability of an unknown bigram $$(w_{u-1}, w_{*})$$ can be calculated with the normalization as follows:
+```python
+for prev, curr in pairs:
+    print(f'P({curr} | {prev}): {interpolated_bigram(unsmoothed, after, prev, curr):.5f}')
+```
 
-$$
-P_{\mathcal{L}}(w_*|w_{u-1}) = \frac{1}{\sum_{\forall w_k \in V_{i}} \#(w_{u-1},w_k) + |V_i|}
-$$
+```text
+P(the | said): 0.20805
+P(Dorothy | said): 0.06818
+P(looked | Polychrome): 0.00039
+P(looked | Quox): 0.00077
+```
 
-For the above example, $$|V_{i}| = |\lbrace \textit{are}, \textit{and} \rbrace| = 2$$. Once you apply $$|V_{i}|$$ to $$P_{\mathcal{L}}(*|\textit{You})$$, the sum of its bigram probabilities becomes 1:
+</Run>
 
-$$
-\begin{align*}
-P_{\mathcal{L}}(\text{\textit{are}|\textit{You}}) = P_{\mathcal{L}}(\text{\textit{and}|\textit{You}}) &= (1+1)/(2+2) = 1/2 \\
-P_{\mathcal{L}}(\text{\textit{are}|\textit{You}}) + P_{\mathcal{L}}(\text{\textit{and}|\textit{You}}) &= 1
-\end{align*}
-$$
+The pairs after "_said_" keep about half of their probability instead of a seventh, and the unseen pairs still get more than with Laplace smoothing. The next run compares the two methods for the words "_at_" and "_carpet_":
 
-A major drawback of this normalization is that the probability cannot be measured when $$w_{u-1}$$ is unknown. Thus, we assign the minimum unknown probability across all bigrams as the bigram probability of $$(w_*, w_u)$$, where the previous word is unknown, as follows:
+<Run>
 
-$$
-P_{\mathcal{L}}(w_u|w_*) = \min(\{P_{\mathcal{L}}(w_*|w_k) : \forall w_k \in V\})
-$$
+```python
+for curr in ['at', 'carpet']:
+    print(f'P({curr} | Polychrome): Laplace {smoothed_bigram(smoothed, "Polychrome", curr):.5f}, interpolation {interpolated_bigram(unsmoothed, after, "Polychrome", curr):.5f}')
+```
 
-:::warning
-**Q6**: Why is it problematic when **bigram probabilities** following a given word don't sum to 1?
-:::
+```text
+P(at | Polychrome): Laplace 0.00009, interpolation 0.00202
+P(carpet | Polychrome): Laplace 0.00009, interpolation 0.00003
+```
 
-## Reference
+</Run>
 
-1. Source: [smoothing.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/smoothing.py)
-2. [Additive smoothing](https://en.wikipedia.org/wiki/Additive_smoothing), Wikipedia
+With interpolation, the common word is far more likely than the rare one, although neither ever followed "_Polychrome_". The same idea works for longer contexts: a trigram model can be mixed with a bigram model, which is mixed with a unigram model.
+
+These numbers look more reasonable, but that is only an impression from a few pairs, and we chose the weight of 0.5 without any reason. [Entropy and Perplexity](entropy-and-perplexity) measures how well a model predicts a whole text, so that we can compare models and choose the weight.
+
+<Quiz hw="hw3" id="Q8">
+
+**Q8** (0.2 pts): We used the same weight for every previous word. For which previous words would you give the bigram model a higher weight, and for which a lower one, and why?
+
+</Quiz>
+
+## References
+
+1. Source: [src/smoothing.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/smoothing.py).
+2. [N-gram Language Models](https://web.stanford.edu/~jurafsky/slp3/3.pdf), Speech and Language Processing (3rd ed. draft), Jurafsky and Martin, 2026.
+3. [Additive smoothing](https://en.wikipedia.org/wiki/Additive_smoothing), Wikipedia.

@@ -4,257 +4,254 @@ title: N-gram Models
 
 # N-gram Models
 
-An _**n**_**-gram** is a contiguous sequence of _n_ items from text data. These items can be:
+A **language model** assigns a probability to every word that could come next in a text. An **n-gram** is a sequence of _n_ words in a row, and an **n-gram model** gets its probabilities by counting n-grams in a large text. The sentence "_The road was long._" has five **unigrams** (_The_, _road_, _was_, _long_ and the period), four **bigrams** (such as _The road_) and three **trigrams** (such as _The road was_).
 
-* Words (most common in language modeling)
-* Characters (useful for morphological analysis)
-* Subword tokens (common in modern NLP)
-* Bytes or other units
+## Training Text
 
-For the sentence "_I'm a computer scientist._", we can extract different n-grams:
+A model learns from a **training text**. Ours is the first six books of the Oz series by L. Frank Baum, in [dat/oz/](https://github.com/emory-courses/nlp-essentials/tree/main/dat/oz), which begin with [The Wonderful Wizard of Oz](https://en.wikipedia.org/wiki/The_Wonderful_Wizard_of_Oz). A seventh file, [Tik-Tok of Oz](https://en.wikipedia.org/wiki/Tik-Tok_of_Oz), is kept apart to test our models. The function `read_paragraphs()` reads the books and splits them into words:
 
-* **1-gram (unigram)**: \{"I'm", "a", "computer", "scientist."\}
-* **2-gram (bigram)**: \{"I'm a", "a computer", "computer scientist."\}
-* **3-gram (trigram)**: \{"I'm a computer", "a computer scientist."\}
+```python showLineNumbers
+from pathlib import Path
+from src.pattern_based_tokenization import tokenize_pattern
 
-In the above example, "_I'm_" and "_scientist._" are recognized as individual tokens, which should have been [tokenized](../tokenization/word-based-tokenization.md) as `["I", "'m"]` and `["scientist", "."]`.
+BOOKS = sorted(Path('dat/oz').glob('*.txt'))
 
-:::warning
-**Q1**: What are the **advantages** of splitting "_I_" and "'_m_" as two separate tokens, versus recognizing "_I'm_" as one token?
-:::
+def read_paragraphs(paths: list[Path]) -> list[list[str]]:
+    paragraphs = []
+    for path in paths:
+        with open(path) as fin:
+            paragraphs += [tokenize_pattern(line) for line in fin if line.strip()]
+    return paragraphs
+```
 
-## Unigram Estimation
+* L4: A [`Path`](https://docs.python.org/3/library/pathlib.html) is a file or folder. `glob('*.txt')` finds all files in the folder whose names end with ".txt", and `sorted()` puts them in the order of their names, which start with the number of the book.
+* L6: `paths` is a list of text files. The function returns a list of paragraphs, each of which is a list of words.
+* L10: Every line of these files is a paragraph. Lines without any text are skipped.
 
-Given a large corpus, a **unigram model** assumes word independence and calculates the probability of each word $$w_i$$ as:
+<Run>
+
+```python
+training = read_paragraphs(BOOKS[:6])
+print('paragraphs:', len(training))
+print(training[600])
+```
+
+```text
+paragraphs: 8499
+['"', 'There', 'is', 'only', 'one', 'thing', 'we', 'can', 'do', ',', '"', 'returned', 'the', 'Lion', ',', '"', 'and', 'that', 'is', 'to', 'go', 'to', 'the', 'land', 'of', 'the', 'Winkies', ',', 'seek', 'out', 'the', 'Wicked', 'Witch', ',', 'and', 'destroy', 'her', '.', '"']
+```
+
+</Run>
+
+Punctuation marks are words too in this chapter, because a model that writes text must also decide where to put them.
+
+## Unigram Models
+
+A **unigram model** ignores the words before. The probability of a word is its share of all words in the training text:
 
 $$
-P(w_i) = \frac{\#(w_i)}{\sum_{\forall w_k \in V}\#(w_k)}
+P(w_i) = \frac{\#(w_i)}{\sum_{w_k \in V} \#(w_k)}
 $$
 
-Where:
+where $\#(w_i)$ is the number of times $w_i$ appears, and $V$ is the **vocabulary**, the set of all distinct words. The function `unigram_count()` counts the words:
 
-* $$\#(w_i)$$: the count of word  in the corpus.
-* $$V$$: the vocabulary (set of all unique words).
-* The denominator represents the total word count.
+```python showLineNumbers
+from collections import Counter
 
-Let us define the `Unigram` type:
+def unigram_count(paragraphs: list[list[str]]) -> Counter[str]:
+    return Counter(word for words in paragraphs for word in words)
+```
+
+* L3: `paragraphs` is the result of `read_paragraphs()`. The function returns how many times each word appears.
+
+The function `unigram_estimation()` turns the counts into probabilities:
 
 ```python showLineNumbers
 from typing import TypeAlias
 
 Unigram: TypeAlias = dict[str, float]
-```
 
-* L1: [Type aliases](https://docs.python.org/3/library/typing.html#type-aliases).
-* L3: A dictionary where the key is a unigram and the value is its probability.
-
-Let us also define a function `unigram_count()` that takes a file path and returns a Counter with all unigrams and their counts in the file as keys and values, respectively:
-
-```python showLineNumbers
-from collections import Counter
-
-def unigram_count(filepath: str) -> Counter:
-    unigrams = Counter()
-
-    for line in open(filepath):
-        words = line.split()
-        unigrams.update(words)
-
-    return unigrams
-```
-
-We then define a function `unigram_estimation()` that takes a file path and returns a dictionary with unigrams and their probabilities as keys and values, respectively:
-
-```python showLineNumbers
-def unigram_estimation(filepath: str) -> Unigram:
-    counts = unigram_count(filepath)
-    total = sum(counts.values())
+def unigram_estimation(paragraphs: list[list[str]]) -> Unigram:
+    counts = unigram_count(paragraphs)
+    total = counts.total()
     return {word: count / total for word, count in counts.items()}
 ```
 
-* L3: Calculate the total count of all unigrams in the text.
-* L4: Return a dictionary where each word is a key and its probability is the value.
+* L3: A [type alias](https://docs.python.org/3/library/typing.html#type-aliases) gives a type a shorter name. A `Unigram` is a dictionary from words to their probabilities.
+* L5: `paragraphs` is the training text. The function returns the probability of every word in it.
 
-Finally, let us define a function `test_unigram()` that takes a file path as well as an estimator function, and test `unigram_estimation()` with a text file [dat/chronicles\_of\_narnia.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/chronicles_of_narnia.txt):
+To look at the results, `top()` finds the words with the highest probabilities:
 
 ```python showLineNumbers
-from collections.abc import Callable
-
-def test_unigram(filepath: str, estimator: Callable[[str], Unigram]):
-    unigrams = estimator(filepath)
-    unigram_list = [(word, prob) for word, prob in sorted(unigrams.items(), key=lambda x: x[1], reverse=True)]
-
-    for word, prob in unigram_list[:300]:
-        if word[0].isupper() and word.lower() not in unigrams:
-            print(f'{word:>10} {prob:.6f}')
+def top(probs: Unigram, n: int) -> list[tuple[str, float]]:
+    return sorted(probs.items(), key=lambda item: item[1], reverse=True)[:n]
 ```
 
-* L1: Import the [Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable) type from the typing module.
-* L3: The second argument accepts a function that takes a string and returns a Unigram.
-* L4: Call the estimator with the text file and store the result in `unigrams`.
-* L5: Create a list of unigram-probability pairs, `unigram_list`, sorted by probability in descending order.
-* L7: Iterate through the top 300 unigrams with the highest probabilities.
-* L8: Check if the word starts with an uppercase letter and its lowercase version is not in unigrams (aiming to search for proper nouns).
+* L1: `probs` has words and their probabilities, and `n` is how many to return. The function returns pairs of a word and its probability, starting with the most probable word.
+* L2: A [`lambda`](https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions) is a small function without a name. This one takes an `item`, a pair of a word and its probability, and returns the probability, by which the pairs are sorted.
 
-```python showLineNumbers title="Run"
-corpus = 'dat/chronicles_of_narnia.txt'
-test_unigram(corpus, unigram_estimation)
+The run prints the five most probable words, then the most probable words that appear only with a capital letter:
+
+<Run>
+
+```python
+unigrams = unigram_estimation(training)
+for word, prob in top(unigrams, 5): print(f'{word:>4} {prob:.4f}')
 ```
 
-* L2: Pass the  `unigram_estimation()` function as the second argument.
-
-```text title="Output"
-         I 0.010543
-     Aslan 0.001850
-      Lucy 0.001815
-    Edmund 0.001409
-    Narnia 0.001379
-   Caspian 0.001338
-      Jill 0.001262
-     Peter 0.001034
-    Shasta 0.000928
-    Digory 0.000925
-   Eustace 0.000877
-     Susan 0.000654
-    Tirian 0.000601
-     Polly 0.000547
-    Aravis 0.000537
-      Bree 0.000492
-Puddleglum 0.000492
-    Scrubb 0.000482
-    Andrew 0.000406
+```text
+   , 0.0564
+ the 0.0527
+   " 0.0511
+   . 0.0412
+ and 0.0299
 ```
 
-This distribution shows the most common unigrams in the text meeting the conditions in L8, dominated by the first-person pronoun "_I_", followed by proper nouns - specifically character names such as "_Aslan_", "_Lucy_", and "_Edmund_".
+</Run>
 
-:::warning
-**Q2**: What advantages do **unigram probabilities** have over [**word frequencies**](../tokenization/word-based-tokenization.md#whitespace)?
-:::
+<Run>
 
-## Bigram Estimation
+```python
+names = {word: prob for word, prob in unigrams.items() if word[0].isupper() and word.lower() not in unigrams}
+for word, prob in top(names, 8): print(f'{word:>8} {prob:.4f}')
+```
 
-A **bigram model** calculates the conditional probability of the current word $$w_{i}$$ given the previous word $$w_{I-1}$$ as follows ($$\#(w_{i-1},w_{i})$$: the total occurrences of $$(w_{i-1},w_{i})$$ in the corpus in that order, $$V_i$$: a set of all word types occurring after $$w_{i-1}$$):
+```text
+ Dorothy 0.0053
+      Oz 0.0020
+    Ozma 0.0017
+ Billina 0.0008
+    Toto 0.0007
+    Nome 0.0007
+     Jim 0.0005
+  Glinda 0.0005
+```
+
+</Run>
+
+The first list would look similar for almost any English book, while the second one could only come from these books. A unigram model captures what a text is about, but it always predicts the same next word, a comma, whatever comes before it.
+
+<Quiz hw="hw3" id="Q1">
+
+**Q1** (0.2 pts): Suppose that you want to find out which of two known authors wrote an unsigned story. Would you compare the unigram probabilities of names and topic words, or those of common words such as "_the_" and "_upon_", and why?
+
+</Quiz>
+
+## Bigram Models
+
+A **bigram model** looks at one word before. It estimates the **conditional probability** $P(w_i|w_{i-1})$, the probability of $w_i$ given that the previous word is $w_{i-1}$:
 
 $$
-P(w_i|w_{i-1}) = \frac{\#(w_{i-1},w_{i})}{\sum_{\forall w_k \in V_{i}} \#(w_{i-1},w_k)}
+P(w_i|w_{i-1}) = \frac{\#(w_{i-1},w_i)}{\sum_{w_k \in V} \#(w_{i-1},w_k)}
 $$
 
-Where:
-
-* $$\#(w_{i-1},w_{i})$$: the total occurrences of $$(w_{i-1},w_{i})$$ in the corpus in that order.
-* $$V_i$$: a set of all word types occurring after $$w_{i-1}$$.
-
-Let us define the `Bigram` type:
+where $\#(w_{i-1},w_i)$ is the number of times the two words appear next to each other in this order. The function `bigram_count()` counts the words that follow each word:
 
 ```python showLineNumbers
-Bigram: TypeAlias = dict[str, Unigram | float]
+from collections import defaultdict
+
+def bigram_count(paragraphs: list[list[str]]) -> dict[str, Counter[str]]:
+    counts = defaultdict(Counter)
+    for words in paragraphs:
+        for prev, curr in zip(words, words[1:]):
+            counts[prev][curr] += 1
+    return counts
 ```
 
-* A dictionary where the key is $$w_{i-1}$$ and the value is a nested dictionary representing the unigram distribution of all $$w_{i}$$ given $$w_{i-1}$$, or a [smoothing probability](smoothing.md) for $$w_{i-1}$$.
+* L3: `paragraphs` is the training text. The function returns a dictionary in which each word has a counter of the words that follow it.
+* L4: A [`defaultdict`](https://docs.python.org/3/library/collections.html#collections.defaultdict) creates a value for a key that it does not have yet, here an empty `Counter`.
 
-Let us also define a function `bigram_count()` that takes a file path and returns a dictionary with all bigrams and their counts in the file as keys and values, respectively:
+The function `bigram_estimation()` divides each count by the total of its counter:
 
 ```python showLineNumbers
-from collections import Counter, defaultdict
-from src.types import Bigram
+Bigram: TypeAlias = dict[str, Unigram]
 
-def bigram_count(filepath: str) -> dict[str, Counter]:
-    bigrams = defaultdict(Counter)
-
-    for line in open(filepath):
-        words = line.split()
-        for i in range(1, len(words)):
-            bigrams[words[i - 1]].update([words[i]])
-
+def bigram_estimation(paragraphs: list[list[str]]) -> Bigram:
+    bigrams = {}
+    for prev, counter in bigram_count(paragraphs).items():
+        total = counter.total()
+        bigrams[prev] = {curr: count / total for curr, count in counter.items()}
     return bigrams
 ```
 
-* L1: Import the [defaultdict](https://docs.python.org/3/library/collections.html#collections.defaultdict) class from the [collections](https://docs.python.org/3/library/collections.html) package.
-* L2: import the Bigram [type alias](https://docs.python.org/3/library/typing.html#type-aliases) from the [src.types](https://github.com/emory-courses/nlp-essentials/blob/main/src/types.py) package.
-* L5: Create a defaultdict with Counters as default values to store bigram frequencies.
-* L9: Iterate through the words, starting from the second word (index 1) in each line.
-* L10: Update the frequency of the current bigram.
+* L1: A `Bigram` is a dictionary from each previous word to the probabilities of the words after it.
+* L3: `paragraphs` is the training text. The function returns these probabilities, so $P(w_i|w_{i-1})$ is `bigrams[prev][curr]`.
 
-We then define a function `bigram_estimation()` that takes a file path and returns a dictionary with bigrams and their probabilities as keys and values, respectively:
+<Run>
+
+```python
+bigrams = bigram_estimation(training)
+for prev in ['said', 'the', 'Emerald']:
+    print(f'{prev}:', ', '.join(f'{curr} {prob:.3f}' for curr, prob in top(bigrams[prev], 6)))
+```
+
+```text
+said: the 0.365, Dorothy 0.131, , 0.071, : 0.055, to 0.046, he 0.044
+the: Scarecrow 0.038, Tin 0.022, Wizard 0.021, little 0.018, King 0.016, Emerald 0.014
+Emerald: City 0.996, , 0.004
+```
+
+</Run>
+
+* One word of context changes the predictions completely. "_Dorothy_" has a probability of 0.005 in the unigram model, but 0.131 after "_said_".
+* The model has learned some grammar without any rules: a noun or an adjective comes after "_the_", and a speaker after "_said_".
+* After "_Emerald_", the model is almost certain. After "_the_", many words are possible, and none of them is likely.
+
+<Quiz hw="hw3" id="Q2">
+
+**Q2** (0.2 pts): The keyboard of a phone suggests the next word. Would you train its bigram model on your own messages, or on messages of millions of other people? What would each model be better at?
+
+</Quiz>
+
+## Longer Contexts
+
+If one word of context helps, more words should help more. In "_the Emerald City of_", the last word alone says little about what comes next, but all four together say a lot. The problem is that a model can only count what it has seen. The function `get_ngrams()` lists all n-grams of a text:
 
 ```python showLineNumbers
-from src.types import Bigram
-
-def bigram_estimation(filepath: str) -> Bigram:
-    counts = bigram_count(filepath)
-    bigrams = dict()
-
-    for prev, ccs in counts.items():
-        total = sum(ccs.values())
-        bigrams[prev] = {curr: count / total for curr, count in ccs.items()}
-
-    return bigrams
+def get_ngrams(paragraphs: list[list[str]], n: int) -> list[tuple[str, ...]]:
+    return [tuple(words[i:i + n]) for words in paragraphs for i in range(len(words) - n + 1)]
 ```
 
-* L8: Calculate the total count of all bigrams with the same previous word.
-* L9: Calculate and store the probabilities of each current word given the previous word.
+* L1: `paragraphs` is a text, and `n` is the number of words in an n-gram. The function returns the n-grams of each paragraph as tuples, which can be stored in a set, unlike lists.
 
-Finally, let us define a function `test_bigram()` that takes a file path and an estimator function, and test `bigram_estimation()` with the text file:
+The following run measures how many n-grams of Tik-Tok of Oz never appear in the six training books:
 
-```python showLineNumbers
-def test_bigram(filepath: str, estimator: Callable[[str], Bigram]):
-    bigrams = estimator(filepath)
-    for prev in ['I', 'the', 'said']:
-        print(prev)
-        bigram_list = [(curr, prob) for curr, prob in sorted(bigrams[prev].items(), key=lambda x: x[1], reverse=True)]
-        for curr, prob in bigram_list[:10]:
-            print("{:>10} {:.6f}".format(curr, prob))
+<Run>
+
+```python
+test = read_paragraphs(BOOKS[6:])
+for n in range(1, 6):
+    seen = set(get_ngrams(training, n))
+    ngrams = get_ngrams(test, n)
+    unseen = sum(ngram not in seen for ngram in ngrams)
+    print(f'{n}-grams: {unseen / len(ngrams):>4.0%} unseen')
 ```
 
-* L2: Call the `bigram_estimation()` function with the text file and store the result.
-* L5: Create a bigram list given the previous word, sorted by probability in descending order.
-* L6: Iterate through the top 10 bigrams with the highest probabilities for the previous word.
-
-```python showLineNumbers title="Run"
-test_bigram(corpus, bigram_estimation)
+```text
+1-grams:   5% unseen
+2-grams:  30% unseen
+3-grams:  65% unseen
+4-grams:  87% unseen
+5-grams:  95% unseen
 ```
 
-```text title="Output"
-I
-        'm 0.081628
-        do 0.075849
-       've 0.044065
-       was 0.041897
-      have 0.038045
-        am 0.035878
-       'll 0.032507
-     think 0.032025
-        'd 0.026246
-      know 0.025765
-the
-      same 0.014846
-     other 0.013405
-      King 0.012528
-     Witch 0.011776
-     whole 0.009020
-    others 0.008958
-     first 0.008770
-     Dwarf 0.008582
-      door 0.008519
-     great 0.008519
-said
-       the 0.157635
-         , 0.073645
-      Lucy 0.057635
-    Edmund 0.045074
-   Caspian 0.040394
-     Peter 0.039409
-      Jill 0.034975
-         . 0.034729
-    Digory 0.031034
-     Aslan 0.030049
-```
+</Run>
 
-:::warning
-**Q3**: What NLP tasks can benefit from **bigram estimation** over **unigram estimation**?
-:::
+Although all seven books have the same author, the same world and many of the same characters, two of three trigrams in the new book are unseen, and almost all 5-grams. This is called **data sparsity**. More text helps, but every added word of context multiplies the number of possible n-grams, so no amount of text is enough for long contexts.
+
+So far, our models predict one word at a time. [Sequence Probability](sequence-probability) combines these predictions into the probability of a whole text.
+
+<Quiz hw="hw3" id="Q3">
+
+**Q3** (0.2 pts): Suppose that you train a 5-gram model on the six books, and let it write a new story by choosing each word from the ones that followed the last four words. What would the story look like, and why?
+
+</Quiz>
 
 ## References
 
-1. Source: [ngram\_models.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/ngram_models.py).
-2. [N-gram Language Models](https://web.stanford.edu/~jurafsky/slp3/3.pdf), Speech and Language Processing (3rd ed. draft), Jurafsky and Martin.
+1. Source: [src/ngram_models.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/ngram_models.py).
+2. [N-gram Language Models](https://web.stanford.edu/~jurafsky/slp3/3.pdf), Speech and Language Processing (3rd ed. draft), Jurafsky and Martin, 2026.
+3. [pathlib: Object-oriented Filesystem Paths](https://docs.python.org/3/library/pathlib.html), Python documentation.
+4. [Type aliases](https://docs.python.org/3/library/typing.html#type-aliases), Python documentation.
+5. [Lambda expressions](https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions), Python documentation.
+6. [defaultdict](https://docs.python.org/3/library/collections.html#collections.defaultdict), Python documentation.

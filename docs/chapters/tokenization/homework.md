@@ -59,7 +59,7 @@ Complete `compare_words()`, which counts the tokens of each word with your token
 Suppose that you want GPT-6 Luna to answer the 12 questions in `QUESTIONS`, one per request, from the text of the books. The program compares two plans: every request has all seven books, or only the book with the answer. Design the prompt, and complete the functions that estimate its input cost:
 
 1. Write `INSTRUCTIONS`, which tell the model how to answer: what to use as its source, how long the answer should be, and what to do if the books do not have the answer.
-2. Complete `build_messages()`, which puts the instructions, the books and the question into messages. Arrange them so that as much as possible can be read from the cache. As described in [Prompt Caching](../large_language_models/prompt-caching#prefix), a cached prefix must end where a message ends.
+2. Complete `build_messages()`, which puts the instructions, the books and the question into messages. Arrange them so that as much as possible can be read from the cache. As described in [Prompt Caching](../large_language_models/prompt-caching#prefix), a cached prefix must end where a message ends. Put the books in the `developer` message: in our tests, GPT-6 Luna did not read them from the cache when they were in a `user` message of their own.
 3. Complete `cached_tokens()`, which counts the tokens that a request shares with an earlier one.
 4. Complete `request_cost()` with the equation in [Cost](../large_language_models/prompt-caching#cost). If a request has more than 272,000 input tokens, all of its input prices are twice as high (see [Price and Context Window](../large_language_models/llm-comparisons#price-and-context-window)).
 

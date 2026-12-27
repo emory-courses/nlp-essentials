@@ -22,3 +22,8 @@ This page lists the Python concepts beyond the basics that the book explains, in
 * **[Pattern-based Tokenization](../tokenization/pattern-based-tokenization)**: [Regular expressions](https://docs.python.org/3/howto/regex.html), [Raw strings](https://docs.python.org/3/howto/regex.html#the-backslash-plague), [Modules](https://docs.python.org/3/tutorial/modules.html)
 * **[Morpheme-based Tokenization](../tokenization/morpheme-based-tokenization)**: [Sets](https://docs.python.org/3/tutorial/datastructures.html#sets), [SimpleNamespace](https://docs.python.org/3/library/types.html#types.SimpleNamespace), [Generator expressions](https://docs.python.org/3/tutorial/classes.html#generator-expressions)
 * **[Subword Tokenization](../tokenization/subword-tokenization)**: [Bytes](https://docs.python.org/3/library/stdtypes.html#bytes-objects), [Dictionary comprehensions](https://docs.python.org/3/tutorial/datastructures.html#dictionaries), [zip()](https://docs.python.org/3/library/functions.html#zip), [repr()](https://docs.python.org/3/library/functions.html#repr)
+
+## Language Models
+
+* **[N-gram Models](../language_models/n-gram-models)**: [Paths](https://docs.python.org/3/library/pathlib.html), [Type aliases](https://docs.python.org/3/library/typing.html#type-aliases), [Lambda expressions](https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions), [defaultdict](https://docs.python.org/3/library/collections.html#collections.defaultdict)
+* **[Entropy and Perplexity](../language_models/entropy-and-perplexity)**: [Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)

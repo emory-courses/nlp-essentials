@@ -62,9 +62,10 @@ const sidebars = {
       items: [
         'chapters/language_models/overview',
         'chapters/language_models/n-gram-models',
+        'chapters/language_models/sequence-probability',
         'chapters/language_models/smoothing',
-        'chapters/language_models/maximum-likelihood-estimation',
         'chapters/language_models/entropy-and-perplexity',
+        'chapters/language_models/language-models-in-llms',
         'chapters/language_models/homework',
       ],
     },

@@ -60,7 +60,7 @@ $$
 P(y_{i} | \{y_c\} \cup \{y_1, \ldots, y_{i-1}\}) = q(y_c, y_{i-1}, s_{i-1})
 $$
 
-where $$q$$ is a function that takes the context vector $$y_c$$, previous input $$y_{i-1}$$ and its hidden state $$s_{i-1}$$, and returns the probability of $$y_i$$. Then, the [maximum likelihood](/chapters/language_models/maximum-likelihood-estimation) of the output sequence can be estimated as follows ($$y_0 = s_0 = \mathbf{0}$$):
+where $$q$$ is a function that takes the context vector $$y_c$$, previous input $$y_{i-1}$$ and its hidden state $$s_{i-1}$$, and returns the probability of $$y_i$$. Then, the [maximum likelihood](/chapters/language_models/sequence-probability) of the output sequence can be estimated as follows ($$y_0 = s_0 = \mathbf{0}$$):
 
 $$
 P(Y) = \prod_{i=1}^{m+1} q(y_c, y_{i-1}, s_{i-1})
