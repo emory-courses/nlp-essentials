@@ -114,8 +114,19 @@ Before trusting a score, ask:
 4. **What did it cost?** A small gain may not justify a much higher price.
 5. **Is the difference large enough to matter?** Close scores may reverse on another day. On the Science tab, the top eight models are within one point of each other, so the benchmark can no longer tell them apart.
 
+Prices and scores tell you which model to choose, but not how to use it in a program. [LLM API](llm-api) sends the first requests, and shows what they cost.
+
 <Quiz hw="hw1" id="Q8">
 
 **Q8** (0.3 pts): A startup is building a tool that reads a bug report and proposes a code fix. It will handle 50,000 requests a month through a closed model's API, and each request sends about 20,000 input tokens (the report plus the relevant source files) and gets back about 1,000 output tokens. The monthly model budget is \$1,500, the service will run all of 2027, and the team can afford to pay for only one model. Using the prices and charts on this page, which model would you choose? Justify your choice by considering the task, the benchmark that fits it, the estimated monthly cost, and the risks in your estimate, and say what you would test before committing.
 
 </Quiz>
+
+## References
+
+1. [Pricing](https://developers.openai.com/api/docs/pricing), OpenAI documentation.
+2. [Models overview](https://platform.claude.com/docs/en/about-claude/models/overview), Anthropic documentation.
+3. [Pricing](https://aistudio.google.com/docs/pricing), Google documentation.
+4. [Data on AI](https://epoch.ai/data), Epoch AI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+5. [GPQA: A Graduate-Level Google-Proof Q&A Benchmark](https://arxiv.org/abs/2311.12022), Rein et al., COLM, 2024.
+6. [ARC-AGI-2: A New Challenge for Frontier AI Reasoning Systems](https://arxiv.org/abs/2505.11831), Chollet et al., arXiv, 2025.

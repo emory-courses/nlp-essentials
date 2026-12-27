@@ -48,5 +48,6 @@ if __name__ == '__main__':
     print(r.usage)
 
     # r = with_instructions(c)
-    # print(r.output_text)
-    # print(r.usage)
+    # print('answer:', r.output_text)
+    # print(' input:', r.usage.input_tokens, 'tokens')
+    # print('output:', r.usage.output_tokens, 'tokens')

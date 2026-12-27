@@ -30,7 +30,7 @@ Your API key is a password that can spend money. Never put it in your code, and 
 
 ## First Request
 
-The following code sends a short text to the model and prints its answer and how many tokens it used. Like the other examples in this chapter, it uses GPT-6 Luna, which is among the cheapest models in the [price table](llm-comparisons#price-and-context-window) and good enough for these tasks.
+Let us send a short text to a model, and print its answer and how many tokens it used. Like the other examples in this chapter, this one uses GPT-6 Luna, which is among the cheapest models in the [price table](llm-comparisons#price-and-context-window) and good enough for these tasks.
 
 ```python showLineNumbers
 from dotenv import load_dotenv
@@ -72,7 +72,7 @@ The first line is the model's answer, `Hello!`. The second line is `response.usa
 
 | Field | What it counts |
 |---|---|
-| `input_tokens` | Tokens in your request. A GPT tokenizer splits the two-word input into 3 tokens (`Say`, ` hello`, `.`). The count also includes about 6 fixed tokens added around your text, which makes 9. |
+| `input_tokens` | Tokens in your request. A GPT tokenizer splits the two-word input into 3 tokens (`Say`, ` hello`, `.`). The API also adds 6 fixed tokens, 4 to mark the message and 2 once per request, which makes 9. |
 | `output_tokens` | Tokens the model generated, including any reasoning tokens. A GPT tokenizer splits the answer into 2 tokens (`Hello`, `!`). The count also includes about 4 fixed tokens added around the answer, which makes 6. |
 | `total_tokens` | `input_tokens` + `output_tokens` (9 + 6 = 15). |
 | `input_tokens_details` | A breakdown of the input tokens, mostly about [caching](prompt-caching). All the counts are 0 here because this short, first-time request has nothing to reuse. |
@@ -100,26 +100,27 @@ response = client.responses.create(
 )
 ```
 
+* L3-4: The guidance goes in `instructions`, and the `input` is the same as before.
+
 <Run>
 
 ```python
-print(response.output_text)
-print(response.usage)
+print('answer:', response.output_text)
+print(' input:', response.usage.input_tokens, 'tokens')
+print('output:', response.usage.output_tokens, 'tokens')
 ```
 
-```json
-Ahoy there! 👋
-ResponseUsage(
-    input_tokens=18,
-    output_tokens=10,
-    total_tokens=28,
-    input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
-    output_tokens_details=OutputTokensDetails(reasoning_tokens=0))
+```text
+answer: Ahoy there! 👋
+ input: 18 tokens
+output: 10 tokens
 ```
 
 </Run>
 
-The model answers in character, as the instructions asked. The input is 18 tokens, twice as many as the previous request, because the instructions are sent as a message of their own: `You are a pirate.` takes 5 tokens, `Say hello.` takes 3, and each of the two messages adds about 5 fixed tokens. The output is 10 tokens because the answer, `Ahoy there! 👋`, takes 6 tokens (2 of them for the emoji) and the fixed tokens add about 4 more.
+The model answers in character, as the instructions asked. The input is 18 tokens, twice as many as the previous request, because the instructions are sent as a message of their own: `You are a pirate.` takes 5 tokens, `Say hello.` takes 3, each of the two messages adds 4 fixed tokens, and the request adds 2. The output is 10 tokens because the answer, `Ahoy there! 👋`, takes 6 tokens (2 of them for the emoji) and the fixed tokens add about 4 more.
+
+Both answers are plain text, which is easy to read for people but not for a program. [Structured Output](structured-output) turns the answer into data.
 
 <Quiz hw="hw1" id="Q9">
 

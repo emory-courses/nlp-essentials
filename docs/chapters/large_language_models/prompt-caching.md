@@ -9,7 +9,7 @@ Many requests start with the same long text, such as instructions, reference doc
 
 ## Prefix
 
-The example sends three unrelated questions as three separate requests. All of them use the same long `instructions`, which describe Captain Redbeard and his pirate ship [Salty Gull](https://github.com/emory-courses/nlp-essentials/blob/main/dat/pirate_captain.txt) in about 1,070 tokens. The function `read()` loads them from a file:
+Let us send three unrelated questions as three separate requests. All of them use the same long `instructions`, which describe Captain Redbeard and his pirate ship [Salty Gull](https://github.com/emory-courses/nlp-essentials/blob/main/dat/pirate_captain.txt) in about 1,070 tokens. The function `read()` loads them from a file:
 
 ```python showLineNumbers
 def read(path: str) -> str:
@@ -23,6 +23,7 @@ def read(path: str) -> str:
 The function `ask()` sends one question together with the instructions:
 
 ```python showLineNumbers
+from openai import OpenAI
 from openai.types.responses import Response
 
 def ask(client: OpenAI, instructions: str, question: str) -> Response:
@@ -35,8 +36,8 @@ def ask(client: OpenAI, instructions: str, question: str) -> Response:
     )
 ```
 
-* L1: [`Response`](https://developers.openai.com/api/reference/python/resources/responses) is the class of the object that `client.responses.create()` returns, the `response` of the earlier pages. It is imported here only for the return annotation of `ask()`.
-* L3: `client` is the one created in [LLM API](llm-api), `instructions` is the text that all requests share, and `question` is the question to ask. The function returns the whole response, so that its `usage` can be read.
+* L2: [`Response`](https://developers.openai.com/api/reference/python/resources/responses) is the class of the object that `client.responses.create()` returns, the `response` of the earlier pages. It is imported here only for the return annotation of `ask()`.
+* L4: `client` is the one created in [LLM API](llm-api), `instructions` is the text that all requests share, and `question` is the question to ask. The function returns the whole response, so that its `usage` can be read.
 
 The run prints the `input_tokens` of each request, followed by its `cached_tokens` and `cache_write_tokens`, in aligned columns:
 
@@ -99,11 +100,14 @@ The run prints how the written tokens are split by lifetime:
 <Run>
 
 ```python
-print(response.usage.input_tokens_details.cache_write_tokens_details)
+written = response.usage.input_tokens_details.cache_write_tokens_details
+print('  12 hours:', written.ttl_12h_tokens, 'tokens')
+print('30 minutes:', written.ttl_30m_tokens, 'tokens')
 ```
 
 ```text
-InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=1078, ttl_30m_tokens=0)
+  12 hours: 1078 tokens
+30 minutes: 0 tokens
 ```
 
 </Run>
@@ -137,6 +141,8 @@ The table below applies the equation to the three requests under each lifetime, 
 Input, Cached, C-Write and Other are the token counts defined above. 30m, 12h and None are the input costs with a 30-minute cache, a 12-hour cache, and no caching.
 
 The first request costs more with caching, because writing to the cache costs 25% more than ordinary input for 30 minutes and 150% more for 12 hours. From the second request on, the instructions are read from the cache, and after three requests the 30-minute input cost is about half. The 12-hour cost is barely below no caching, because its writes cost twice as much as the 30-minute ones. It is worth paying only when more than 30 minutes can pass between requests, since frequent requests keep renewing the 30-minute cache. The output cost is the same either way.
+
+The three questions on this page do not depend on each other. In a conversation, a question often builds on the earlier ones, although the model does not remember them. [Multi-turn Interactions](multi-turn-interactions) shows how to continue a conversation.
 
 <Quiz hw="hw1" id="Q13">
 

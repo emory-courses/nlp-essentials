@@ -6,7 +6,7 @@ sidebar_label: Overview
 
 # Large Language Models
 
-Large language models (LLMs) have transformed how we interact with AI systems, enabling natural language conversations and complex reasoning tasks. Understanding how to effectively communicate with these models is fundamental to leveraging their capabilities and developing advanced AI systems.
+Large language models (LLMs) can answer questions, write code and hold conversations, but what you get from them depends on how you use them. The model you choose and the way you write a request determine how good the answer is, whether a program can use it, and how much it costs. A single setting can turn a wrong answer into a correct one, or make the same request several times more expensive.
 
 * [LLM Foundations](llm-foundations)
 * [LLM Comparisons](llm-comparisons)

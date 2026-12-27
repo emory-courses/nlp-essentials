@@ -68,8 +68,8 @@ if __name__ == '__main__':
     client = OpenAI()
 
     response = pirate_conversation(client)
-    print(response.output_text)
-    print(response.usage.input_tokens)
+    print('answer:', response.output_text)
+    print(' input:', response.usage.input_tokens, 'tokens')
 
     history = [developer_message()]
     while True:
@@ -79,5 +79,4 @@ if __name__ == '__main__':
         print(f'Bot: {response.output_text}')
 
     for response in stored_conversation(client):
-        print(response.output_text)
-        print(response.usage.input_tokens)
+        print(response.usage.input_tokens, 'input tokens:', response.output_text)

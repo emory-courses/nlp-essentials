@@ -26,20 +26,21 @@ response = client.responses.create(
 )
 ```
 
-* `developer`: the developer who builds the application. It is the conversation's equivalent of `instructions`, and it takes priority over `user` messages. The API also accepts `system`, which means the same.
-* `user`: written by the person using the application.
-* `assistant`: written by the model in an earlier turn.
+* L4: `input` is a list of messages instead of a single text. Each message is a dictionary with its `role` and `content`.
+* L5: `developer` messages are written by the developer who builds the application. They are the conversation's equivalent of `instructions`, and take priority over `user` messages. The API also accepts `system`, which means the same.
+* L6, L8, L10: `user` messages are written by the person using the application.
+* L7, L9: `assistant` messages are written by the model in an earlier turn.
 
 <Run>
 
 ```python
-print(response.output_text)
-print(response.usage.input_tokens)
+print('answer:', response.output_text)
+print(' input:', response.usage.input_tokens, 'tokens')
 ```
 
 ```text
-Thank ye, matey!
-59
+answer: Thank ye, matey!
+ input: 59 tokens
 ```
 
 </Run>
@@ -62,6 +63,7 @@ def developer_message(path: str = 'dat/pirate_captain.txt') -> dict:
 The function `reply()` performs one turn of the conversation:
 
 ```python showLineNumbers
+from openai import OpenAI
 from openai.types.responses import Response
 
 def reply(client: OpenAI, history: list[dict], message: str) -> Response:
@@ -76,8 +78,10 @@ def reply(client: OpenAI, history: list[dict], message: str) -> Response:
     return response
 ```
 
-* L3: `client` is the one created in [LLM API](llm-api), `history` is the list of all messages so far, and `message` is the new message of the user. The function returns the whole response.
-* L3-12: `history: list[dict]` annotates a [list](https://docs.python.org/3/tutorial/datastructures.html#more-on-lists) whose items are dictionaries, and `append()` adds an item at the end of the list. The function changes the caller's `history` in place, so the caller does not need to reassign it.
+* L4: `client` is the one created in [LLM API](llm-api), `history` is the list of all messages so far, and `message` is the new message of the user. The function returns the whole response.
+* L4-13: `history: list[dict]` annotates a [list](https://docs.python.org/3/tutorial/datastructures.html#more-on-lists) whose items are dictionaries, and `append()` adds an item at the end of the list. The function changes the caller's `history` in place, so the caller does not need to reassign it.
+
+Let us chat with the captain:
 
 <Run>
 
@@ -122,17 +126,13 @@ third = client.responses.create(model='gpt-6-luna', reasoning={'effort': 'none'}
 
 ```python
 for response in (first, second, third):
-    print(response.output_text)
-    print(response.usage.input_tokens)
+    print(response.usage.input_tokens, 'input tokens:', response.output_text)
 ```
 
 ```text
-Ahoy there! 👋
-18
-Fair winds and goodbye, matey! 🏴‍☠️
-38
-Thank ye kindly, matey! 🏴‍☠️
-68
+18 input tokens: Ahoy there! 👋
+38 input tokens: Fair winds and goodbye, matey! 🏴‍☠️
+68 input tokens: Thank ye kindly, matey! 🏴‍☠️
 ```
 
 </Run>
@@ -154,6 +154,8 @@ Both give the model guidance, but they differ in what happens after the request:
 | Caching | Cached as part of the [prefix](prompt-caching) | On GPT-6 Luna, cached as part of the prefix as long as it stays the same; on GPT-6.2 and later models, never cached |
 
 Use a `developer` message for guidance that applies to the whole conversation, and `instructions` for a single request or for guidance that changes between turns.
+
+This chapter has counted tokens on almost every page, but not explained how a text is split into them. [Tokenization](/chapters/tokenization/overview) begins with the most natural pieces, words, and ends with the tokens of today's LLMs.
 
 <Quiz hw="hw1" id="Q14">
 

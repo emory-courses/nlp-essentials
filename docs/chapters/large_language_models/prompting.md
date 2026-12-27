@@ -12,13 +12,16 @@ A **prompt** is the input given to a model, including any instructions. **Prompt
 The function `ask()` sends a prompt to a model:
 
 ```python showLineNumbers
+from openai import OpenAI
+
 def ask(client: OpenAI, prompt: str) -> str:
     return client.responses.create(model='gpt-6-luna', input=prompt).output_text
 ```
 
-* L1: `client: OpenAI` and `prompt: str` are [type annotations](https://docs.python.org/3/tutorial/controlflow.html#function-annotations) on the parameters, and `-> str` annotates the value the function returns. They tell the reader what goes in and what comes out, but Python does not enforce them, and [Structured Output](structured-output#pydantic) uses the same idea for the fields of a class.
-* L1: `client` is the one created in [LLM API](llm-api), and `prompt` is the text to send. The function returns the reply of the model.
-* L2: `ask()` sends the prompt as the `input` and returns `output_text`.
+* L1: `OpenAI` is the class of the `client`. It is imported here only for the annotations of the parameters.
+* L3: `client: OpenAI` and `prompt: str` are [type annotations](https://docs.python.org/3/tutorial/controlflow.html#function-annotations) on the parameters, and `-> str` annotates the value the function returns. They tell the reader what goes in and what comes out, but Python does not enforce them, and [Structured Output](structured-output#pydantic) uses the same idea for the fields of a class.
+* L3: `client` is the one created in [LLM API](llm-api), and `prompt` is the text to send. The function returns the reply of the model.
+* L4: `ask()` sends the prompt as the `input` and returns `output_text`.
 
 Compare two prompts that ask the model to summarize the same text into bullet points, `vague_prompt()` and `clear_prompt()`:
 
@@ -34,7 +37,7 @@ def clear_prompt(client: OpenAI, text: str) -> str:
 * L2: A string that starts with `f` is an [f-string](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals) (formatted string literal). Each `{...}` is replaced by the value of the expression inside it, so `{text}` becomes the text to summarize. The prompt is built from a template, and the same function works for any text.
 * L5: The `f` prefix is needed, otherwise `{text}` is sent as literal text. `\n\n` is a blank line that separates the instruction from the text.
 
-Run each prompt on the same text:
+Let us run each prompt on the same text:
 
 <Run>
 
@@ -88,7 +91,7 @@ def delimited_prompt(client: OpenAI, text: str) -> str:
 * L4: The instructions name the tags and say how to treat what is inside them.
 * L5: The text is the only content of `input`, wrapped in the tags.
 
-Run it on the same text with a sentence added at the end that looks like an instruction:
+Let us run it on the same text with a sentence added at the end that looks like an instruction:
 
 <Run>
 
@@ -162,6 +165,8 @@ Timeline: Mon all day: annual safety training (sales meeting postponed) | Wed by
 Each example in `shots` is written in the same `<text>` / `Timeline:` form as the question. The few-shot reply follows these examples and is a single line with the days separated by `|`.
 
 The few-shot prompt does not guarantee a clean answer: the model repeated the label `Timeline:` that the prompt had already written, so the reply still needs to be checked.
+
+A program often starts every request with the same long text, such as detailed instructions or a document. [Prompt Caching](prompt-caching) makes it cheaper to send that text again.
 
 <Quiz hw="hw1" id="Q12">
 

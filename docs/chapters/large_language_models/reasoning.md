@@ -9,7 +9,7 @@ A **reasoning model** thinks before it answers. This thinking is made of **reaso
 
 ## Effort
 
-The **effort** controls how much the model reasons. GPT-6 Luna accepts `none`, `low`, `medium`, `high`, `xhigh`, and `max`; the higher the effort, the more the model reasons before answering. Some models, such as GPT-6.2 Sol, do not accept `none`, so their reasoning cannot be turned off. If you do not set it, the default is `medium`. The examples on this page use a calculation that needs reasoning:
+The **effort** controls how much the model reasons. GPT-6 Luna accepts `none`, `low`, `medium`, `high`, `xhigh`, and `max`; the higher the effort, the more the model reasons before answering. Some models, such as GPT-6.2 Sol, do not accept `none`, so their reasoning cannot be turned off. If you do not set it, the default is `medium`. Let us use a calculation that needs reasoning, and leave the effort at its default:
 
 ```python showLineNumbers
 response = client.responses.create(
@@ -19,21 +19,20 @@ response = client.responses.create(
 )
 ```
 
+* L3: Ask for the number only, so that the answer itself takes few tokens.
+
 <Run>
 
 ```python
-print(response.output_text)
-print(response.usage)
+print('   answer:', response.output_text)
+print('   output:', response.usage.output_tokens, 'tokens')
+print('reasoning:', response.usage.output_tokens_details.reasoning_tokens, 'tokens')
 ```
 
-```json
-399/13
-ResponseUsage(
-    input_tokens=36,
-    output_tokens=94,
-    total_tokens=130,
-    input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
-    output_tokens_details=OutputTokensDetails(reasoning_tokens=85))
+```text
+   answer: 399/13
+   output: 94 tokens
+reasoning: 85 tokens
 ```
 
 </Run>
@@ -49,30 +48,25 @@ response = client.responses.create(
 )
 ```
 
+* L5: `reasoning` is a dictionary, in which `effort` sets how much the model reasons.
+
 <Run>
 
 ```python
-print(response.output_text)
-print(response.usage)
+print('   answer:', response.output_text)
+print('   output:', response.usage.output_tokens, 'tokens')
+print('reasoning:', response.usage.output_tokens_details.reasoning_tokens, 'tokens')
 ```
 
-```json
-435/13
-ResponseUsage(
-    input_tokens=36,
-    output_tokens=7,
-    total_tokens=43,
-    input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
-    output_tokens_details=OutputTokensDetails(reasoning_tokens=0))
+```text
+   answer: 435/13
+   output: 7 tokens
+reasoning: 0 tokens
 ```
 
 </Run>
 
 There are no reasoning tokens, so the request is cheap, but this time the answer is wrong: $435 / 13$ instead of $399 / 13$. Reasoning helps with harder problems.
-
-<!-- :::info
-GPT-6 Luna rejects `temperature` and `top_p` unless the effort is `none`. [Sampling](/chapters/decoding_strategies/sampling) explains what they do.
-::: -->
 
 ## Token Limit
 
@@ -88,25 +82,24 @@ response = client.responses.create(
 )
 ```
 
+* L5-6: Ask for a high effort, but allow only 16 output tokens, the smallest limit that the API accepts.
+
 <Run>
 
 ```python
-print(response.status)
-print(response.incomplete_details)
-print(repr(response.output_text))
-print(response.usage)
+print('   status:', response.status)
+print('   reason:', response.incomplete_details.reason)
+print('   answer:', repr(response.output_text))
+print('   output:', response.usage.output_tokens, 'tokens')
+print('reasoning:', response.usage.output_tokens_details.reasoning_tokens, 'tokens')
 ```
 
-```json
-incomplete
-IncompleteDetails(reason='max_output_tokens')
-''
-ResponseUsage(
-    input_tokens=36,
-    output_tokens=16,
-    total_tokens=52,
-    input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
-    output_tokens_details=OutputTokensDetails(reasoning_tokens=16))
+```text
+   status: incomplete
+   reason: max_output_tokens
+   answer: ''
+   output: 16 tokens
+reasoning: 16 tokens
 ```
 
 </Run>
@@ -139,21 +132,20 @@ summary = [part.text
 
 ```python
 print('\n'.join(summary))
-print(response.output_text)
-print(response.usage)
+print()
+print('   answer:', response.output_text)
+print('   output:', response.usage.output_tokens, 'tokens')
+print('reasoning:', response.usage.output_tokens_details.reasoning_tokens, 'tokens')
 ```
 
-```json
+```text
 **Calculating numbers**
 
 I'm working through some math here. First, I compute 408 minus 9, which equals 399. Then, I divide that by 13, and it gives me approximately 30.6923076923, which seems to repeat. I notice that when I multiply 13 by 30, I get 390, with a remainder of 9. So, it looks like I’m confirming that the repeating decimal is indeed linked to the calculations I’m performing.
-30.6923076923
-ResponseUsage(
-    input_tokens=36,
-    output_tokens=53,
-    total_tokens=89,
-    input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
-    output_tokens_details=OutputTokensDetails(reasoning_tokens=41))
+
+   answer: 30.6923076923
+   output: 53 tokens
+reasoning: 41 tokens
 ```
 
 </Run>
@@ -164,17 +156,14 @@ To compare, change `'low'` to `'high'` and run the same code:
 
 <Run>
 
-```json
+```text
 **Calculating decimal values**
 
 I need to calculate 17 times 24, which equals 408. Then, I subtract 9, which gives me 399. Dividing that by 13 results in approximately 30.6923076923, which is a repeating decimal. When I multiply 13 by 30, I get 390 and have a remainder of 9. So I can express this as 30 plus 9 over 13, which aligns with my previous decimal finding. I might clarify that the result is purely numerical.
-30.6923076923
-ResponseUsage(
-    input_tokens=36,
-    output_tokens=90,
-    total_tokens=126,
-    input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=InputTokensDetailsCacheWriteTokensDetails(ttl_12h_tokens=0, ttl_30m_tokens=0)),
-    output_tokens_details=OutputTokensDetails(reasoning_tokens=78))
+
+   answer: 30.6923076923
+   output: 90 tokens
+reasoning: 78 tokens
 ```
 
 </Run>
@@ -193,6 +182,8 @@ A higher effort makes the model write more reasoning tokens, which are billed as
 | `high` | 10 | 92.4 | 103.6 | 0.0000554 |
 
 Without reasoning, the model is the cheapest, but it was wrong in all 10 requests, and nothing in the response tells you so. From `low` up, every answer was correct, yet `medium` cost about 50% more than `low`, and `high` about 60% more. For this problem, `low` is the best choice: it is the cheapest level that was always correct. Harder problems may need more effort, so test your own task before choosing.
+
+Reasoning cannot make up for a request that does not say what you want. [Prompting](prompting) is about writing requests that do.
 
 <Quiz hw="hw1" id="Q11">
 

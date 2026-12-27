@@ -84,7 +84,7 @@ Sentences that share more words are mapped to points that are closer together, s
 
 <span className="chapter-tag">[→ Distributional Semantics](/chapters/distributional_semantics/overview)</span>
 
-To capture meaning better, a neural language model can learn a vector for each word from a large amount of text. Such a vector is called an **embedding**. Unlike the vectors above, its numbers are learned from data rather than filled in by checking which words appear. This approach rests on the **distributional hypothesis**: words that appear in similar contexts have similar meanings:
+To capture meaning better, a neural language model can [learn a vector for each word](https://arxiv.org/abs/1301.3781) from a large amount of text. Such a vector is called an **embedding**. Unlike the vectors above, its numbers are learned from data rather than filled in by checking which words appear. This approach rests on the [**distributional hypothesis**](https://doi.org/10.1080/00437956.1954.11659520): words that appear in similar contexts have similar meanings:
 
 ![Several sentences containing "Paris", with the surrounding words highlighted, are used to train a neural network that produces a vector for "Paris"](/img/large_language_models/word2vec.svg)
 
@@ -102,11 +102,11 @@ As a result, words used in similar contexts end up close to each other, and a wo
 
 <span className="chapter-tag">[→ Sequence Modeling](/chapters/contextual_encoding/overview)</span>
 
-With embeddings as input, neural networks could turn one sequence into another, such as an English sentence into a French one. In the **encoder-decoder framework**, an **encoder** reads the input and turns every word into an embedding, and a **decoder** writes the output from them:
+With embeddings as input, neural networks could turn one sequence into another, such as an English sentence into a French one. In the [**encoder-decoder framework**](https://arxiv.org/abs/1409.3215), an **encoder** reads the input and turns every word into an embedding, and a **decoder** writes the output from them:
 
 ![An encoder reads "The students brainstormed trailblazing ideas." and a decoder writes its French translation from the encoder's embeddings](/img/large_language_models/encoder-decoder.svg)
 
-Early encoder-decoder models read one token at a time and squeezed the whole input into a single embedding, so they struggled with long inputs. **Attention**, which lets a model look back at every input token, was introduced to fix this. The **Transformer** then built both the encoder and the decoder around it: each token looks at the other tokens directly, and its embedding changes with its context. In the figure, every word is connected to every word, including itself, and a thicker line means stronger attention (words stand in for tokens, and the weights are made up):
+Early encoder-decoder models read one token at a time and squeezed the whole input into a single embedding, so they struggled with long inputs. [**Attention**](https://arxiv.org/abs/1409.0473), which lets a model look back at every input token, was introduced to fix this. The [**Transformer**](https://arxiv.org/abs/1706.03762) then built both the encoder and the decoder around it: each token looks at the other tokens directly, and its embedding changes with its context. In the figure, every word is connected to every word, including itself, and a thicker line means stronger attention (words stand in for tokens, and the weights are made up):
 
 ![Every word in the sentence is connected to every word by lines of different thickness](/img/large_language_models/attention.svg)
 
@@ -120,8 +120,19 @@ Early encoder-decoder models read one token at a time and squeezed the whole inp
 
 <span className="chapter-tag">[→ Towards Agentic AI](/chapters/transformers_to_llms/overview)</span>
 
-A Transformer that is made much larger and trained in stages becomes an LLM that can follow instructions. With tools, it can also act:
+A Transformer that is made much larger and [trained in stages](https://arxiv.org/abs/2203.02155) becomes an LLM that can follow instructions. With tools, it can also act:
 
 ![Three stages of training, pretraining, instruction tuning, and feedback, followed by an agent that uses tools](/img/large_language_models/llm-stages.svg)
 
 Such a model can be asked to translate, summarize, or answer questions, tasks that used to need separate models. Given tools such as a web search or a code runner, the model can ask to use one, read the result, and continue until the task is done. A model working this way is called an **agent**. In every case, it still produces one token at a time, so what it writes is likely but not always true.
+
+Today's LLMs share these foundations, but they differ in what they can do, what they cost, and whether you can run them yourself. [LLM Comparisons](llm-comparisons) looks at how to choose among them.
+
+## References
+
+1. [Distributional Structure](https://doi.org/10.1080/00437956.1954.11659520), Harris, Word, 10(2-3), 1954.
+2. [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781), Mikolov et al., ICLR Workshop, 2013.
+3. [Sequence to Sequence Learning with Neural Networks](https://arxiv.org/abs/1409.3215), Sutskever et al., NeurIPS, 2014.
+4. [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473), Bahdanau et al., ICLR, 2015.
+5. [Attention Is All You Need](https://arxiv.org/abs/1706.03762), Vaswani et al., NeurIPS, 2017.
+6. [Training Language Models to Follow Instructions with Human Feedback](https://arxiv.org/abs/2203.02155), Ouyang et al., NeurIPS, 2022.

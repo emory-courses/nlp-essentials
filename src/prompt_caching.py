@@ -59,4 +59,6 @@ if __name__ == '__main__':
         max_output_tokens=300,
         prompt_cache_options={'ttl': '12h'}
     )
-    print(response.usage.input_tokens_details.cache_write_tokens_details)
+    written = response.usage.input_tokens_details.cache_write_tokens_details
+    print('  12 hours:', written.ttl_12h_tokens, 'tokens')
+    print('30 minutes:', written.ttl_30m_tokens, 'tokens')
