@@ -139,6 +139,12 @@ None of them is split as it should be:
 
 Whether a split is correct can depend on the task. If you want to treat all references alike, for example, splitting "_[26]_" into a bracket, a number and a bracket would be better. Here, we keep each reference as one token because it identifies a specific source.
 
+<Quiz hw="hw2" id="Q1">
+
+**Q1** (0.2 pts): When should a word with a hyphen, such as "_15th-largest_", be split into its parts, and when should it stay one token?
+
+</Quiz>
+
 ## Special Cases
 
 To fix these errors, some tokens must be joined again. The function `count_joined()` finds out how many tokens at the beginning of a list belong together:
@@ -232,9 +238,9 @@ print([token for token in counts if not token.isalpha()])
 
 However, this takes three functions. [Pattern-based Tokenization](pattern-based-tokenization) does the same with a single pattern.
 
-<Quiz hw="hw2" id="Q1">
+<Quiz hw="hw2" id="Q2">
 
-**Q1** (0.2 pts): Our tokenizer makes no mistakes on the article. Why is this not enough to call it a good tokenizer, and how would you test it?
+**Q2** (0.2 pts): Our tokenizer makes no mistakes on the article. Why is this not enough to call it a good tokenizer, and how would you test it?
 
 </Quiz>
 

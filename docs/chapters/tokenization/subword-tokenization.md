@@ -101,9 +101,9 @@ True
 
 </Run>
 
-<Quiz hw="hw2" id="Q5">
+<Quiz hw="hw2" id="Q6">
 
-**Q5** (0.2 pts): Suppose that we split the text only at whitespace, so that each chunk is a word with the space before it. No spaces are lost. How would the tokens that BPE learns differ from those learned with `chunk_patterns`, and why does it matter?
+**Q6** (0.2 pts): Suppose that we split the text only at whitespace, so that each chunk is a word with the space before it. No spaces are lost. How would the tokens that BPE learns differ from those learned with `chunk_patterns`, and why does it matter?
 
 </Quiz>
 
@@ -261,9 +261,9 @@ The number of merges is a choice. The vocabulary consists of the 256 bytes plus 
 BPE is not the only way to learn subwords. WordPiece, used by BERT, does not simply join the most frequent pair, but chooses its merges by a different score. SentencePiece is a tool that learns subwords with BPE or another method, directly from raw text, without pre-tokenization.
 :::
 
-<Quiz hw="hw2" id="Q6">
+<Quiz hw="hw2" id="Q7">
 
-**Q6** (0.2 pts): For English text, BPE would learn almost the same tokens if it started from characters instead of bytes. What is the advantage of starting from bytes, and what does it cost?
+**Q7** (0.2 pts): For English text, BPE would learn almost the same tokens if it started from characters instead of bytes. What is the advantage of starting from bytes, and what does it cost?
 
 </Quiz>
 
@@ -353,9 +353,9 @@ Emory is researching health in the United States.
 
 </Run>
 
-<Quiz hw="hw2" id="Q7">
+<Quiz hw="hw2" id="Q8">
 
-**Q7** (0.2 pts): Suppose that `pre_tokenize()` returned the following chunks for the cats and dogs example in [Pre-tokenization](#pre-tokenization):
+**Q8** (0.2 pts): Suppose that `pre_tokenize()` returned the following chunks for the cats and dogs example in [Pre-tokenization](#pre-tokenization):
 
 ```text
 ['It', "'s", ' ', '25', '   ', 'cats', ',', '\n', 'not', ' ', 'dogs', '!']

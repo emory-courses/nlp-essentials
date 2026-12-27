@@ -152,6 +152,12 @@ rules: [['est', 'e', 'est']]
 * Each rule has an ending, its replacement, and the suffix that the ending stands for. For example, `['ies', 'y', 's']` turns "_universities_" into "_university_" and the suffix "_s_". Every rule is needed for at least one word of the article: `['i', 'us', 'i']` is there only for "_alumni_".
 * An irregular form has no suffix that can be split off, so it has the name of its grammatical feature instead (e.g., `PAST`).
 
+<Quiz hw="hw2" id="Q4">
+
+**Q4** (0.2 pts): Our lexica cover only inflection. If we also split derived words (e.g., "_national_" into "_nation_" + "_al_"), more words would share tokens. Why could this mislead a model, and why is it less of a problem for inflection?
+
+</Quiz>
+
 ## Morphological Analysis
 
 The function `analyze()` looks for a word among the verbs first, then among the nouns, and then among the adjectives:
@@ -305,9 +311,9 @@ Morphemes solve a problem that word-based and pattern-based tokenization share: 
 
 [Subword Tokenization](subword-tokenization) avoids both costs: it learns the pieces of words from data, and these pieces can be joined into the exact words.
 
-<Quiz hw="hw2" id="Q4">
+<Quiz hw="hw2" id="Q5">
 
-**Q4** (0.2 pts): Today's tokenizers learn their tokens from data. When would you still give a tokenizer a lexicon made by people, and why?
+**Q5** (0.2 pts): Today's tokenizers learn their tokens from data. When would you still give a tokenizer a lexicon made by people, and why?
 
 </Quiz>
 
