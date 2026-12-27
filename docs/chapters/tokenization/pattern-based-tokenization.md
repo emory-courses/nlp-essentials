@@ -50,7 +50,7 @@ cat          ['cat']
 
 * The `r` before a string makes it a [raw string](https://docs.python.org/3/howto/regex.html#the-backslash-plague), in which Python leaves every backslash as it is.
 * `[sdmt]` matches one of the characters in the brackets. It does not look for the word "_sdmt_": every match is a single letter, and the order in the brackets makes no difference.
-* `[^sdmt]` means the opposite, because of the `^` right after the opening bracket: one character that is *not* in the brackets.
+* `[^sdmt]` means the opposite, because of the `^` right after the opening bracket: one character that is not in the brackets.
 * `\d` matches a digit, `\w` a letter of any language, a digit or an underscore, and `\s` a whitespace character, such as a space or a line break. "_65_" gives two matches, because each of these parts stands for only one character.
 * A capital letter means the opposite: `\W` matches any character that `\w` does not match. `\D` and `\S` work in the same way.
 * These parts can also be used in brackets: `[^\w\s]` matches a character that neither `\w` nor `\s` matches, which leaves the punctuation marks and symbols.
@@ -206,9 +206,32 @@ cat(?!s)     ['cat']
 * `\b` is the edge of a word. `\bis\b` finds only the word "_is_", and not the "_is_" in "_this_".
 * `(?! )` is a **negative lookahead**: what is inside it must not come next. `cat(?!s)` finds only the "_cat_" that is not followed by an "_s_".
 
-## Token Differences
+## Words and Punctuation Marks
 
-To see how a pattern differs from the word-based tokenizer, we need to compare their tokens. The function `diff()` finds the types that appear more often in one of two lists than in the other:
+The simplest pattern for tokens has only two alternatives, one for words and one for punctuation marks. Let us apply it to [emory-wiki.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/emory-wiki.txt):
+
+```python showLineNumbers
+with open('dat/emory-wiki.txt') as fin:
+    text = fin.read()
+
+pattern_tokens = re.findall(r'\w+|[^\w\s]', text)
+```
+
+* L4: `\w+` matches a word or a number, and `[^\w\s]` matches a punctuation mark or a symbol. Nothing matches the spaces, so they are skipped.
+
+<Run>
+
+```python
+print(f'{len(pattern_tokens)} tokens')
+```
+
+```text
+411 tokens
+```
+
+</Run>
+
+To see how these tokens differ from those of the word-based tokenizer, the function `diff()` finds the types that appear more often in one of two lists than in the other:
 
 ```python showLineNumbers
 from collections import Counter
@@ -221,40 +244,26 @@ def diff(a: list[str], b: list[str]) -> tuple[list[str], list[str]]:
 * L3: `a` and `b` are two lists of tokens. The function returns two lists of types: those that appear more often in `a`, and those that appear more often in `b`.
 * L5: Subtracting one `Counter` from another keeps only the items with a count above zero, so `a - b` has the types that `a` contains more often than `b`.
 
-Let us try a pattern on [emory-wiki.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/emory-wiki.txt), and compare its tokens with those of `tokenize_word()`:
-
-```python showLineNumbers
-from src.word_based_tokenization import tokenize_word
-
-word_tokens = tokenize_word('dat/emory-wiki.txt')
-
-with open('dat/emory-wiki.txt') as fin:
-    text = fin.read()
-
-pattern_tokens = re.findall(r'\w+|[^\w\s]', text)
-more_pattern, more_word = diff(pattern_tokens, word_tokens)
-```
-
-* L1: Import `tokenize_word()` from the script of Word-based Tokenization, which is a [module](https://docs.python.org/3/tutorial/modules.html) in the src directory.
-* L8: `\w+` matches a word or a number, and `[^\w\s]` matches a punctuation mark or a symbol. Nothing matches the spaces, so they are skipped.
-
 <Run>
 
 ```python
-print(f'{len(pattern_tokens)} tokens')
+from src.word_based_tokenization import tokenize_word
+
+word_tokens = tokenize_word('dat/emory-wiki.txt')
+more_pattern, more_word = diff(pattern_tokens, word_tokens)
 print('more in pattern:', more_pattern)
 print('more in word:', more_word)
 ```
 
 ```text
-411 tokens
 more in pattern: [',', '.', '[', '18', ']', '19', '20', '21', '22', 'U', 'S', "'", 's', '23', '24', '25', '9', '26', '27', 'R', '&', 'D', '28', '29', '5', '30', '149', '000', '31', '32', '33']
 more in word: ['[18]', '[19]', '[20]', '[21]', '[22]', 'U.S.', "'s", '[23]', '[24]', '[25]', '[9]', '[26]', '[27]', 'R&D', '[28]', '[29]', '[5]', '[30]', '149,000', '[31]', '[32]', '[33]']
 ```
 
 </Run>
 
-The pattern gives as many tokens as `delimit()`, 411, and what still differs are the special cases of Word-based Tokenization: the pattern has more of "_R_", "_&_" and "_D_", for example, and the word tokenizer has "_R&D_". The pattern also has more of "_,_" and "_._", because it splits "_149,000_" and "_U.S._".
+* The first line imports `tokenize_word()` from the script of Word-based Tokenization, which is a [module](https://docs.python.org/3/tutorial/modules.html) in the src directory.
+* The pattern gives as many tokens as `delimit()`, 411, and what still differs are the special cases of Word-based Tokenization: the pattern has more of "_R_", "_&_" and "_D_", for example, and the word tokenizer has "_R&D_". The pattern also has more of "_,_" and "_._", because it splits "_149,000_" and "_U.S._".
 
 ## Special Cases
 
@@ -304,8 +313,10 @@ same order: True
 
 There is no difference left: `tokenize_pattern()` gives exactly the same 363 tokens as `tokenize_word()`, in the same order. Seven short parts replace the 21 lines of `delimit()`, `count_joined()` and `postprocess()`.
 
+Regular expressions are also used to find and change information in a text. For example, `re.search()` returns the first match with its position (a [match object](https://docs.python.org/3/library/re.html#match-objects)), and `re.sub()` replaces every match with another string.
+
 :::info
-Regular expressions are also used to find and change information in a text. For example, `re.search()` returns the first match with its position (a [match object](https://docs.python.org/3/library/re.html#match-objects)), and `re.sub()` replaces every match with another string. The Python documentation describes the [full syntax](https://docs.python.org/3/library/re.html#regular-expression-syntax), and [regex101](https://regex101.com) lets you try a pattern and explains each part of it.
+The Python documentation describes the [full syntax](https://docs.python.org/3/library/re.html#regular-expression-syntax), and [regex101](https://regex101.com) lets you try a pattern and explains each part of it.
 :::
 
 A pattern describes only what a word looks like, so "_center_" and "_centers_" are still two unrelated tokens, although they are forms of the same word. [Morpheme-based Tokenization](morpheme-based-tokenization) looks inside words to connect them.

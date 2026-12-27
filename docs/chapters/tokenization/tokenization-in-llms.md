@@ -190,7 +190,7 @@ article         432        438
 
 </Run>
 
-For a single message, GPT-6 Luna always counts exactly 6 more, however long the text is. Four of them fit the special tokens and the role around the message, as in [Special Tokens](#special-tokens). The other two are probably `<|start|>` and `assistant`, which tell the model to begin its answer. The rest of the count is the same, which is a strong sign that the tokens on this page are also those of GPT-6 Luna.
+In all three rows, GPT-6 Luna counts exactly 6 more, although the texts differ greatly in length. Four of them fit the special tokens and the role around the message, as in [Special Tokens](#special-tokens). The other two are probably `<|start|>` and `assistant`, which tell the model to begin its answer. The rest of the count is the same, which is a strong sign that the tokens on this page are also those of GPT-6 Luna.
 
 :::tip
 We also asked GPT-6 Luna to repeat five short texts, including "_1234567_" and two Korean words, because the API can return the tokens of an answer. It split all of them exactly like `o200k_base`.
@@ -198,7 +198,7 @@ We also asked GPT-6 Luna to repeat five short texts, including "_1234567_" and t
 
 ## Morphologically Rich Languages
 
-The pieces that a machine finds useful are often not those that a person would choose. This is easy to see in a **morphologically rich language**, such as Korean, Turkish or Finnish, where a word often consists of many [morphemes](morpheme-based-tokenization), so one stem appears in many different forms. The following run compares the morphemes of six Korean words with their tokens, both written in Latin letters. The words are forms of _saram_ (person) and _gukga_ (nation):
+In a **morphologically rich language**, such as Korean, Turkish or Finnish, a word often consists of many [morphemes](morpheme-based-tokenization), so one stem appears in many different forms. The following run compares the morphemes of six Korean words with their tokens, both written in Latin letters. The words are forms of _saram_ (person) and _gukga_ (nation):
 
 <Run>
 

@@ -58,15 +58,15 @@ if __name__ == '__main__':
     find_matches('this is', [r'is', r'\bis\b'])
     find_matches('cats, cat', [r'cat', r'cat(?!s)'])
 
-    # Token Differences
-    word_tokens = tokenize_word('dat/emory-wiki.txt')
-
+    # Words and Punctuation Marks
     with open('dat/emory-wiki.txt') as fin:
         text = fin.read()
 
     pattern_tokens = re.findall(r'\w+|[^\w\s]', text)
-    more_pattern, more_word = diff(pattern_tokens, word_tokens)
     print(f'{len(pattern_tokens)} tokens')
+
+    word_tokens = tokenize_word('dat/emory-wiki.txt')
+    more_pattern, more_word = diff(pattern_tokens, word_tokens)
     print('more in pattern:', more_pattern)
     print('more in word:', more_word)
 
