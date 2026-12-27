@@ -1,5 +1,6 @@
 ---
 title: "HW3: Language Models"
+status: done
 sidebar_label: Homework
 points:
   quiz: 3
@@ -45,7 +46,7 @@ Running all three tasks once costs about \$0.06, almost all of it in Task 3. Tas
 Build a model that uses up to two words of context. It mixes three models, as in [Interpolation](smoothing#interpolation): the probability after two words is mixed with the probability after one word, which is mixed with the smoothed unigram probability.
 
 1. Complete `count_next()`, which counts the words that follow each context of one or two words.
-2. Complete `probability()`, which mixes the models. It can call itself with a shorter context.
+2. Complete `probability()`, which mixes the models with the weights given in `WEIGHTS`, chosen on the sixth book. It can call itself with a shorter context.
 3. Complete `perplexity()`, which works like the one in [Entropy and Perplexity](entropy-and-perplexity#perplexity), but for contexts of 0, 1 or 2 words.
 
 Then run `task1`. The program trains your model on one book, then on two, and so on up to six. Each time, it measures the perplexity on two texts, Tik-Tok of Oz and [emory-wiki.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/emory-wiki.txt), with no context, one word and two words. It also prints how many words of each text are unknown, which means that they are not in the training books.
@@ -54,17 +55,19 @@ Then run `task1`. The program trains your model on one book, then on two, and so
 
 ### Task 2: Your Model vs. GPT
 
-Complete `predict()`, which returns the most probable next word after two words. Then run `task2`. The program predicts the next word at 100 places in Tik-Tok of Oz, and at 100 places in [clockmaker.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/clockmaker.txt), a short story written for this homework. It compares three predictions: your model with the last two words, GPT-6 Luna with the same two words, and GPT-6 Luna with the last 50 words. It also lists places where only your model or only GPT with 50 words was right, with the correct word in brackets.
+Complete `predict()`, which returns the most probable next word after two words. Then run `task2`. The program predicts the next word at 100 places in Tik-Tok of Oz, and at 100 places in [clockmaker.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/clockmaker.txt), a short story written for this homework. It compares three predictions: your model with the last two words, GPT-6 Luna with the same two words, and GPT-6 Luna with the last 50 words. It also lists up to 12 places in each text where only your model or only GPT with 50 words was right, with the correct word in brackets.
 
-**Question:** How much does GPT-6 Luna gain from 50 words of context instead of two? Suppose that you change your model to count what follows the last 50 words. Would it gain as much, and why or why not?
+**Question:** How much does GPT-6 Luna gain in each of the two texts from 50 words of context instead of two? Suppose that you change your model to count what follows the last 50 words. Would it gain as much, and why or why not?
 
 ### Task 3: When to Trust an Answer
 
-GPT-6 Luna can answer many questions about the Oz books from memory, but not all. Sending the book gives better answers, but a book has 48,000 to 68,000 tokens. The program asks 24 questions, each without the book and with it, and compares three plans: no book at all, a book for every question, and a book only for questions whose first answer has a confidence below `THRESHOLD`.
+GPT-6 Luna can answer many questions about the Oz books without seeing them, but not all. Sending the book gives better answers, but a book has 48,000 to 68,000 tokens. The program asks 24 questions, each without the book and with it, and compares three plans: no book at all, a book for every question, and a book only for questions whose first answer has a confidence below `THRESHOLD`.
 
 1. Complete `confidence()`, which calculates the confidence of an answer from the log probabilities of its tokens.
 2. Run `task3`. The program saves the answers in answers.json, so it calls the API only the first time.
 3. Look at the table of answers, choose a value for `THRESHOLD`, and run `task3` again. Try several values, which costs nothing, and keep the one that you find best.
+
+You choose the threshold on the same 24 questions that measure it, so the result is probably a little too good. A fair test needs other questions, as in [Model Evaluation](model-evaluation#data-split).
 
 The plans are compared by the number of correct answers and by their cost. The cost assumes that questions about the same book are sent one after another, so that the first one saves the book in the [cache](../large_language_models/prompt-caching#cost) and the others read it from there.
 
@@ -92,11 +95,11 @@ Do not change the files that the program writes. If you change your code, run th
 ## Rubric
 
 * Concept Quiz (3 points)
-* Task 1: More Text, More Context (2 points)
-  * `count_next()`, `probability()` and `perplexity()` are correct. (1)
+* Task 1: More Text, More Context (2.5 points)
+  * `count_next()`, `probability()` and `perplexity()` are correct. (1.5)
   * Answer (1)
-* Task 2: Your Model vs. GPT (2 points)
-  * `predict()` is correct. (1)
+* Task 2: Your Model vs. GPT (1.5 points)
+  * `predict()` is correct. (0.5)
   * Answer (1)
 * Task 3: When to Trust an Answer (2 points)
   * `confidence()` is correct, and the threshold is chosen from the results. (1)

@@ -195,6 +195,10 @@ def task2(client: OpenAI) -> tuple[dict, list[str]]:
         result = send(client, instructions, ' '.join(context))
         return result | {'word': (tokenize_pattern(result['answer']) or [''])[0]}
 
+    def own(context: tuple[str, str]) -> dict:  # your prediction, its probability in your model, and the highest probability of any word
+        word = predict(model, context)
+        return {'yours': word, 'probability': probability(model, context, word), 'highest': max(probability(model, context, other) for other in model[0])}
+
     data, rows, lines, total = {}, [], [], 0.0
     for name, words in texts.items():
         positions = range(CONTEXT, CONTEXT + POSITIONS)
@@ -202,7 +206,7 @@ def task2(client: OpenAI) -> tuple[dict, list[str]]:
             short = list(pool.map(lambda i: ask(words[i - 2:i]), positions))
             long = list(pool.map(lambda i: ask(words[i - CONTEXT:i]), positions))
         total += sum(cost(result['usage']) for result in short + long)
-        data[name] = [{'context': words[i - 2:i], 'word': words[i], 'yours': predict(model, (words[i - 2], words[i - 1])), 'gpt2': a['word'], 'gpt50': b['word']} for i, a, b in zip(positions, short, long)]
+        data[name] = [{'context': words[i - 2:i], 'word': words[i], **own((words[i - 2], words[i - 1])), 'gpt2': a['word'], 'gpt50': b['word']} for i, a, b in zip(positions, short, long)]
         rows.append([name, *(f'{sum(item[key] == item["word"] for item in data[name]) / POSITIONS:.0%}' for key in ('yours', 'gpt2', 'gpt50'))])
         for title, right, wrong in (('only your model', 'yours', 'gpt50'), ('only GPT with 50 words', 'gpt50', 'yours')):
             found = [f'{" ".join(item["context"])} [{item["word"]}]' for item in data[name] if item[right] == item['word'] != item[wrong]]

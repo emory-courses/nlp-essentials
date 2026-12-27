@@ -10,7 +10,7 @@ With two words of context, how does the perplexity on Tik-Tok of Oz change from 
 
 ## Task 2: Your Model vs. GPT
 
-How much does GPT-6 Luna gain from 50 words of context instead of two? Suppose that you change your model to count what follows the last 50 words. Would it gain as much, and why or why not?
+How much does GPT-6 Luna gain in each of the two texts from 50 words of context instead of two? Suppose that you change your model to count what follows the last 50 words. Would it gain as much, and why or why not?
 
 **Answer:**
 
