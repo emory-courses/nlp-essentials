@@ -1,10 +1,11 @@
 ---
 title: Smoothing
+status: done
 ---
 
 # Smoothing
 
-**Smoothing** moves a part of the probability from what a model has seen to what it has not. No probability is 0 afterwards, so a single unseen pair no longer makes a whole text impossible. The question is how much to move, and where to.
+**Smoothing** moves a part of the probability from what a model has seen to what it has not. No probability is 0 afterwards, so a single unseen word or pair no longer makes a whole text impossible. The question is how much to move, and where to.
 
 ## Laplace Smoothing
 
@@ -50,19 +51,19 @@ from src.ngram_models import BOOKS, read_paragraphs, unigram_estimation
 training = read_paragraphs(BOOKS[:6])
 before, after = unigram_estimation(training), unigram_smoothing(training)
 for word in ['Dorothy', 'Polychrome', 'wonderingly', 'Quox']:
-    print(f'{word:>11} {before.get(word, 0):.7f} -> {smoothed_unigram(after, word):.7f}')
+    print(f'{word:>11}: {before.get(word, 0):.7f} -> {smoothed_unigram(after, word):.7f}')
 ```
 
 ```text
-    Dorothy 0.0053783 -> 0.0052056
- Polychrome 0.0001540 -> 0.0001520
-wonderingly 0.0000503 -> 0.0000517
-       Quox 0.0000000 -> 0.0000030
+    Dorothy: 0.0053783 -> 0.0052056
+ Polychrome: 0.0001540 -> 0.0001520
+wonderingly: 0.0000503 -> 0.0000517
+       Quox: 0.0000000 -> 0.0000030
 ```
 
 </Run>
 
-The unknown word "_Quox_", a dragon who first appears in Tik-Tok of Oz, now has a small probability. The other words have hardly changed, because the training text has about 320,000 words, and smoothing adds only about 11,000 counts.
+The unknown word "_Quox_", a dragon who first appears in Tik-Tok of Oz, now has a small probability. The other words have hardly changed, because the training text has about 320,000 words, and smoothing adds only about 11,000 counts. Frequent words lose a little, while a rare word such as "_wonderingly_", which appears 16 times, gains a little, because one more count matters more for it.
 
 ## Smoothed Bigrams
 
@@ -88,7 +89,7 @@ def bigram_smoothing(paragraphs: list[list[str]]) -> Bigram:
     return bigrams
 ```
 
-* L3: `paragraphs` is the training text with `INIT`, from `add_init()`. The function returns the probabilities of the words that follow each previous word.
+* L3: `paragraphs` is the training text with `INIT`, from [`add_init()`](sequence-probability#initial-words). The function returns the probabilities of the words that follow each previous word.
 * L5: Every word that follows another one is in the vocabulary. Because of `INIT`, this includes the first word of each paragraph. `|` joins two sets.
 * L6: After an unknown previous word, all counts are 0, so every word gets the same probability, $1/|V|$.
 * L10: All words that never followed `prev` have the same probability, so it is stored only once, under `UNKNOWN`.
@@ -115,14 +116,15 @@ from src.sequence_probability import add_init
 unsmoothed, smoothed = bigram_estimation(add_init(training)), bigram_smoothing(add_init(training))
 pairs = [('said', 'the'), ('said', 'Dorothy'), ('Polychrome', 'looked'), ('Quox', 'looked')]
 for prev, curr in pairs:
-    print(f'P({curr} | {prev}): {unsmoothed.get(prev, {}).get(curr, 0):.5f} -> {smoothed_bigram(smoothed, prev, curr):.5f}')
+    label = f'P({curr} | {prev})'
+    print(f'{label:>22}: {unsmoothed.get(prev, {}).get(curr, 0):.5f} -> {smoothed_bigram(smoothed, prev, curr):.5f}')
 ```
 
 ```text
-P(the | said): 0.36512 -> 0.05489
-P(Dorothy | said): 0.13119 -> 0.01977
+         P(the | said): 0.36512 -> 0.05489
+     P(Dorothy | said): 0.13119 -> 0.01977
 P(looked | Polychrome): 0.00000 -> 0.00009
-P(looked | Quox): 0.00000 -> 0.00009
+      P(looked | Quox): 0.00000 -> 0.00009
 ```
 
 </Run>
@@ -132,20 +134,23 @@ No pair has a probability of 0 anymore, but the pairs that the model knew well h
 <Run>
 
 ```python
-print(f'{sum(smoothed_bigram(smoothed, "said", word) for word in after):.4f}')
+total = sum(smoothed_bigram(smoothed, 'said', word) for word in after)
 seen = sum(smoothed_bigram(smoothed, 'said', curr) for curr in unsmoothed['said'])
-print(f'seen after "said": {seen:.0%}, never seen: {1 - seen:.0%}')
+print(f' all words after "said": {total:.4f}')
+print(f'      seen after "said": {seen:.4f}')
+print(f'never seen after "said": {total - seen:.4f}')
 ```
 
 ```text
-1.0000
-seen after "said": 16%, never seen: 84%
+ all words after "said": 1.0000
+      seen after "said": 0.1574
+never seen after "said": 0.8426
 ```
 
 </Run>
 
 * The probabilities sum to 1, as they must.
-* "_said_" appears about 1,900 times in the books, and is followed by only 92 different words. Laplace smoothing adds a count for each of the 10,746 words of the vocabulary, so the added counts are far more than the real ones, and 84% of the probability goes to pairs that were never seen.
+* "_said_" appears about 1,900 times in the books, and is followed by only 92 different words. Laplace smoothing adds a count for each of the 10,746 words of the vocabulary, so the added counts are far more than the real ones, and 84% of the probability goes to pairs that were never seen. This is far too much: in Tik-Tok of Oz, only 43% of the words after "_said_" had never followed it in the training books.
 
 <Quiz hw="hw3" id="Q7">
 
@@ -177,41 +182,69 @@ def interpolated_bigram(bigrams: Bigram, unigrams: Unigram, prev: str, curr: str
 
 ```python
 for prev, curr in pairs:
-    print(f'P({curr} | {prev}): {interpolated_bigram(unsmoothed, after, prev, curr):.5f}')
+    label = f'P({curr} | {prev})'
+    print(f'{label:>22}: {interpolated_bigram(unsmoothed, after, prev, curr):.5f}')
 ```
 
 ```text
-P(the | said): 0.20823
-P(Dorothy | said): 0.06820
+         P(the | said): 0.20823
+     P(Dorothy | said): 0.06820
 P(looked | Polychrome): 0.00039
-P(looked | Quox): 0.00078
+      P(looked | Quox): 0.00078
 ```
 
 </Run>
 
-The pairs after "_said_" keep about half of their probability instead of a seventh, and the unseen pairs still get more than with Laplace smoothing. The next run compares the two methods for the words "_at_" and "_carpet_":
+The pairs after "_said_" keep about half of their probability instead of a seventh, and both unseen pairs get more than with Laplace smoothing. The probability of "_looked_" is twice as high after "_Quox_" as after "_Polychrome_", because the unigram probability counts fully after an unknown word, but only half after a known one.
+
+The next run adds up the probabilities after "_said_" again, this time with interpolation:
 
 <Run>
 
 ```python
-for curr in ['at', 'carpet']:
-    print(f'P({curr} | Polychrome): Laplace {smoothed_bigram(smoothed, "Polychrome", curr):.5f}, interpolation {interpolated_bigram(unsmoothed, after, "Polychrome", curr):.5f}')
+total = sum(interpolated_bigram(unsmoothed, after, 'said', word) for word in after)
+seen = sum(interpolated_bigram(unsmoothed, after, 'said', curr) for curr in unsmoothed['said'])
+print(f' all words after "said": {total:.4f}')
+print(f'      seen after "said": {seen:.4f}')
+print(f'never seen after "said": {total - seen:.4f}')
 ```
 
 ```text
-P(at | Polychrome): Laplace 0.00009, interpolation 0.00203
-P(carpet | Polychrome): Laplace 0.00009, interpolation 0.00003
+ all words after "said": 1.0000
+      seen after "said": 0.7123
+never seen after "said": 0.2877
+```
+
+</Run>
+
+The sum is still 1, but the words that never followed "_said_" now get 29% of the probability instead of 84%.
+
+Interpolation also treats these words differently from each other. The next run compares the two methods for the words "_at_" and "_carpet_":
+
+<Run>
+
+```python
+print(f"{'':>22}  {'Laplace':>7} {'interpolation':>13}")
+for curr in ['at', 'carpet']:
+    label = f'P({curr} | Polychrome)'
+    print(f"{label:>22}: {smoothed_bigram(smoothed, 'Polychrome', curr):.5f} {interpolated_bigram(unsmoothed, after, 'Polychrome', curr):>13.5f}")
+```
+
+```text
+                        Laplace interpolation
+    P(at | Polychrome): 0.00009       0.00203
+P(carpet | Polychrome): 0.00009       0.00003
 ```
 
 </Run>
 
 With interpolation, the common word is far more likely than the rare one, although neither ever followed "_Polychrome_". The same idea works for longer contexts: a trigram model can be mixed with a bigram model, which is mixed with a unigram model.
 
-These numbers look more reasonable, but that is only an impression from a few pairs, and we chose the weight of 0.5 without any reason. [Entropy and Perplexity](entropy-and-perplexity) measures how well a model predicts a whole text, so that we can compare models and choose the weight.
+The results of interpolation look more reasonable, but that is only an impression from a few pairs, and we chose the weight of 0.5 without any reason. [Entropy and Perplexity](entropy-and-perplexity) measures how well a model predicts a whole text, so that models can be compared.
 
 <Quiz hw="hw3" id="Q8">
 
-**Q8** (0.2 pts): We used the same weight for every previous word. For which previous words would you give the bigram model a higher weight, and for which a lower one, and why?
+**Q8** (0.3 pts): We used the same weight for every previous word. For which previous words would you give the bigram model a higher weight, and for which a lower one, and why?
 
 </Quiz>
 

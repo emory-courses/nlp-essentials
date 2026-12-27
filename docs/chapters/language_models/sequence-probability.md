@@ -1,5 +1,6 @@
 ---
 title: Sequence Probability
+status: done
 ---
 
 # Sequence Probability
@@ -69,13 +70,13 @@ from src.ngram_models import BOOKS, Bigram, bigram_estimation, read_paragraphs
 
 training = read_paragraphs(BOOKS[:6])
 bigrams = bigram_estimation(add_init(training))
-print(f"P(The | [INIT]) = {bigrams[INIT]['The']:.4f}")
-print(f"P(the | [INIT]) = {bigrams[INIT].get('the', 0):.4f}")
+print(f"P(The | [INIT]): {bigrams[INIT]['The']:.4f}")
+print(f"P(the | [INIT]): {bigrams[INIT].get('the', 0):.4f}")
 ```
 
 ```text
-P(The | [INIT]) = 0.0691
-P(the | [INIT]) = 0.0004
+P(The | [INIT]): 0.0691
+P(the | [INIT]): 0.0004
 ```
 
 </Run>
@@ -95,18 +96,20 @@ Multiplying many small numbers has a practical problem. A text of 200 words with
 ```python
 import math
 
-print(0.01 ** 100, 0.01 ** 200)
-print(math.log(0.01) * 200)
+print('product of 100 words:    ', 0.01 ** 100)
+print('product of 200 words:    ', 0.01 ** 200)
+print('sum of logs of 200 words:', math.log(0.01) * 200)
 ```
 
 ```text
-1.000000000000002e-200 0.0
--921.0340371976182
+product of 100 words:     1.000000000000002e-200
+product of 200 words:     0.0
+sum of logs of 200 words: -921.0340371976182
 ```
 
 </Run>
 
-The first line shows that the result for 200 words becomes exactly 0. The second line avoids this with the logarithm, which turns a product into a sum:
+The product of 200 words becomes exactly 0. The last line avoids this with the logarithm, which turns a product into a sum:
 
 $$
 \log \prod_{i=1}^{n} P(w_i|w_{i-1}) = \sum_{i=1}^{n} \log P(w_i|w_{i-1})
@@ -135,50 +138,57 @@ Let us score a sentence from Tik-Tok of Oz, and the same words in another order:
 
 ```python
 for sentence in ['Suddenly they heard a scream .', 'Suddenly a scream they heard .']:
-    print(f'{sequence_probability(bigrams, sentence.split()):>7.2f} {sentence}')
+    print(f'log probability {sequence_probability(bigrams, sentence.split()):>6.2f}: {sentence}')
 ```
 
 ```text
- -24.35 Suddenly they heard a scream .
-   -inf Suddenly a scream they heard .
+log probability -24.35: Suddenly they heard a scream .
+log probability   -inf: Suddenly a scream they heard .
 ```
 
 </Run>
 
-The model prefers the right order, but it does so by calling the other one impossible, although it is only unusual. Real sentences have the same problem:
+The sentences are written with a space between all tokens, so that `split()` gives the same tokens as `tokenize_pattern()`.
+
+The model prefers the right order, but only because "_they_" never follows "_scream_" in the training books, which makes the other order impossible. Real sentences have the same problem:
 
 <Run>
 
 ```python
 sentence = 'Polychrome looked at him wonderingly .'.split()
 for prev, curr in zip([INIT] + sentence, sentence):
-    print(f'P({curr} | {prev}) = {bigrams[prev].get(curr, 0):.4f}')
+    label = f'P({curr} | {prev})'
+    print(f'{label:>22}: {bigrams[prev].get(curr, 0):.4f}')
 
 test = read_paragraphs(BOOKS[6:])
-zeros = sum(sequence_probability(bigrams, words) == -math.inf for words in test)
-print(f'{zeros} of {len(test)} paragraphs have probability 0')
+known = {word for words in training for word in words}
+zeros = [words for words in test if sequence_probability(bigrams, words) == -math.inf]
+unknown = sum(any(word not in known for word in words) for words in zeros)
+print(f'{len(zeros)} of {len(test)} paragraphs have probability 0')
+print(f'{unknown} with an unknown word, {len(zeros) - unknown} only with unseen pairs')
 ```
 
 ```text
-P(Polychrome | [INIT]) = 0.0002
-P(looked | Polychrome) = 0.0000
-P(at | looked) = 0.3294
-P(him | at) = 0.0300
-P(wonderingly | him) = 0.0012
-P(. | wonderingly) = 0.5000
+P(Polychrome | [INIT]): 0.0002
+P(looked | Polychrome): 0.0000
+        P(at | looked): 0.3294
+           P(him | at): 0.0300
+  P(wonderingly | him): 0.0012
+    P(. | wonderingly): 0.5000
 1550 of 1606 paragraphs have probability 0
+1169 with an unknown word, 381 only with unseen pairs
 ```
 
 </Run>
 
 * The sentence is from Tik-Tok of Oz, and the model knows all of its words. In the training books, however, "_Polychrome_" is never followed by "_looked_", so this single pair makes the whole product 0.
-* The same happens in 97% of the paragraphs of the new book. The model cannot say which of them is more likely than another.
+* In total, 97% of the paragraphs of the new book have a probability of 0: 1,169 of them contain a word that is not in the training books, and the other 381 fail only because of unseen pairs. The model cannot say which of them is more likely than another.
 
-A pair that was never seen is not impossible. [Smoothing](smoothing) gives such pairs a small probability of their own.
+A word or a pair that was never seen is not impossible. [Smoothing](smoothing) gives both a small probability of their own.
 
 <Quiz hw="hw3" id="Q6">
 
-**Q6** (0.2 pts): A speech recognizer hears a sentence, and finds two word sequences that sound the same. How can sequence probabilities help it choose, and when could they make it choose the wrong one?
+**Q6** (0.2 pts): A translation system finds two possible English translations of the same sentence. How can sequence probabilities help it choose, and when could they make it choose the wrong one?
 
 </Quiz>
 

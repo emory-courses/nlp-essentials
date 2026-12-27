@@ -12,5 +12,6 @@ A **language model** captures how a language is used, so that it can tell a like
 * [Sequence Probability](sequence-probability)
 * [Smoothing](smoothing)
 * [Entropy and Perplexity](entropy-and-perplexity)
+* [Model Evaluation](model-evaluation)
 * [Language Models in LLMs](language-models-in-llms)
 * [Homework](homework)

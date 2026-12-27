@@ -15,7 +15,7 @@ This homework has two parts: a concept quiz on the sections of this chapter, and
 
 ## Quiz
 
-Answer all 15 questions (Q1 to Q15) that appear throughout the sections of this chapter. Use the example discussed in class for each question: a correct answer without it receives only partial or no credit.
+Answer all 14 questions (Q1 to Q14) that appear throughout the sections of this chapter. Use the example discussed in class for each question: a correct answer without it receives only partial or no credit.
 
 ## Programming
 

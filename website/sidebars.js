@@ -65,6 +65,7 @@ const sidebars = {
         'chapters/language_models/sequence-probability',
         'chapters/language_models/smoothing',
         'chapters/language_models/entropy-and-perplexity',
+        'chapters/language_models/model-evaluation',
         'chapters/language_models/language-models-in-llms',
         'chapters/language_models/homework',
       ],

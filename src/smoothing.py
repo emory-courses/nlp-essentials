@@ -60,19 +60,30 @@ if __name__ == '__main__':
     # Laplace Smoothing
     before, after = unigram_estimation(training), unigram_smoothing(training)
     for word in ['Dorothy', 'Polychrome', 'wonderingly', 'Quox']:
-        print(f'{word:>11} {before.get(word, 0):.7f} -> {smoothed_unigram(after, word):.7f}')
+        print(f'{word:>11}: {before.get(word, 0):.7f} -> {smoothed_unigram(after, word):.7f}')
 
     # Smoothed Bigrams
     unsmoothed, smoothed = bigram_estimation(add_init(training)), bigram_smoothing(add_init(training))
     pairs = [('said', 'the'), ('said', 'Dorothy'), ('Polychrome', 'looked'), ('Quox', 'looked')]
     for prev, curr in pairs:
-        print(f'P({curr} | {prev}): {unsmoothed.get(prev, {}).get(curr, 0):.5f} -> {smoothed_bigram(smoothed, prev, curr):.5f}')
-    print(f'{sum(smoothed_bigram(smoothed, "said", word) for word in after):.4f}')
+        label = f'P({curr} | {prev})'
+        print(f'{label:>22}: {unsmoothed.get(prev, {}).get(curr, 0):.5f} -> {smoothed_bigram(smoothed, prev, curr):.5f}')
+    total = sum(smoothed_bigram(smoothed, 'said', word) for word in after)
     seen = sum(smoothed_bigram(smoothed, 'said', curr) for curr in unsmoothed['said'])
-    print(f'seen after "said": {seen:.0%}, never seen: {1 - seen:.0%}')
+    print(f' all words after "said": {total:.4f}')
+    print(f'      seen after "said": {seen:.4f}')
+    print(f'never seen after "said": {total - seen:.4f}')
 
     # Interpolation
     for prev, curr in pairs:
-        print(f'P({curr} | {prev}): {interpolated_bigram(unsmoothed, after, prev, curr):.5f}')
+        label = f'P({curr} | {prev})'
+        print(f'{label:>22}: {interpolated_bigram(unsmoothed, after, prev, curr):.5f}')
+    total = sum(interpolated_bigram(unsmoothed, after, 'said', word) for word in after)
+    seen = sum(interpolated_bigram(unsmoothed, after, 'said', curr) for curr in unsmoothed['said'])
+    print(f' all words after "said": {total:.4f}')
+    print(f'      seen after "said": {seen:.4f}')
+    print(f'never seen after "said": {total - seen:.4f}')
+    print(f"{'':>22}  {'Laplace':>7} {'interpolation':>13}")
     for curr in ['at', 'carpet']:
-        print(f'P({curr} | Polychrome): Laplace {smoothed_bigram(smoothed, "Polychrome", curr):.5f}, interpolation {interpolated_bigram(unsmoothed, after, "Polychrome", curr):.5f}')
+        label = f'P({curr} | Polychrome)'
+        print(f"{label:>22}: {smoothed_bigram(smoothed, 'Polychrome', curr):.5f} {interpolated_bigram(unsmoothed, after, 'Polychrome', curr):>13.5f}")

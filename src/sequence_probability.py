@@ -40,19 +40,23 @@ if __name__ == '__main__':
 
     # Initial Words
     bigrams = bigram_estimation(add_init(training))
-    print(f"P(The | [INIT]) = {bigrams[INIT]['The']:.4f}")
-    print(f"P(the | [INIT]) = {bigrams[INIT].get('the', 0):.4f}")
+    print(f"P(The | [INIT]): {bigrams[INIT]['The']:.4f}")
+    print(f"P(the | [INIT]): {bigrams[INIT].get('the', 0):.4f}")
 
     # Log Probabilities
-    print(0.01 ** 100, 0.01 ** 200)
-    print(math.log(0.01) * 200)
+    print('product of 100 words:    ', 0.01 ** 100)
+    print('product of 200 words:    ', 0.01 ** 200)
+    print('sum of logs of 200 words:', math.log(0.01) * 200)
     for sentence in ['Suddenly they heard a scream .', 'Suddenly a scream they heard .']:
-        print(f'{sequence_probability(bigrams, sentence.split()):>7.2f} {sentence}')
+        print(f'log probability {sequence_probability(bigrams, sentence.split()):>6.2f}: {sentence}')
 
-    # Unseen Pairs
     sentence = 'Polychrome looked at him wonderingly .'.split()
     for prev, curr in zip([INIT] + sentence, sentence):
-        print(f'P({curr} | {prev}) = {bigrams[prev].get(curr, 0):.4f}')
+        label = f'P({curr} | {prev})'
+        print(f'{label:>22}: {bigrams[prev].get(curr, 0):.4f}')
     test = read_paragraphs(BOOKS[6:])
-    zeros = sum(sequence_probability(bigrams, words) == -math.inf for words in test)
-    print(f'{zeros} of {len(test)} paragraphs have probability 0')
+    known = {word for words in training for word in words}
+    zeros = [words for words in test if sequence_probability(bigrams, words) == -math.inf]
+    unknown = sum(any(word not in known for word in words) for words in zeros)
+    print(f'{len(zeros)} of {len(test)} paragraphs have probability 0')
+    print(f'{unknown} with an unknown word, {len(zeros) - unknown} only with unseen pairs')

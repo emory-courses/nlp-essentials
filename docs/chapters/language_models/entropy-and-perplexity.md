@@ -1,10 +1,11 @@
 ---
 title: Entropy and Perplexity
+status: done
 ---
 
 # Entropy and Perplexity
 
-A good language model is rarely surprised by a text that it has not seen before. **Entropy** measures how uncertain a model is about the next word, and **perplexity** measures how surprised it is by the words of a real text. Perplexity gives us one number per model, so we can finally compare the models of this chapter.
+A good language model is rarely surprised by a text that it has not seen before. **Entropy** measures how uncertain a model is about the next word, and **perplexity** measures how surprised it is by the words of a real text. Perplexity gives us one number per model, so that models can be compared.
 
 ## Entropy
 
@@ -14,7 +15,7 @@ $$
 I(x) = \log_2 \frac{1}{P(x)} = -\log_2 P(x)
 $$
 
-With a logarithm of base 2, the unit is a **bit**, the information in one toss of a coin. The function `self_information()` calculates it:
+The result is measured in **bits**. One bit is what we learn from a yes-or-no question whose two answers are equally likely, such as whether a coin shows heads. Each such answer cuts the number of possibilities in half, which is why the logarithm has base 2. The function `self_information()` calculates it:
 
 ```python showLineNumbers
 import math
@@ -40,9 +41,14 @@ for prob in [1.0, 0.5, 0.25, 0.01]: print(f'{prob:>4}: {self_information(prob):.
 
 </Run>
 
-Something certain tells us nothing. Two tosses of a coin have four equally likely outcomes, and take two bits.
+The number of bits says how many of these questions it takes to find out what happened:
 
-The **entropy** of a probability distribution is its average self-information, where each outcome counts as much as it is likely:
+* **1.0:** The event is certain, so there is nothing to ask.
+* **0.5:** One question is enough, as for a coin.
+* **0.25:** The suit of a playing card is one of four equally likely outcomes, and takes two questions: whether it is red or black, and then which of the two suits of that color it is.
+* **0.01:** For one of 100 equally likely outcomes, six questions are not enough, because they can tell only $2^6 = 64$ outcomes apart, and seven are more than enough, because $2^7 = 128$. The exact value is between the two, 6.64.
+
+A **probability distribution** gives a probability to every possible outcome, such as every word that could come next, and these probabilities sum to 1. Its **entropy** is the average self-information of the outcomes, where each one counts as much as it is likely:
 
 $$
 H(X) = \sum_{x} P(x) \cdot \log_2 \frac{1}{P(x)}
@@ -86,7 +92,7 @@ Emerald: 0.04 bits,    2 next words
 
 <Quiz hw="hw3" id="Q9">
 
-**Q9** (0.2 pts): An email program can complete your sentence while you type, but wrong suggestions are annoying. How could it use entropy to decide when to show a suggestion, and when to stay quiet?
+**Q9** (0.2 pts): Many programs can complete your sentence while you type, but wrong suggestions are annoying. How could such a program use entropy to decide when to show a suggestion, and when to stay quiet?
 
 </Quiz>
 
@@ -98,7 +104,7 @@ $$
 H = \frac{1}{n} \sum_{i=1}^{n} \log_2 \frac{1}{P(w_i|w_{i-1})}
 $$
 
-Averaging over one long text is enough, because the words and pairs that are common in the language are also common in the text. **Perplexity** turns the bits back into a number of choices:
+Averaging over one long text is enough, because the words and pairs that are common in the language are also common in the text. This is the idea of the [Shannon-McMillan-Breiman theorem](https://doi.org/10.1214/aop/1176991794). **Perplexity** turns the bits back into a number of choices:
 
 $$
 PP = 2^H = P(w_1, \ldots, w_n)^{-\frac{1}{n}}
@@ -123,105 +129,46 @@ The easiest example is a die, which has six equally likely results:
 
 ```python
 dice = lambda prev, curr: 1 / 6
-print(f"{perplexity(dice, [['3', '1', '6', '6']]):.1f}")
+print(f"perplexity of a die: {perplexity(dice, [['3', '1', '6', '6']]):.1f}")
 ```
 
 ```text
-6.0
+perplexity of a die: 6.0
 ```
 
 </Run>
 
-A perplexity of 6 means that the model is as uncertain as if it had to choose among six equally likely words each time. A perfect model, which gives every word of the text a probability of 1, has a perplexity of 1.
+A perplexity of 6 means that the model is as surprised, on average, as if each word were one of six equally likely ones. A perfect model, which gives every word of the text a probability of 1, has a perplexity of 1.
+
+Let us measure the bigram model with [interpolation](smoothing#interpolation) on the two sentences from [Sequence Probability](sequence-probability#log-probabilities):
+
+<Run>
+
+```python
+from src.smoothing import interpolated_bigram, unigram_smoothing
+
+unigrams = unigram_smoothing(training)
+model = lambda prev, curr: interpolated_bigram(bigrams, unigrams, prev, curr)
+for sentence in ['Suddenly they heard a scream .', 'Suddenly a scream they heard .']:
+    print(f'perplexity {perplexity(model, [sentence.split()]):.0f}: {sentence}')
+```
+
+```text
+perplexity 105: Suddenly they heard a scream .
+perplexity 229: Suddenly a scream they heard .
+```
+
+</Run>
+
+Without smoothing, the second sentence had a probability of 0. Now both can be compared: the perplexity of the usual order is less than half of that of the other one.
+
+With one number per model, we can finally compare the models of this chapter and choose the weight of the interpolation. This is the topic of [Model Evaluation](model-evaluation).
 
 <Quiz hw="hw3" id="Q10">
 
-**Q10** (0.2 pts): Team A reports that its model has a perplexity of 40 on news articles, and Team B reports 70 for its model on chat messages. Can you say which model is better? What would you ask both teams to do?
+**Q10** (0.3 pts): Team A reports that its model has a perplexity of 40 on news articles, and Team B reports 70 for its model on chat messages. Can you say which model is better? What would you ask both teams to do?
 
 </Quiz>
-
-## Model Comparison
-
-Let us compare three models: unigrams and bigrams with [Laplace smoothing](smoothing#laplace-smoothing), and bigrams with [interpolation](smoothing#interpolation). Each is tested on the text that it was trained on, and on Tik-Tok of Oz, which it has never seen:
-
-<Run>
-
-```python
-from src.smoothing import bigram_smoothing, interpolated_bigram, smoothed_bigram, smoothed_unigram, unigram_smoothing
-
-test = read_paragraphs(BOOKS[6:])
-unigrams, laplace = unigram_smoothing(training), bigram_smoothing(add_init(training))
-models = {
-    'unigram, Laplace': lambda prev, curr: smoothed_unigram(unigrams, curr),
-    'bigram, Laplace': lambda prev, curr: smoothed_bigram(laplace, prev, curr),
-    'bigram, interpolated': lambda prev, curr: interpolated_bigram(bigrams, unigrams, prev, curr)
-}
-print(f"{'':<20} {'training':>8} {'test':>5}")
-for name, model in models.items(): print(f'{name:<20} {perplexity(model, training):>8.0f} {perplexity(model, test):>5.0f}')
-```
-
-```text
-                     training  test
-unigram, Laplace          488   665
-bigram, Laplace           671  1188
-bigram, interpolated       64   245
-```
-
-</Run>
-
-* The bigram model with Laplace smoothing is worse than the unigram model, which ignores the previous word completely. The [84% of the probability](smoothing#smoothed-bigrams) that it gives to unseen pairs costs more than the context gains.
-* With interpolation, the same bigrams are almost three times better than the unigram model. How a model handles what it has not seen matters more here than how much context it uses.
-* Every model does better on the training text, and the interpolated one looks almost four times better there. The pairs of the training text are exactly the ones that it counted, so this number says how well the model remembers, not how well it predicts. A model must be judged on **test data**, which it has never seen.
-
-<Quiz hw="hw3" id="Q11">
-
-**Q11** (0.2 pts): A company shows that its new LLM has a very low perplexity on a famous novel. Why does this say little about the quality of the model, and which text would you use instead?
-
-</Quiz>
-
-## Development Data
-
-The weight of the interpolation was 0.5 so far. We could try several weights and keep the one with the lowest perplexity on Tik-Tok of Oz, but then this book would no longer be unseen: the weight would be chosen to fit it. Instead, we set aside a third text, the **development data**. We train on the first five books, choose the weight on the sixth, and use the test data only once at the end:
-
-<Run>
-
-```python
-development = read_paragraphs(BOOKS[5:6])
-first = read_paragraphs(BOOKS[:5])
-first_unigrams, first_bigrams = unigram_smoothing(first), bigram_estimation(add_init(first))
-for weight in [0.1, 0.3, 0.5, 0.7, 0.9]:
-    model = lambda prev, curr: interpolated_bigram(first_bigrams, first_unigrams, prev, curr, weight)
-    print(f'weight {weight}: {perplexity(model, development):.0f}')
-```
-
-```text
-weight 0.1: 326
-weight 0.3: 229
-weight 0.5: 196
-weight 0.7: 188
-weight 0.9: 215
-```
-
-</Run>
-
-A weight of 0.7 is best on the sixth book. Too much weight on the unigrams wastes the context, and too much on the bigrams leaves too little for unseen pairs. Now we train on all six books again, and test this weight:
-
-<Run>
-
-```python
-final = lambda prev, curr: interpolated_bigram(bigrams, unigrams, prev, curr, 0.7)
-print(f'test, weight 0.7: {perplexity(final, test):.0f}')
-```
-
-```text
-test, weight 0.7: 237
-```
-
-</Run>
-
-The perplexity falls from 245 to 237. This way of working, with one text to train, one to choose the settings, and one to test, is the same for every model in this book.
-
-Our best model still chooses as if among 237 words each time, because it sees only one word of context. [Language Models in LLMs](language-models-in-llms) looks at a model that sees the whole text before the next word.
 
 ## References
 
@@ -229,5 +176,5 @@ Our best model still chooses as if among 237 words each time, because it sees on
 2. [N-gram Language Models](https://web.stanford.edu/~jurafsky/slp3/3.pdf), Speech and Language Processing (3rd ed. draft), Jurafsky and Martin, 2026.
 3. [Entropy](https://en.wikipedia.org/wiki/Entropy_\(information_theory\)), Wikipedia.
 4. [Perplexity](https://en.wikipedia.org/wiki/Perplexity), Wikipedia.
-5. [Shannon-McMillan-Breiman theorem](https://www.sciencedirect.com/science/article/pii/088523089190016J?via=ihub), on why one long text is enough.
+5. [A Sandwich Proof of the Shannon-McMillan-Breiman Theorem](https://doi.org/10.1214/aop/1176991794), Algoet and Cover, The Annals of Probability, 16(2), 1988.
 6. [Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable), Python documentation.

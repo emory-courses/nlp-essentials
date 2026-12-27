@@ -51,12 +51,12 @@ if __name__ == '__main__':
 
     # Next-token Probabilities
     bigrams = bigram_estimation(add_init(read_paragraphs(BOOKS[:6])))
-    print('Bigram model')
-    print(f"{'his':>27}:", ', '.join(f'{word} {prob:.2f}' for word, prob in top(bigrams['his'], 4)))
-    print('GPT-6 Luna')
+    print('bigram model, after "his":')
+    for word, prob in top(bigrams['his'], 3): print(f'{word:>5} {prob:.2f}')
     for text in ['his', 'raised his', 'The Tin Woodman raised his', 'The Wizard raised his']:
         first = generate(client, 'Continue the text. Write only what comes next, without repeating the text.', text)[0]
-        print(f'{text:>27}:', ', '.join(f'{item.token.strip()} {math.exp(item.logprob):.2f}' for item in first.top_logprobs[:4]))
+        print(f'\nGPT-6 Luna, after "{text}":')
+        for item in first.top_logprobs[:3]: print(f'{item.token.strip():>5} {math.exp(item.logprob):.2f}')
 
     # Training Loss
     for name, prob in [('bigram', bigrams['his']['axe']), ('GPT-6 Luna', 0.93)]:
@@ -70,6 +70,8 @@ if __name__ == '__main__':
         'How many chapters does Dorothy and the Wizard in Oz have?',
         'How many chapters does The Road to Oz have?'
     ]
+    print(f"{'confidence':>10}  {'answer':<15}  question")
     for question in questions:
         tokens = generate(client, 'Answer with only the name or number.', question)
-        print(f"{confidence(tokens):.2f}  {question} {''.join(token.token for token in tokens)}")
+        answer = ''.join(token.token for token in tokens)
+        print(f'{confidence(tokens):>10.2f}  {answer:<15}  {question}')
