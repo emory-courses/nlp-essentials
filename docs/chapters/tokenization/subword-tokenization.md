@@ -5,6 +5,8 @@ status: done
 
 # Subword Tokenization
 
+import BpeSteps from '@site/src/components/BpeSteps';
+
 A **subword** is a piece of a word, which may or may not have a meaning of its own. **Subword tokenization** learns its pieces from a text instead of following rules written by people. The most common method in LLMs is **byte pair encoding** (BPE), which starts from the smallest pieces and repeatedly joins the two that appear together most often. It was invented in 1994 [to compress data](https://github.com/emory-courses/nlp-essentials/blob/main/dat/contextual_representations/gage-1994.pdf), and was [adapted to split words](https://aclanthology.org/P16-1162/) in 2016.
 
 ## Pre-tokenization
@@ -144,7 +146,13 @@ BPE learns from a training text in four steps:
 3. Join the most frequent pair into a new token everywhere. This is called a **merge**.
 4. Repeat steps 2 and 3 until there are as many merges as you want.
 
-Let us go through these steps with the article. The following code performs steps 1 and 2:
+The animation shows the first ten merges that BPE learns from the article, with the most frequent pairs of the whole article on the left, and six of its words on the right. Use the buttons to go through them:
+
+<BpeSteps />
+
+Every merge changes the counts for the next one. At first, "_n_" and "_i_" are next to each other 33 times. The second merge joins "_i_" with "_t_" wherever it can, which leaves only 26 of these pairs, so "_ni_" has to wait until the tenth merge.
+
+The following code performs steps 1 and 2 for the article:
 
 ```python showLineNumbers
 from collections import Counter

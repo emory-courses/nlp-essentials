@@ -28,3 +28,9 @@ This page lists the Python concepts beyond the basics that the book explains, in
 * **[N-gram Models](../language_models/n-gram-models)**: [Paths](https://docs.python.org/3/library/pathlib.html), [Type aliases](https://docs.python.org/3/library/typing.html#type-aliases), [Lambda expressions](https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions), [defaultdict](https://docs.python.org/3/library/collections.html#collections.defaultdict)
 * **[Entropy and Perplexity](../language_models/entropy-and-perplexity)**: [Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)
 * **[Model Evaluation](../language_models/model-evaluation)**: [Lambdas in a loop](https://docs.python.org/3/faq/programming.html#why-do-lambdas-defined-in-a-loop-with-different-values-all-return-the-same-result), [Unpacking argument lists](https://docs.python.org/3/tutorial/controlflow.html#unpacking-argument-lists)
+
+## Decoding Strategies
+
+* **[Sampling](../decoding_strategies/sampling)**: [Random number generators](https://docs.python.org/3/library/random.html#random.Random)
+* **[Constrained Decoding](../decoding_strategies/constrained-decoding)**: [Guards in match statements](https://docs.python.org/3/tutorial/controlflow.html#match-statements)
+* **[Decoding Strategies in LLMs](../decoding_strategies/decoding-strategies-in-llms)**: [Keyword arguments](https://docs.python.org/3/tutorial/controlflow.html#keyword-arguments), [ThreadPoolExecutor](https://docs.python.org/3/library/concurrent.futures.html#threadpoolexecutor)

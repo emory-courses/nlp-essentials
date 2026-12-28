@@ -75,8 +75,12 @@ const sidebars = {
       label: 'Decoding Strategies',
       items: [
         'chapters/decoding_strategies/overview',
-        'chapters/decoding_strategies/search',
+        'chapters/decoding_strategies/trigram-model',
+        'chapters/decoding_strategies/greedy-search',
+        'chapters/decoding_strategies/beam-search',
         'chapters/decoding_strategies/sampling',
+        'chapters/decoding_strategies/constrained-decoding',
+        'chapters/decoding_strategies/decoding-strategies-in-llms',
         'chapters/decoding_strategies/homework',
       ],
     },

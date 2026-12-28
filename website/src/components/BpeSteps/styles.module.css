@@ -1,0 +1,78 @@
+.drawing {
+  display: grid;
+  grid-template-columns: 250px 270px;
+  justify-content: center;
+  gap: 3.5rem;
+  min-width: 620px;
+}
+
+.head {
+  text-align: left;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.85rem;
+  height: 1.7rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 64px 1fr 1.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.3rem;
+}
+
+.names {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.track {
+  height: 0.8rem;
+}
+
+.bar,
+.bestBar {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ifm-color-emphasis-400);
+}
+
+.bestBar {
+  background: var(--ifm-color-primary);
+}
+
+.count {
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.word {
+  height: 2.3rem;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.same {
+  opacity: 0.5;
+}
+
+.token {
+  display: inline-block;
+  min-width: 1.35rem;
+  margin-right: 3px;
+  padding: 0 0.3rem;
+  border: 1px solid var(--ifm-color-emphasis-400);
+  border-radius: 4px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.85rem;
+  line-height: 1.45rem;
+  text-align: center;
+}
+
+.joined {
+  border: 1px dashed var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+  font-weight: 700;
+}

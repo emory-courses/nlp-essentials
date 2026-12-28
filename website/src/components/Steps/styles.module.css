@@ -1,0 +1,32 @@
+.steps {
+  margin: 1rem 0 1.5rem;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.label {
+  min-width: 7.5rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* On a narrow screen, the drawing scrolls instead of becoming too small to read. */
+.scroll {
+  overflow-x: auto;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.25rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-800);
+}

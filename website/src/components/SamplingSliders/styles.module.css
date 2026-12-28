@@ -1,0 +1,119 @@
+.sampling {
+  margin: 1rem 0 1.5rem;
+  text-align: left;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+/* The buttons stand closer together than the sliders. */
+.controls button {
+  margin-right: -1rem;
+}
+
+.slider {
+  display: flex;
+  flex-direction: column;
+  width: 15rem;
+}
+
+.slider input {
+  width: 100%;
+  accent-color: var(--ifm-color-primary);
+}
+
+.kept {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+/* The height of all nine rows, so that the page does not move when a pair has fewer words. */
+.rows {
+  max-width: 620px;
+  min-height: 15.3rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6rem 1fr 4rem;
+  align-items: center;
+  gap: 0.6rem;
+  height: 1.7rem;
+  font-size: 0.9rem;
+}
+
+.word {
+  font-family: var(--ifm-font-family-monospace);
+}
+
+.other {
+  color: var(--ifm-color-emphasis-700);
+}
+
+.track {
+  position: relative;
+  height: 1rem;
+}
+
+.bar,
+.model {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.bar {
+  background: rgba(46, 133, 85, 0.45);
+}
+
+.model {
+  border: 1.5px dashed var(--ifm-color-emphasis-600);
+}
+
+.value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dropped .word,
+.dropped .other,
+.dropped .value {
+  opacity: 0.5;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.barSwatch,
+.modelSwatch {
+  width: 1.3rem;
+  height: 0.85rem;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.barSwatch {
+  background: rgba(46, 133, 85, 0.45);
+}
+
+.modelSwatch {
+  border: 1.5px dashed var(--ifm-color-emphasis-600);
+}

@@ -1,0 +1,81 @@
+.drawing {
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+  display: block;
+}
+
+.head {
+  fill: var(--ifm-color-emphasis-700);
+  font-size: 14px;
+  text-anchor: middle;
+}
+
+.words {
+  font-size: 15px;
+}
+
+.newWord {
+  font-weight: 700;
+}
+
+.detail {
+  font-size: 13px;
+}
+
+.kept rect {
+  fill: rgba(46, 133, 85, 0.14);
+  stroke: var(--ifm-color-primary);
+  stroke-width: 2;
+}
+
+.kept text {
+  fill: var(--ifm-font-color-base);
+}
+
+.dropped rect {
+  fill: none;
+  stroke: var(--ifm-color-emphasis-500);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.dropped text {
+  fill: var(--ifm-color-emphasis-700);
+}
+
+.keptLine {
+  fill: none;
+  stroke: var(--ifm-color-primary);
+  stroke-width: 2;
+}
+
+.droppedLine {
+  fill: none;
+  stroke: var(--ifm-color-emphasis-500);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.keptSwatch,
+.droppedSwatch {
+  width: 1.3rem;
+  height: 0.85rem;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.keptSwatch {
+  background: rgba(46, 133, 85, 0.14);
+  border: 2px solid var(--ifm-color-primary);
+}
+
+.droppedSwatch {
+  border: 1.2px dashed var(--ifm-color-emphasis-500);
+}

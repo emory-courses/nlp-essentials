@@ -259,6 +259,8 @@ for n in range(1, 6):
 
 Although all seven books have the same author, the same world and many of the same characters, two of three trigrams in the new book are unseen, and almost all 5-grams. This is called **data sparsity**. More text helps, but every added word of context multiplies the number of possible n-grams, so no amount of text is enough for long contexts.
 
+This is why we use bigrams in this chapter: they are the simplest model that uses context, and every idea that follows works the same way for longer n-grams. A trigram model, which looks at the last two words, is used in [Decoding Strategies](../decoding_strategies/trigram-model).
+
 So far, our models predict one word at a time. [Sequence Probability](sequence-probability) combines these predictions into the probability of a whole text.
 
 <Quiz hw="hw3" id="Q3">
