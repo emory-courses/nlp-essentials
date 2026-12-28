@@ -5,11 +5,11 @@ status: done
 
 # Trigram Model
 
-In [Language Models](/chapters/language_models/overview), our models read texts that people had written, and predicted one word at a time. In this chapter, they write texts of their own. This is harder: every word that a model writes becomes part of the context for the next one, so a weak prediction also harms those that follow. We therefore need a model that sees more than one word.
+A **trigram model** predicts the next word from the last two. In [Language Models](/chapters/language_models/overview), one word of context was enough to show how a model reads a text that people have written. In this chapter, models write texts of their own, which is harder: every word that they write becomes part of the context for the next one, so a weak prediction also harms those that follow. One word of context is not enough for this.
 
 ## Context
 
-A bigram model only knows the last word. The next run trains one on the first six Oz books, and prints the most probable words after two beginnings:
+A bigram model only knows the last word. The next run trains one on the first six Oz books ([dat/oz/](https://github.com/emory-courses/nlp-essentials/tree/main/dat/oz)), and prints the most probable words after two beginnings:
 
 <Run>
 
@@ -46,7 +46,7 @@ Both lists are the same, because both beginnings end with "_was_", and the model
 
 ## Estimation
 
-A **trigram model** predicts the next word from the last two, so it has a [longer context](../language_models/n-gram-models#longer-contexts). It needs no new method. The function `trigram_estimation()` treats every pair of neighboring words as one item, and passes the pairs to [`bigram_estimation()`](../language_models/n-gram-models#bigram-models):
+A trigram model has a [longer context](../language_models/n-gram-models#longer-contexts), but it needs no new method. The function `trigram_estimation()` treats every pair of neighboring words as one item, and passes the pairs to [`bigram_estimation()`](../language_models/n-gram-models#bigram-models):
 
 ```python showLineNumbers
 from typing import TypeAlias
@@ -93,9 +93,9 @@ delighted 0.03
 </Run>
 
 * "_There was_" is often followed by "_no_" or "_a_", and "_Dorothy was_" by words for how she feels, such as "_surprised_".
-* After "_There was_", the model is more certain than after "_was_" alone. After "_Dorothy was_", it is not, because many words fit, but those that fit her move up.
+* After "_There was_", two words share more than half of the probability. After "_Dorothy was_", many words still fit, so none of them is likely, but those that fit her have moved to the top.
 
-Unseen trigrams are a problem when a model reads a new text. They are not when it writes, because it only chooses among words that it has seen after the last two.
+When a model reads a new text, unseen trigrams are a problem, which is why it needs [smoothing](../language_models/smoothing). When it writes, they are not: it only has to choose among the words that it has seen after the last two. The models of this chapter are therefore not smoothed.
 
 A text that is written with this model is a sequence of pairs. The function `join_pairs()` turns it back into words:
 
@@ -159,7 +159,7 @@ The model is ready, but it only gives probabilities. [Greedy Search](greedy-sear
 
 <Quiz hw="hw4" id="Q1">
 
-**Q1** (0.2 pts): Suppose that a chat model was trained on conversations in which the end of a message was not marked. What would you see when you ask it a question, and why?
+**Q1** (0.2 pts): To get longer answers, a company does not let its LLM end an answer before 500 tokens. What happens when a user asks a question with a short answer, and why?
 
 </Quiz>
 

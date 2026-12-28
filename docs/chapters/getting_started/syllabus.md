@@ -54,11 +54,11 @@ The points add up to 60, so each point is 1% of your final grade.
 | [1](/chapters/large_language_models/homework) | Large Language Models | 3 | 6 | 9 |
 | [2](/chapters/tokenization/homework) | Tokenization | 2 | 7 | 9 |
 | [3](/chapters/language_models/homework) | Language Models | 3 | 6 | 9 |
-| [4](/chapters/decoding_strategies/homework) | Decoding Strategies | 3 | 6 | 9 |
+| [4](/chapters/decoding_strategies/homework) | Decoding Strategies | 2.5 | 6.5 | 9 |
 | [5](/chapters/distributional_semantics/homework) | Distributional Semantics | 3 | 6 | 9 |
 | [6](/chapters/contextual_encoding/homework) | Sequence Modeling | 3 | 6 | 9 |
 | [7](/chapters/transformers_to_llms/homework) | Towards Agentic AI | 5 | – | 5 |
-| **Total** | | **22** | **37** | **60** |
+| **Total** | | **21.5** | **37.5** | **60** |
 
 ### Concept Quizzes
 

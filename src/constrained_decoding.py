@@ -17,8 +17,8 @@
 __author__ = 'Jinho D. Choi'
 
 import random
-from collections import Counter
 
+from src.beam_search import common_starts
 from src.greedy_search import greedy_search
 from src.ngram_models import BOOKS, Bigram, bigram_estimation, read_paragraphs
 from src.sampling import sample
@@ -86,8 +86,7 @@ if __name__ == '__main__':
     # Allowed Words
     training = add_boundaries(read_paragraphs(BOOKS[:6]))
     trigrams = trigram_estimation(training)
-    counts = Counter((words[1], words[2]) for words in training if len(words) > 8 and words[1].isalpha() and words[2].isalpha())
-    starts = [start for start, _ in counts.most_common(40)]
+    starts = common_starts(training, 40)
     for name, search in [('greedy', greedy_search), ('no repeat', greedy_no_repeat)]:
         texts = [search(trigrams, start, 59) for start in starts]
         print(f"{name:>9}: {join_pairs(search(trigrams, ('When', 'they'), 27))}")

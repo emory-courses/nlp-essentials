@@ -81,7 +81,7 @@ greedy: When they were all made of wood , and the Tin Woodman , " said the
 
 ## Complexity
 
-To be sure of finding the most probable text, we could compare all possible texts, which is called **exhaustive search**. The problem is its **complexity**, which says how the work of a method grows with the size of the input. It is written as $O(\ldots)$, which leaves out constant factors. The table compares the strategies by the number of sequences they look at, for a vocabulary of $V$ tokens, a text of $n$ tokens and a beam size of $k$. The last column is for an LLM with 200,000 tokens, a text of 100 tokens and a beam size of 5:
+To be sure of finding the most probable text, we could compare all possible texts, which is called **exhaustive search**. Whether this is possible depends on its **complexity**, which says how the work of a method grows with the size of the input. Complexity is written as $O(\ldots)$, which leaves out constant factors. The table compares the strategies by the number of sequences they look at, for a vocabulary of $V$ tokens, a text of $n$ tokens and a beam size of $k$. The last column is for an LLM with 200,000 tokens, a text of 100 tokens and a beam size of 5:
 
 | Strategy | Complexity | Sequences |
 |---|:---:|---:|
@@ -112,16 +112,29 @@ With `k = 3`, "_again_" is dropped in step 1, because other words are more proba
 
 ## Greedy vs. Beam
 
-One example can be luck. The next run takes the 40 most common beginnings of the paragraphs in the books, lets both strategies continue them with up to 14 words, with a beam size of 5, and prints some of the results:
+One example can be luck, so we compare both strategies on many beginnings. The function `common_starts()` finds the pairs of words that begin the most paragraphs:
+
+```python showLineNumbers
+from collections import Counter
+
+def common_starts(paragraphs: list[list[str]], n: int) -> list[Pair]:
+    starts = [(words[1], words[2]) for words in paragraphs if len(words) > 8]
+    counts = Counter(start for start in starts if start[0].isalpha() and start[1].isalpha())
+    return [start for start, _ in counts.most_common(n)]
+```
+
+* L3: `paragraphs` is the training text with `INIT` and `END`, and `n` is how many pairs to return. The function returns the most common first two words, starting with the most common pair.
+* L4: `words[0]` is `INIT`, so the text begins with `words[1]`. Paragraphs of six words or fewer are skipped, because many of them are headings.
+* L5: Keep only pairs of two words, without punctuation marks.
+
+The next run lets both strategies continue the 40 most common beginnings with up to 14 words, with a beam size of 5, and prints some of the results:
 
 <Run>
 
 ```python
-from collections import Counter
 from src.trigram_model import END
 
-counts = Counter((words[1], words[2]) for words in training if len(words) > 8 and words[1].isalpha() and words[2].isalpha())
-starts = [start for start, _ in counts.most_common(40)]
+starts = common_starts(training, 40)
 greedy = {start: join_pairs(greedy_search(trigrams, start, 15)) for start in starts}
 beam = {start: join_pairs(beam_search(trigrams, start, 15, 5)[0][0]) for start in starts}
 for start in [('So', 'Dorothy'), ('They', 'were'), ('They', 'now'), ('With', 'this'), ('But', 'the')]:
@@ -154,10 +167,9 @@ greedy: 12 of 40 texts are complete
 
 </Run>
 
-* The beginnings come from paragraphs of more than six words that start with two words, not with a quotation mark.
 * Greedy search ends most texts in the middle of a loop, or in a phrase that it uses again and again, such as "_the Emerald City_".
 * Beam search completes almost all of them, and many are good sentences, such as "_They were greatly surprised ._"
-* Not all are. "_But the Scarecrow ._" is only a fragment, and about 16 of the 40 texts are like it.
+* Not all are. "_But the Scarecrow ._" is only a fragment. When we read all 40 texts, about 16 were like it.
 
 The model is the same in both cases. The better sentences were there all the time, but greedy search did not find them.
 

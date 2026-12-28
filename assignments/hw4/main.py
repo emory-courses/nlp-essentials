@@ -79,9 +79,9 @@ def vote_accuracy(answers: list[str], gold: str, n: int) -> float:
     :param answers: The answers to one calculation.
     :param gold: The correct answer.
     :param n: The number of answers in each vote. The number of all answers can be divided by it.
-    :return: The share of correct votes, if the first n answers vote together, then the next n, and so on. Use vote(), which is imported above.
+    :return: The share of correct votes, between 0 and 1, if the first n answers vote together, then the next n, and so on. Use vote(), which is imported above.
     """
-    # TODO: Task 3 (extra credit)
+    # TODO: Task 3
     return 0.0
 
 
@@ -110,6 +110,7 @@ TITLES = 40  # the number of titles for each temperature
 # Task 3
 HARD_CALCULATIONS = CALCULATIONS[:3] + ['(6389 * 748 + 91) / 57', '(4817 * 293 - 66) / 47', '(5273 * 6418 + 9) / 83']
 STEPS = 'Calculate step by step in at most 5 short lines. Write only the final number on the last line.'
+ANSWERS = 45  # the number of answers to each calculation
 VOTES = [1, 5, 15]
 
 
@@ -222,19 +223,20 @@ def task2(client: OpenAI) -> tuple[dict, list[str]]:
 
 def task3(client: OpenAI) -> tuple[dict, list[str]]:
     """
-    Compares votes over 1, 5 and 15 answers, for answers with and without steps, by their accuracy and cost.
+    Compares votes over 1, 5 and 15 answers to each calculation, for answers with and without steps.
     """
     ways = {'number only': DIRECT, 'with steps': STEPS}
-    keys = [(way, calculation) for way in ways for calculation in HARD_CALCULATIONS for _ in range(VOTES[-1])]
+    keys = [(way, calculation) for way in ways for calculation in HARD_CALCULATIONS for _ in range(ANSWERS)]
     results = list(zip(keys, send_all(client, 'task3', [{'instructions': ways[way], 'text': question(calculation), 'temperature': 1} for way, calculation in keys])))
     data, rows = [], []
     for way in ways:
-        price = sum(result['cost'] for key, result in results if key[0] == way) / len(HARD_CALCULATIONS) / VOTES[-1]
-        for n in VOTES:
-            accuracy = sum(vote_accuracy([number(result['answer']) for key, result in results if key == (way, calculation)], solve(calculation), n) for calculation in HARD_CALCULATIONS) / len(HARD_CALCULATIONS)
-            data.append([way, n, accuracy, price * n])
-            rows.append([way, n, f'{accuracy:.0%}', f'${price * n * 1000:.3f}'])
-    return data, table(['Answers', 'Answers per vote', 'Correct votes', 'Cost of 1,000 questions'], rows)
+        for calculation in HARD_CALCULATIONS:
+            answers, gold = [number(result['answer']) for key, result in results if key == (way, calculation)], solve(calculation)
+            accuracies = [vote_accuracy(answers, gold, n) for n in VOTES]
+            common, share = vote(answers)
+            data.append([way, calculation, *accuracies])
+            rows.append([calculation, way, gold, f'{common} ({share:.0%})', *(f'{accuracy:.0%}' for accuracy in accuracies)])
+    return data, table(['Calculation', 'Answers', 'Correct', 'Most common', *(f'Vote over {n}' for n in VOTES)], rows)
 
 
 def main(names: list[str]):

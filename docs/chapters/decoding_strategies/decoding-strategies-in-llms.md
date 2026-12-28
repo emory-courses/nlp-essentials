@@ -74,7 +74,7 @@ whole text:     So Dorothy Gale was swept away from Kansas by a cyclone and land
 
 This is not an exact comparison. GPT-6 Luna is trained to answer messages, not to continue two words, so its choices are not those of a real trigram model.
 
-More context makes loops rarer, but does not rule them out. [Holtzman et al.](https://arxiv.org/abs/1904.09751) found that a phrase usually becomes more probable each time a language model repeats it, so a loop feeds itself. The makers of [Qwen3](https://huggingface.co/Qwen/Qwen3-8B), an open-weight model, warn against greedy search when the model reasons, because it can lead to "endless repetitions".
+Greedy search can be risky for an LLM too. [Holtzman et al.](https://arxiv.org/abs/1904.09751) found that a phrase usually becomes more probable each time a neural language model repeats it, so a loop feeds itself. The makers of [Qwen3](https://huggingface.co/Qwen/Qwen3-8B), an open-weight model, warn against greedy search when the model reasons, because it can lead to "endless repetitions".
 
 ## Settings
 

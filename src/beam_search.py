@@ -35,6 +35,12 @@ def beam_search(trigrams: Trigram, start: Pair, length: int, k: int) -> list[tup
     return beams
 
 
+def common_starts(paragraphs: list[list[str]], n: int) -> list[Pair]:
+    starts = [(words[1], words[2]) for words in paragraphs if len(words) > 8]
+    counts = Counter(start for start in starts if start[0].isalpha() and start[1].isalpha())
+    return [start for start, _ in counts.most_common(n)]
+
+
 if __name__ == '__main__':
     # Beam
     training = add_boundaries(read_paragraphs(BOOKS[:6]))
@@ -50,8 +56,7 @@ if __name__ == '__main__':
         print(f'k = {k:>2}: {score:.2f} {join_pairs(pairs)}')
 
     # Greedy vs. Beam
-    counts = Counter((words[1], words[2]) for words in training if len(words) > 8 and words[1].isalpha() and words[2].isalpha())
-    starts = [start for start, _ in counts.most_common(40)]
+    starts = common_starts(training, 40)
     greedy = {start: join_pairs(greedy_search(trigrams, start, 15)) for start in starts}
     beam = {start: join_pairs(beam_search(trigrams, start, 15, 5)[0][0]) for start in starts}
     for start in [('So', 'Dorothy'), ('They', 'were'), ('They', 'now'), ('With', 'this'), ('But', 'the')]:

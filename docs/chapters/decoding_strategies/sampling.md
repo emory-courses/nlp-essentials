@@ -198,7 +198,8 @@ p = 0.9: When they had entered . They have n't the end of the dome they found th
 
 </Run>
 
-* At `T = 0.2`, the text slides into the loop of greedy search.
+* Each setting is a temperature and a value of top-p. A value of 1 changes nothing.
+* At $T = 0.2$, the text slides into the loop of greedy search.
 * The other settings avoid the loop. Their sentences are more varied than those of beam search.
 
 One text for each setting says little about a random choice. The function `different_trigrams()` measures many texts by the share of trigrams that are different, which falls when the texts repeat themselves:
@@ -206,38 +207,33 @@ One text for each setting says little about a random choice. The function `diffe
 ```python showLineNumbers
 from src.ngram_models import get_ngrams
 
-def different_trigrams(texts: list[list[Pair]], n: int = 5000) -> float:
-    ngrams = get_ngrams(texts, 2)[:n]
+def different_trigrams(texts: list[list[Pair]]) -> float:
+    ngrams = get_ngrams(texts, 2)[:5000]
     return len(set(ngrams)) / len(ngrams)
 ```
 
 * L3: `texts` are sequences of pairs, as `sample()` returns them. The function returns the share of different trigrams.
-* L4: Two neighboring pairs share a word, so they are one trigram. Use only the first `n` of them: a longer text repeats more, so all settings must be measured on the same length.
+* L4: Two neighboring pairs share a word, so they are one trigram. Use only the first 5,000 of them: a longer text repeats more, so all settings must be measured on the same length.
 
-The next run takes 1,000 random paragraphs of the books, and writes 1,000 texts with each setting that begin with the same word. For [beam search](beam-search#limits) with a beam size of 5, it shows only the average length of the texts:
+The next run takes 1,000 random paragraphs of the books, and writes 1,000 texts with each setting that begin with the same first words as these paragraphs:
 
 <Run>
 
 ```python
-from src.beam_search import beam_search
-
 books = [list(zip(words, words[1:])) for words in random.Random(0).sample(training, 1000)]
-beams = {start: beam_search(trigrams, start, 300, 5)[0][0] for start in {book[0] for book in books}}
-results = {'books': books, 'beam': [beams[book[0]] for book in books]}
+results = {'books': books}
 for name, (temperature, p) in settings.items():
     rng = random.Random(0)
     results[name] = [sample(trigrams, book[0], 300, rng, temperature, p) for book in books]
 
 print(f"{'':>7} {'different trigrams':>18} {'words per text':>14}")
 for name, texts in results.items():
-    different = '' if name == 'beam' else f'{different_trigrams(texts):.0%}'
-    print(f'{name:>7} {different:>18} {sum(len(text) - 1 for text in texts) / len(texts):>14.1f}')
+    print(f'{name:>7} {different_trigrams(texts):>18.0%} {sum(len(text) - 1 for text in texts) / len(texts):>14.1f}')
 ```
 
 ```text
         different trigrams words per text
   books                92%           38.2
-   beam                               8.5
 T = 0.2                14%           15.5
 T = 0.5                62%           20.0
   T = 1                92%           37.4
@@ -248,9 +244,9 @@ p = 0.9                90%           32.6
 
 </Run>
 
-* The lower the setting, the more the texts repeat themselves. At `T = 0.2`, only one of seven trigrams is new.
-* `T = 1` and `p = 0.9` come close to the books. At `T = 1`, this is no surprise, because the probabilities were counted in the same books.
-* Beam search writes only 8.5 words per text, because it compares whole texts, and short ones are more probable. Sampling chooses one word at a time, so at `T = 1` and `p = 0.9`, its texts are about as long as the paragraphs of the books. Lower settings make them shorter, and `T = 2` makes them much longer.
+* The lower the setting, the more the texts repeat themselves. At $T = 0.2$, there is only one different trigram for every seven that are written.
+* $T = 1$ and $p = 0.9$ come close to the books. At $T = 1$, this is no surprise, because the probabilities were counted in the same books.
+* [Beam search](beam-search#limits) prefers short texts, because it compares whole texts by their probability. Sampling chooses one word at a time, so at $T = 1$ and $p = 0.9$, its texts are almost as long as the paragraphs of the books. Lower settings make them shorter, and $T = 2$ makes them much longer.
 
 [Holtzman et al.](https://arxiv.org/abs/1904.09751), who introduced top-p, found the same repetition with a neural language model: temperatures below 0.9 made its texts repeat themselves much more often. With top-p at its usual values of 0.9 or more, they were much closer to texts written by people.
 
@@ -258,7 +254,7 @@ A random choice can be right for a story, but some texts must follow a form exac
 
 <Quiz hw="hw4" id="Q7">
 
-**Q7** (0.3 pts): In the last run, the texts written at `T = 1` repeat themselves as rarely as the books, but nobody would mistake them for a book by Baum. What does this number not measure, and how would you measure it?
+**Q7** (0.3 pts): In the last run, the texts written at $T = 1$ repeat themselves as rarely as the books, but nobody would mistake them for a book by Baum. What does this number not measure, and how would you measure it?
 
 </Quiz>
 

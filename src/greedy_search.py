@@ -32,10 +32,17 @@ if __name__ == '__main__':
     # Generation Loop
     training = add_boundaries(read_paragraphs(BOOKS[:6]))
     trigrams = trigram_estimation(training)
-    for start in [('So', 'Dorothy'), ('Emerald', 'City'), ('They', 'were'), ('The', 'Scarecrow')]:
+    for start in [('So', 'Dorothy'), ('The', 'boy'), ('They', 'were'), ('The', 'Scarecrow')]:
         print(join_pairs(greedy_search(trigrams, start, 20)))
 
     # Repetition
-    for start in [('"', 'said'), ('said', 'the'), ('the', 'Scarecrow'), ('Scarecrow', ','), (',', '"')]:
+    phrase = [('"', 'said'), ('said', 'the'), ('the', 'Scarecrow'), ('Scarecrow', ','), (',', '"')]
+    for start in phrase:
         (_, word), prob = top(trigrams[start], 1)[0]
         print(f"{' '.join(start):>13} -> {word:<9} {prob:.2f}")
+
+    starts = list(trigrams)[::100]
+    last = [greedy_search(trigrams, start, 100)[-1] for start in starts]
+    print(f'beginnings:    {len(starts)}')
+    print(f'in the phrase: {sum(pair in phrase for pair in last) / len(last):.0%}')
+    print(f'complete:      {sum(pair not in trigrams for pair in last) / len(last):.0%}')

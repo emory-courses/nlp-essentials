@@ -47,15 +47,14 @@ The next run compares both functions on the beginning "_When they_", and on the 
 <Run>
 
 ```python
-from collections import Counter
+from src.beam_search import common_starts
 from src.greedy_search import greedy_search
 from src.ngram_models import BOOKS, read_paragraphs
 from src.trigram_model import END, add_boundaries, join_pairs, trigram_estimation
 
 training = add_boundaries(read_paragraphs(BOOKS[:6]))
 trigrams = trigram_estimation(training)
-counts = Counter((words[1], words[2]) for words in training if len(words) > 8 and words[1].isalpha() and words[2].isalpha())
-starts = [start for start, _ in counts.most_common(40)]
+starts = common_starts(training, 40)
 for name, search in [('greedy', greedy_search), ('no repeat', greedy_no_repeat)]:
     texts = [search(trigrams, start, 59) for start in starts]
     print(f"{name:>9}: {join_pairs(search(trigrams, ('When', 'they'), 27))}")
@@ -81,7 +80,7 @@ The loop is gone, without any random choice, and every text comes to an end. The
 
 ## Form
 
-Many rules depend on what has been written so far. As an example, every text shall be a line of dialogue in this form, where the speaker is one of eight characters:
+Many rules depend on what has been written so far. As an example, every text should be a line of dialogue in this form, where the speaker is one of eight characters:
 
 > " _any words_ " said _name_ .
 
@@ -115,7 +114,7 @@ def constrain_form(probs: dict[Pair, float], state: str) -> dict[Pair, float]:
 
 * L1: `probs` has the probabilities of the next pairs, and `state` is the current state. The function returns the same as `constrain()`.
 
-Sometimes nothing is left. If a quotation ends with a period and a quotation mark, "_said_" has to come next, but it never follows these two in the books, so the trigram model does not know it there. As in [Interpolation](../language_models/smoothing#interpolation), a shorter context helps: "_said_" often follows a quotation mark alone. The function `constrained_sample()` therefore uses the bigram model whenever the trigram model has no allowed word:
+Sometimes nothing is left. If a quotation ends with a period and a quotation mark, "_said_" has to come next, but it never follows these two in the books, so the trigram model does not know it there. As in [Interpolation](../language_models/smoothing#interpolation), a shorter context helps: "_said_" often follows a quotation mark alone. The function `constrained_sample()` therefore uses the bigram model whenever the trigram model has no allowed word, which is known as backoff:
 
 ```python showLineNumbers
 import random
@@ -208,7 +207,7 @@ sampling without the form:  11 of 1,000 fit
 
 ## Structured Output
 
-This is how an LLM can guarantee the form of its answer. [Structured Output](../large_language_models/structured-output#json-schema) uses a JSON schema, and a complete answer always matches it. A request in the prompt could not promise that, because the model might still choose a wrong token. [OpenAI](https://openai.com/index/introducing-structured-outputs-in-the-api/) describes the method: the schema is turned into a grammar, and after every token, the grammar tells which tokens are allowed next. The probability of all others is set to 0.
+LLMs guarantee the form of their answers in the same way. [Structured Output](../large_language_models/structured-output#json-schema) uses a JSON schema, and a complete answer always matches it. A request in the prompt could not promise that, because the model might still choose a wrong token. [OpenAI](https://openai.com/index/introducing-structured-outputs-in-the-api/) describes the method: the schema is turned into a grammar, and after every token, the grammar tells which tokens are allowed next. The probability of all others is set to 0.
 
 Leaving spaces aside, the allowed tokens for the schema of the founding of Emory would change like this:
 

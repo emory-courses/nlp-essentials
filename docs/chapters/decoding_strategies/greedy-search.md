@@ -40,20 +40,20 @@ from src.trigram_model import add_boundaries, join_pairs, trigram_estimation
 
 training = add_boundaries(read_paragraphs(BOOKS[:6]))
 trigrams = trigram_estimation(training)
-for start in [('So', 'Dorothy'), ('Emerald', 'City'), ('They', 'were'), ('The', 'Scarecrow')]:
+for start in [('So', 'Dorothy'), ('The', 'boy'), ('They', 'were'), ('The', 'Scarecrow')]:
     print(join_pairs(greedy_search(trigrams, start, 20)))
 ```
 
 ```text
 So Dorothy ran to the Emerald City . " [END]
-Emerald City . " [END]
+The boy was entirely ruined . [END]
 They were all made of wood , and the Tin Woodman , " said the Scarecrow , " said the Scarecrow
 The Scarecrow and the Tin Woodman , " said the Scarecrow , " said the Scarecrow , " said the Scarecrow
 ```
 
 </Run>
 
-* The first two texts stop by themselves, because `END` is the most probable choice after a period and a quotation mark. "_So Dorothy ran to the Emerald City_" could be from the books.
+* The first two texts stop by themselves, because `END` is the most probable choice at that point. Both read like sentences from the books, but the first one ends with a quotation mark that was never opened. The model cannot notice this, because it only sees the last two words.
 * The other two begin well, but then repeat the same phrase until the length is reached.
 
 ## Repetition
@@ -65,7 +65,8 @@ To see where the loop comes from, follow the most probable word after each pair 
 ```python
 from src.ngram_models import top
 
-for start in [('"', 'said'), ('said', 'the'), ('the', 'Scarecrow'), ('Scarecrow', ','), (',', '"')]:
+phrase = [('"', 'said'), ('said', 'the'), ('the', 'Scarecrow'), ('Scarecrow', ','), (',', '"')]
+for start in phrase:
     (_, word), prob = top(trigrams[start], 1)[0]
     print(f"{' '.join(start):>13} -> {word:<9} {prob:.2f}")
 ```
@@ -83,7 +84,27 @@ the Scarecrow -> ,         0.28
 * The last arrow leads back to the first pair. The model gives the same probabilities whenever it sees the same two words, so greedy search takes the same word again.
 * Most of these choices are far from certain. "_Scarecrow_" follows "_said the_" in only 15% of the cases, but it is still ahead of all other words, and greedy search never considers any of them.
 
-Every text that reaches one of these pairs is caught. This happens from 51% of the different word pairs in the books, and almost all others lead to `END`.
+Every text that reaches one of these pairs is caught. To see how often this happens, the next run starts from every 100th pair of the model, and looks at the last pair of each text:
+
+<Run>
+
+```python
+starts = list(trigrams)[::100]
+last = [greedy_search(trigrams, start, 100)[-1] for start in starts]
+print(f'beginnings:    {len(starts)}')
+print(f'in the phrase: {sum(pair in phrase for pair in last) / len(last):.0%}')
+print(f'complete:      {sum(pair not in trigrams for pair in last) / len(last):.0%}')
+```
+
+```text
+beginnings:    940
+in the phrase: 51%
+complete:      48%
+```
+
+</Run>
+
+About half of the texts are caught in this one phrase, and almost all others come to an end.
 
 In spite of the loops, greedy search has one useful property: as long as the probabilities are the same, it always gives the same output for the same input. A result can therefore be repeated and checked.
 

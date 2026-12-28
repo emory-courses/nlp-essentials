@@ -19,7 +19,6 @@ __author__ = 'Jinho D. Choi'
 import random
 from collections import Counter
 
-from src.beam_search import beam_search
 from src.ngram_models import BOOKS, get_ngrams, read_paragraphs, top
 from src.trigram_model import Pair, Trigram, add_boundaries, join_pairs, trigram_estimation
 
@@ -54,8 +53,8 @@ def sample(trigrams: Trigram, start: Pair, length: int, rng: random.Random, temp
     return sequence
 
 
-def different_trigrams(texts: list[list[Pair]], n: int = 5000) -> float:
-    ngrams = get_ngrams(texts, 2)[:n]
+def different_trigrams(texts: list[list[Pair]]) -> float:
+    ngrams = get_ngrams(texts, 2)[:5000]
     return len(set(ngrams)) / len(ngrams)
 
 
@@ -87,13 +86,11 @@ if __name__ == '__main__':
         print(f"{name:>7}: {join_pairs(sample(trigrams, ('When', 'they'), 20, random.Random(3), temperature, p))}")
 
     books = [list(zip(words, words[1:])) for words in random.Random(0).sample(training, 1000)]
-    beams = {start: beam_search(trigrams, start, 300, 5)[0][0] for start in {book[0] for book in books}}
-    results = {'books': books, 'beam': [beams[book[0]] for book in books]}
+    results = {'books': books}
     for name, (temperature, p) in settings.items():
         rng = random.Random(0)
         results[name] = [sample(trigrams, book[0], 300, rng, temperature, p) for book in books]
 
     print(f"{'':>7} {'different trigrams':>18} {'words per text':>14}")
     for name, texts in results.items():
-        different = '' if name == 'beam' else f'{different_trigrams(texts):.0%}'
-        print(f'{name:>7} {different:>18} {sum(len(text) - 1 for text in texts) / len(texts):>14.1f}')
+        print(f'{name:>7} {different_trigrams(texts):>18.0%} {sum(len(text) - 1 for text in texts) / len(texts):>14.1f}')

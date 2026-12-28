@@ -83,7 +83,7 @@ P(the | [INIT]): 0.0004
 
 <Quiz hw="hw3" id="Q5">
 
-**Q5** (0.2 pts): Our model has an artificial word for the beginning of a paragraph, but none for the end. What could go wrong when this model writes a text, and how would a word for the end help?
+**Q5** (0.2 pts): LLMs are trained on millions of documents, such as recipes, news and emails, which are joined into one long text. What would a model get wrong at the beginning of a document if nothing marked where one starts, and why?
 
 </Quiz>
 
