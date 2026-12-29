@@ -18,71 +18,75 @@ __author__ = 'Jinho D. Choi'
 
 import json
 import math
+import random
+import re
 import sys
-from collections import Counter
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from dotenv import load_dotenv
 from openai import OpenAI, OpenAIError
 
-from src.decoding_strategies_in_llms import vote
+from src.beam_search import beam_search
+from src.constrained_decoding import constrain
+from src.greedy_search import greedy_search
+from src.ngram_models import BOOKS, read_paragraphs, unigram_count
+from src.sampling import sample
+from src.trigram_model import END, Pair, add_boundaries, join_pairs, trigram_estimation
 
 
 # ------------------------------ Your code ------------------------------
 
-def reshape(logprobs: dict[str, float], temperature: float, p: float) -> dict[str, float]:
+def next_probs(text: str, logprobs: dict[str, float]) -> dict[Pair, float]:
     """
-    :param logprobs: The most probable next tokens of GPT-6 Luna with their log probabilities (natural logarithm), in any order.
-    :param temperature: The temperature, a number above 0. It is applied first.
-    :param p: The total probability that top-p keeps, applied to the probabilities after the temperature.
-    :return: The tokens that can still be chosen, with probabilities that add up to 1.
+    :param text: The text so far.
+    :param logprobs: The most probable next tokens of GPT-6 Luna with their log probabilities (natural logarithm).
+    :return: The probabilities of the next pairs, as in a trigram model. Each pair has the text so far and a next token. The API does not return all tokens, so divide by the sum to make the probabilities add up to 1.
     """
     # TODO: Task 1
     return {}
 
 
-def distance(expected: dict[str, float], written: list[str]) -> float:
+def score(model, sequence: list[Pair]) -> float:
     """
-    :param expected: The result of reshape().
-    :param written: The first tokens that GPT-6 Luna wrote in many answers to the same request.
-    :return: Half of the sum of the absolute differences between the expected probability of each token and its share in the written ones. Include the tokens that are in only one of the two. The result is 0 if both are the same, and 1 if they have no token in common.
+    :param model: The trigram model or GPT-6 Luna. For both, model[pair] has the probabilities of the pairs that can come next.
+    :param sequence: A text from greedy_search(), beam_search() or sample(). Its first pair is the given beginning.
+    :return: The log probability (natural logarithm) of all pairs after the first one, which is the score of beam search.
     """
     # TODO: Task 1
-    return 1.0
-
-
-def share_correct(answers: list[str], gold: str) -> float:
-    """
-    :param answers: The answers to one calculation.
-    :param gold: The correct answer.
-    :return: The share of the answers that are correct, between 0 and 1.
-    """
-    # TODO: Task 2
     return 0.0
 
 
 def share_usable(titles: list[str]) -> float:
     """
-    :param titles: The titles for a new book that GPT-6 Luna wrote. Each must have exactly 6 words, separated by spaces.
-    :return: The number of different titles with exactly 6 words, divided by the number of all titles. A title that appears several times counts once.
+    :param titles: The titles that were written with one setting. Their words are separated by spaces.
+    :return: The number of different titles with at most 6 words, divided by the number of all titles. A title that appears several times counts once.
     """
     # TODO: Task 2
     return 0.0
 
 
-SETTINGS = {'calculations': None, 'titles': None}  # TODO: Task 2; the temperature that you choose for each, one of TEMPERATURES
+SETTING = None  # TODO: Task 2; the setting that you choose for the titles, one of the names in SETTINGS below
 
 
-def vote_accuracy(answers: list[str], gold: str, n: int) -> float:
+def allowed_pairs(probs: dict[Pair, float]) -> set[Pair]:
     """
-    :param answers: The answers to one calculation.
-    :param gold: The correct answer.
-    :param n: The number of answers in each vote. The number of all answers can be divided by it.
-    :return: The share of correct votes, between 0 and 1, if the first n answers vote together, then the next n, and so on. Use vote(), which is imported above.
+    :param probs: The probabilities of the next pairs. The first item of each pair is the text so far, such as 'Title: The Lost', and the second item is a next token.
+    :return: The pairs that may be written, so that the title gets exactly WORDS words. 'Title:' is not a word of the title. A token that completes the title (use is_complete() below) is allowed only if the title then has exactly WORDS words. Any other token is allowed if the title then has at most WORDS words. END is never allowed, because a title ends with a punctuation mark.
     """
     # TODO: Task 3
-    return 0.0
+    return set()
+
+
+def write_title(model, rng: random.Random) -> tuple[list[Pair], list[float]]:
+    """
+    :param model: GPT-6 Luna.
+    :param rng: The random number generator for rng.choices(), as in sample().
+    :return: The pairs of a title and a list of probabilities. The title starts with the pair ('', 'Title:'), and grows until it is complete or has LENGTH pairs. Each next pair is chosen at random from the result of constrain() with allowed_pairs(). If no pair is allowed, a period is written. The list has one number for each chosen pair: the sum of the probabilities that all allowed pairs had before constrain(), or 0 if there were none.
+    """
+    # TODO: Task 3
+    return [('', 'Title:')], []
 
 
 # ------------------------------ Provided code: do not change ------------------------------
@@ -90,169 +94,197 @@ def vote_accuracy(answers: list[str], gold: str, n: int) -> float:
 HOMEWORK = Path(__file__).resolve().parent
 MODEL = 'gpt-6-luna'
 PRICES = {'input': 0.10, 'output': 0.50}  # US dollars per million tokens
-TEMPERATURES = [0, 0.5, 1, 1.5, 2]
 
-# Task 1: the instructions and the input of three requests, and the settings to compare
+# The instructions of each task, with examples of a text and its continuation
+CONTINUE = 'exactly where it stops, even in the middle of a word. Write only the continuation. Begin with a space if a new word begins.'
 PROMPTS = {
-    'author': ('Reply with the name only.', 'Who wrote The Wonderful Wizard of Oz?'),
-    'story': ('Continue the text. Write only what comes next, without repeating the text.', 'The Tin Woodman raised his'),
-    'character': ('Write only one first name.', 'Suggest a name for a new character in an Oz book.')
+    'story': (f'Continue the story until the end of the sentence, {CONTINUE}', [
+        ('Once upon a', ' time, a farmer lived near the woods.'), ('The rabbit jum', 'ped over the fence.'),
+        ('He looked at the sky', ', which was already dark.'), ('The girl was tired, so she went ho', 'me.')]),
+    'title': (f'Continue the title of a new Oz book {CONTINUE} Titles are short and end with a period.', [
+        ('Title: The Lost', ' Bell of Silver Valley.'), ('Title: A Journey to the Glass Isl', 'and.'),
+        ('Title:', ' Nobody Believes the Clockmaker.'), ('Title: Seven Kit', 'tens.')])
 }
-STRATEGIES = [(0.5, 1), (1.5, 1), (1, 0.5)]
-WRITTEN = 50  # the number of answers for each request and setting
 
-# Task 2
-CALCULATIONS = ['(17 * 24 - 9) / 13', '(23 * 31 - 5) / 17', '(38 * 27 - 14) / 19', '(47 * 22 + 9) / 16', '(33 * 41 + 6) / 26', '(71 * 14 - 8) / 31', '(64 * 13 + 5) / 27', '(46 * 19 + 8) / 21']
-DIRECT = 'Reply with the number only.'
-TITLE = ('Reply with the title only.', 'Invent a title for a new Oz book. It must have exactly 6 words.')
-TITLES = 40  # the number of titles for each temperature
+# Task 1
+STARTS = ['So Dorothy', 'The little girl was', 'At the end of the road', 'The Lion was afraid of', 'Ozma looked at the', 'In the morning, they', 'The Scarecrow said that', 'Dorothy opened the door and']
+LENGTH = 20  # the largest number of pairs in a text
+BEAM = 3
+
+# Task 2: the temperature, top-k and top-p of each setting
+SETTINGS = {
+    'T = 0.5': (0.5, None, 1.0), 'T = 1': (1.0, None, 1.0), 'T = 2': (2.0, None, 1.0),
+    'k = 3': (1.0, 3, 1.0), 'k = 10': (1.0, 10, 1.0),
+    'p = 0.5': (1.0, None, 0.5), 'p = 0.9': (1.0, None, 0.9)
+}
+TITLES = 40  # the number of titles for each setting
 
 # Task 3
-HARD_CALCULATIONS = CALCULATIONS[:3] + ['(6389 * 748 + 91) / 57', '(4817 * 293 - 66) / 47', '(5273 * 6418 + 9) / 83']
-STEPS = 'Calculate step by step in at most 5 short lines. Write only the final number on the last line.'
-ANSWERS = 45  # the number of answers to each calculation
-VOTES = [1, 5, 15]
+WORDS = 6  # the number of words that each title must have
+
+
+def is_complete(text: str) -> bool:
+    """
+    :return: Whether a text ends with a period, question mark or exclamation mark, also inside a quotation mark.
+    """
+    return text.rstrip('"”’')[-1:] in ('.', '?', '!')
+
+
+class GPTModel:
+    """
+    Makes GPT-6 Luna look like a trigram model, so that the functions of this chapter can use it. The first item of a pair is the whole text so far, not only one word, and the second item is the next token. A text ends with its first period, question mark or exclamation mark.
+    """
+    def __init__(self, client: OpenAI | None, task: str, saved: dict[str, dict[str, float]], common: set[str]):
+        """
+        :param saved: The answers that the API gave before, by text. New answers are added to it.
+        :param common: Words after which a space is added if GPT-6 Luna forgot it.
+        """
+        self.client, self.task, self.saved, self.common, self.cost = client, task, saved, common, 0.0
+
+    def __contains__(self, pair: Pair) -> bool:
+        return pair[1] != END
+
+    def __getitem__(self, pair: Pair) -> dict[Pair, float]:
+        text = pair[0] + pair[1]
+        if is_complete(text): return {(text, END): 1.0}
+        if text not in self.saved: self.saved.setdefault(text, self.request(text))
+        logprobs = self.saved[text]
+        return next_probs(text, logprobs) if logprobs else {(text, END): 1.0}  # an empty answer is the end too
+
+    def request(self, text: str) -> dict[str, float]:
+        """
+        :return: The log probabilities of the most probable next tokens, or an empty dictionary if GPT-6 Luna writes nothing.
+        """
+        instructions, examples = PROMPTS[self.task]
+        messages = [{'role': role, 'content': content} for example in examples for role, content in zip(('user', 'assistant'), example)]
+        response = self.client.responses.create(
+            model=MODEL, reasoning={'effort': 'none'}, instructions=instructions, input=messages + [{'role': 'user', 'content': text}],
+            include=['message.output_text.logprobs'], top_logprobs=20, max_output_tokens=16)
+        self.cost += (PRICES['input'] * response.usage.input_tokens + PRICES['output'] * response.usage.output_tokens) / 1_000_000
+        tokens = next(part for item in response.output if item.type == 'message' for part in item.content).logprobs
+        probs = {}
+        for token in tokens[0].top_logprobs if tokens else []:
+            name = self.add_space(text, token.token)
+            if name.strip() in ('', '.', '?', '!'): name = name.strip()  # a period after a space would count as a word
+            if name: probs[name] = probs.get(name, 0) + math.exp(token.logprob)
+        return {name: round(math.log(prob), 4) for name, prob in probs.items() if prob > 1e-6}
+
+    def add_space(self, text: str, token: str) -> str:
+        last = re.search(r"[^\W\d_]*$", text)[0].lower()
+        return ' ' + token if token[:1].isalpha() and (text[-1] in ',;:' or last in self.common) else token
+
+
+def join(sequence: list[Pair]) -> str:
+    """
+    :return: The text of a sequence from GPTModel, without END. Tokens have their own spaces, so join_pairs() does not fit here.
+    """
+    return ''.join([sequence[0][0]] + [token for _, token in sequence if token != END])
 
 
 def table(header: list[str], rows: list[list]) -> list[str]:
     return ['| ' + ' | '.join(map(str, row)) + ' |' for row in (header, ['---'] + ['---:'] * (len(header) - 1), *rows)]
 
 
-def send(client: OpenAI, instructions: str, text: str, logprobs: bool = False, **settings) -> dict:
+def parallel(function: Callable, items: list) -> list:
     """
-    :return: The answer, its cost, and with logprobs, the first token and the log probabilities of the most probable first tokens.
+    :return: The results of the function for all items, calculated at the same time, because most of the time is spent waiting for the API.
     """
-    if logprobs: settings |= {'include': ['message.output_text.logprobs'], 'top_logprobs': 20, 'max_output_tokens': 16}
-    response = client.responses.create(model=MODEL, reasoning={'effort': 'none'}, instructions=instructions, input=text, **settings)
-    usage = response.usage
-    result = {'answer': response.output_text.strip(), 'cost': (PRICES['input'] * usage.input_tokens + PRICES['output'] * usage.output_tokens) / 1_000_000}
-    if logprobs:
-        first = next(part for item in response.output if item.type == 'message' for part in item.content).logprobs[0]
-        result |= {'first': first.token, 'top': {token.token: token.logprob for token in first.top_logprobs}}
-    return result
+    with ThreadPoolExecutor(32) as pool: return list(pool.map(function, items))
 
 
-def send_all(client: OpenAI, name: str, requests: list[dict]) -> list[dict]:
+def task1(gpt: GPTModel) -> tuple[list, list[str]]:
     """
-    Sends the requests of a task, and saves the answers, so that you can run the task again without paying. If some requests fail, the next run sends only those.
+    Continues each beginning with greedy search and beam search, once with the trigram model and once with GPT-6 Luna.
     """
-    path = HOMEWORK / 'answers.json'
-    saved = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
-    results = saved.setdefault(name, [None] * len(requests))
-    missing = [i for i, result in enumerate(results) if result is None]
-    if not missing: return results
-
-    def try_send(i: int) -> dict | None:
-        try:
-            return send(client, **requests[i])
-        except OpenAIError as e:
-            print(f'A request failed: {e}')
-
-    print(f'Sending {len(missing)} requests')
-    with ThreadPoolExecutor(8) as pool:
-        for i, result in zip(missing, pool.map(try_send, missing)): results[i] = result
-    path.write_text(json.dumps(saved, indent=1) + '\n', encoding='utf-8')
-    print(f'Cost of this run: ${sum(results[i]["cost"] for i in missing if results[i]):.4f}')
-    if None in results: sys.exit(f'{results.count(None)} requests failed. Run the task again to send only those.')
-    return results
+    trigrams = trigram_estimation(add_boundaries(read_paragraphs(BOOKS[:6])))
+    def compare(item: tuple[str, str]) -> list:
+        name, start = item
+        model, first = (gpt, ('', start)) if name == 'GPT-6 Luna' else (trigrams, tuple(start.replace(',', ' ,').split()[-2:]))
+        found = [greedy_search(model, first, LENGTH), beam_search(model, first, LENGTH, BEAM)[0][0]]
+        write = join if model is gpt else lambda sequence: ' '.join(start.replace(',', ' ,').split()[:-2] + [join_pairs(sequence)]).removesuffix(f' {END}')
+        return [name, start, *([score(model, sequence), write(sequence), [model[prev][curr] for prev, curr in zip(sequence, sequence[1:])]] for sequence in found)]
+    data = parallel(compare, [(name, start) for name in ('trigram model', 'GPT-6 Luna') for start in STARTS])
+    lines = table(['Beginning', 'Model', 'Greedy', 'Beam', 'Difference'], [[start, name, f'{greedy[0]:.2f}', f'{beam[0]:.2f}', f'{beam[0] - greedy[0]:.2f}'] for name, start, greedy, beam in data])
+    for name, start, greedy, beam in data: lines += ['', f'{name}, greedy: {greedy[1]}', '', f'{name}, beam: {beam[1]}']
+    return data, lines
 
 
-def number(answer: str) -> str:
+def average_probability(model, sequence: list[Pair]) -> float:
     """
-    :return: The last word of an answer as a number with 2 decimals, or the word itself if it is not a number.
+    :return: The geometric mean of the probabilities of all pairs after the first one, calculated with your score().
     """
-    word = (answer.split() or [''])[-1].replace(',', '').strip('*$.')
-    try: return f'{float(word):.2f}'
-    except ValueError: return word
+    return math.exp(score(model, sequence) / (len(sequence) - 1))
 
 
-def solve(calculation: str) -> str:
-    return f'{eval(calculation):.2f}'
-
-
-def question(calculation: str) -> str:
-    return f'What is {calculation}? Round to 2 decimals.'
-
-
-def average(probabilities: list[dict[str, float]]) -> dict[str, float]:
+def task2(gpt: GPTModel) -> tuple[dict, list[str]]:
     """
-    :return: The log probabilities of the average probability of each token, because equal requests can get slightly different ones.
+    Writes titles for a new Oz book with each setting. The same seeds are used for all settings.
     """
-    tokens = {token for logprobs in probabilities for token in logprobs}
-    return {token: math.log(sum(math.exp(logprobs[token]) for logprobs in probabilities if token in logprobs) / len(probabilities)) for token in sorted(tokens)}
+    keys = [(name, seed) for name in SETTINGS for seed in range(TITLES)]
+    def write(key: tuple[str, int]) -> list:
+        sequence = sample(gpt, ('', 'Title:'), LENGTH, random.Random(key[1]), *SETTINGS[key[0]])
+        return [join(sequence).removeprefix('Title:').strip(), average_probability(gpt, sequence), score(gpt, sequence), [gpt[prev][curr] for prev, curr in zip(sequence, sequence[1:])]]
+    results = parallel(write, keys)
+    data, rows, lines = {'setting': SETTING, 'titles': {}, 'usable': {}}, [], []
+    for i, name in enumerate(SETTINGS):
+        titles = results[i * TITLES:(i + 1) * TITLES]
+        data['titles'][name], data['usable'][name] = titles, share_usable([title for title, *_ in titles])
+        rows.append([name + (' (chosen)' if name == SETTING else ''), f'{len({title for title, *_ in titles}) / TITLES:.0%}', f'{data["usable"][name]:.0%}', f'{sum(average for _, average, *_ in titles) / TITLES:.2f}'])
+        lines += ['', f'{name}: ' + ' '.join(title for title, *_ in titles[:5])]
+    return data, table(['Setting', 'Different titles', 'Usable titles', 'Average probability'], rows) + lines
 
 
-def task1(client: OpenAI) -> tuple[dict, list[str]]:
+def task3(gpt: GPTModel) -> tuple[dict, list[str]]:
     """
-    Predicts from the log probabilities which first tokens GPT-6 Luna writes with other settings, and compares this with what it does write.
+    Writes titles without and with the constraint, and finds the point of each title where the allowed tokens had the lowest probability.
     """
-    keys = [(name, strategy) for name in PROMPTS for strategy in [None, *STRATEGIES] for _ in range(WRITTEN if strategy else 5)]
-    requests = [{'instructions': PROMPTS[name][0], 'text': PROMPTS[name][1], 'logprobs': True} | ({'temperature': strategy[0], 'top_p': strategy[1]} if strategy else {}) for name, strategy in keys]
-    results = list(zip(keys, send_all(client, 'task1', requests)))
-    data, rows = [], []
-    for name in PROMPTS:
-        logprobs = average([result['top'] for key, result in results if key == (name, None)])
-        original = reshape(logprobs, 1, 1)
-        for temperature, p in STRATEGIES:
-            written = [result['first'] for key, result in results if key == (name, (temperature, p))]
-            expected = reshape(logprobs, temperature, p)
-            best = max(logprobs, key=logprobs.get)
-            data.append({'prompt': name, 'temperature': temperature, 'p': p, 'logprobs': logprobs, 'written': written, 'expected': expected, 'distance': distance(expected, written)})
-            rows.append([name, temperature, p, len(expected), best, *(f'{value:.0%}' for value in (original.get(best, 0), expected.get(best, 0), written.count(best) / len(written))), f'{data[-1]["distance"]:.2f}'])
-    return data, table(['Request', 'Temperature', 'Top-p', 'Tokens kept', 'Best token', 'Original', 'Expected', 'Written', 'Distance'], rows)
-
-
-def task2(client: OpenAI) -> tuple[dict, list[str]]:
-    """
-    Measures the answers to calculations and the titles for a new book at five temperatures.
-    """
-    keys = [(calculation, temperature) for calculation in CALCULATIONS for temperature in TEMPERATURES for _ in range(10)]
-    requests = [{'instructions': DIRECT, 'text': question(calculation), 'temperature': temperature} for calculation, temperature in keys]
-    keys += [('title', temperature) for temperature in TEMPERATURES for _ in range(TITLES)]
-    requests += [{'instructions': TITLE[0], 'text': TITLE[1], 'temperature': temperature} for name, temperature in keys if name == 'title']
-    results = list(zip(keys, send_all(client, 'task2', requests)))
-    get = lambda name, temperature: [result['answer'] for key, result in results if key == (name, temperature)]
-    correct = {t: sum(share_correct([number(answer) for answer in get(calculation, t)], solve(calculation)) for calculation in CALCULATIONS) / len(CALCULATIONS) for t in TEMPERATURES}
-    usable = {t: share_usable(get('title', t)) for t in TEMPERATURES}
-    mark = lambda name, t: ' (chosen)' if SETTINGS[name] == t else ''
-    rows = [[t, f'{correct[t]:.0%}{mark("calculations", t)}', f'{usable[t]:.0%}{mark("titles", t)}'] for t in TEMPERATURES]
-    lines = table(['Temperature', 'Correct calculations', 'Usable titles'], rows)
-    for t in TEMPERATURES: lines += ['', f'Titles at temperature {t}: ' + '; '.join(get('title', t)[:5])]
-    return {'settings': SETTINGS, 'correct': list(correct.values()), 'usable': list(usable.values())}, lines
-
-
-def task3(client: OpenAI) -> tuple[dict, list[str]]:
-    """
-    Compares votes over 1, 5 and 15 answers to each calculation, for answers with and without steps.
-    """
-    ways = {'number only': DIRECT, 'with steps': STEPS}
-    keys = [(way, calculation) for way in ways for calculation in HARD_CALCULATIONS for _ in range(ANSWERS)]
-    results = list(zip(keys, send_all(client, 'task3', [{'instructions': ways[way], 'text': question(calculation), 'temperature': 1} for way, calculation in keys])))
-    data, rows = [], []
-    for way in ways:
-        for calculation in HARD_CALCULATIONS:
-            answers, gold = [number(result['answer']) for key, result in results if key == (way, calculation)], solve(calculation)
-            accuracies = [vote_accuracy(answers, gold, n) for n in VOTES]
-            common, share = vote(answers)
-            data.append([way, calculation, *accuracies])
-            rows.append([calculation, way, gold, f'{common} ({share:.0%})', *(f'{accuracy:.0%}' for accuracy in accuracies)])
-    return data, table(['Calculation', 'Answers', 'Correct', 'Most common', *(f'Vote over {n}' for n in VOTES)], rows)
+    free = parallel(lambda seed: join(sample(gpt, ('', 'Title:'), LENGTH, random.Random(seed))), range(TITLES))
+    found = parallel(lambda seed: write_title(gpt, random.Random(seed)), range(TITLES))
+    clean = lambda text: text.removeprefix('Title:').strip()
+    counted = [('without constraint', [clean(title) for title in free]), ('with constraint', [clean(join(sequence)) for sequence, _ in found])]
+    exact = lambda title: is_complete(title) and len(title.split()) == WORDS
+    lines = table(['Titles', f'Exactly {WORDS} words', 'Different titles'], [[name, f'{sum(map(exact, titles))} of {TITLES}', len(set(titles))] for name, titles in counted])
+    rows, steps = {}, {}
+    for sequence, before in found:
+        for prev, _ in zip(sequence, sequence[1:]):
+            probs = gpt[prev]
+            allowed = allowed_pairs(probs)
+            steps[''.join(prev)] = [[token, prob, (text, token) in allowed] for (text, token), prob in probs.items()]
+        if before:
+            i = min(range(len(before)), key=before.__getitem__)
+            best = max(gpt[sequence[i]].items(), key=lambda item: item[1])
+            rows[clean(join(sequence))] = [before[i], f'"{best[0][1]}" ({best[1]:.0%})', f'"{sequence[i + 1][1]}"']
+    ordered = sorted(rows.items(), key=lambda item: item[1][0])
+    lines += [''] + table(['Title with constraint', 'Allowed before', 'Preferred token', 'Written token'], [[title, f'{prob:.1%}', best, token] for title, (prob, best, token) in ordered])
+    return {'free': free, 'titles': [[[token for _, token in sequence[1:]], before] for sequence, before in found], 'steps': steps}, lines
 
 
 def main(names: list[str]):
     """
     Runs the tasks, and saves their results in assignments/hw4/results.json and results.md.
     """
-    tasks = {'task1': task1, 'task2': task2, 'task3': task3}
+    tasks = {'task1': (task1, 'story'), 'task2': (task2, 'title'), 'task3': (task3, 'title')}
     if not names or any(name not in tasks for name in names): sys.exit(f'Give the name of a task: {", ".join(tasks)}.')
+    if not next_probs('Once upon a', {' time': 0.0}): sys.exit('Complete next_probs() first. All tasks need it.')
     load_dotenv()
-    path = HOMEWORK / 'results.json'
-    results = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+    paths = {name: HOMEWORK / name for name in ('answers.json', 'results.json')}
+    answers, results = (json.loads(path.read_text(encoding='utf-8')) if path.exists() else {} for path in paths.values())
+    common = {word for word, _ in unigram_count(read_paragraphs(BOOKS[:6])).most_common(100) if len(word) > 1}
     for name in names:
-        data, lines = tasks[name](OpenAI(max_retries=5, timeout=120))
+        function, prompt = tasks[name]
+        saved = answers.setdefault(prompt, {})
+        gpt, before = GPTModel(OpenAI(max_retries=5, timeout=120), prompt, saved, common), len(saved)
+        try:
+            data, lines = function(gpt)
+        except OpenAIError as e:
+            sys.exit(f'A request failed: {e}\nRun the task again to send only the missing requests.')
+        finally:  # save the answers in any case, so that no request is paid twice
+            if len(saved) > before:
+                paths['answers.json'].write_text(json.dumps(answers, indent=0, ensure_ascii=False) + '\n', encoding='utf-8')
+                print(f'{len(saved) - before} requests, cost: ${gpt.cost:.4f}')
         results[name] = {'data': data, 'lines': lines}
         print('\n'.join(['', *lines]))
-    path.write_text(json.dumps(results, indent=1) + '\n', encoding='utf-8')
+    paths['results.json'].write_text(json.dumps(results, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
     sections = [line for name in tasks if name in results for line in ('', f'## Task {name[-1]}', '', *results[name]['lines'])]
     (HOMEWORK / 'results.md').write_text('\n'.join(['# Homework 4 Results', *sections]) + '\n', encoding='utf-8')
 

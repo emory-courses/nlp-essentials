@@ -18,14 +18,14 @@ Learning assessment combines concept quizzes to reinforce theoretical understand
 
 ## Chapters
 
-1. [Getting Started](chapters/getting_started/overview)
-1. [Large Language Models](chapters/large_language_models/overview)
-1. [Tokenization](chapters/tokenization/overview)
-1. [Language Models](chapters/language_models/overview)
-1. [Decoding Strategies](chapters/decoding_strategies/overview)
-1. [Distributional Semantics](chapters/distributional_semantics/overview)
-1. [Sequence Modeling](chapters/contextual_encoding/overview)
-1. [Towards Agentic AI](chapters/transformers_to_llms/overview)
+* [Getting Started](chapters/getting_started/overview)
+* [Large Language Models](chapters/large_language_models/overview)
+* [Tokenization](chapters/tokenization/overview)
+* [Language Models](chapters/language_models/overview)
+* [Decoding Strategies](chapters/decoding_strategies/overview)
+* [Distributional Semantics](chapters/distributional_semantics/overview)
+* [Sequence Modeling](chapters/contextual_encoding/overview)
+* [Towards Agentic AI](chapters/transformers_to_llms/overview)
 
 ## Projects
 
