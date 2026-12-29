@@ -1,5 +1,6 @@
 ---
 title: "HW4: Decoding Strategies"
+status: done
 sidebar_label: Homework
 due: "2027-03-29 14:30"
 points:
