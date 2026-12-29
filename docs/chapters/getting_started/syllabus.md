@@ -69,6 +69,7 @@ The points add up to 60, so each point is 1% of your final grade.
 ### Programming Assignments
 
 * You are encouraged to use any code examples and invoke APIs provided in this book.
+* You may use AI tools to help with the code, but write the answers to the questions in **report.md** yourself, from your own results.
 * Feel free to create additional functions and variables in the assigned Python file. For each homework, ensure that all your implementations are included in the Python file of that homework.
 * Usage of packages not covered in the assigned chapter is prohibited. Ensure that your code does not rely on the installation of additional packages, as we will not be able to execute your program for evaluation if external dependencies are needed.
 

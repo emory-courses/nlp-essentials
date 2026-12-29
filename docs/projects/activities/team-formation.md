@@ -1,12 +1,13 @@
 ---
 title: Team Formation
+due: "2027-02-24 14:30"
 ---
 
 # Team Formation
 
 Following our [Project Ideas](project-ideas) submissions, it is time to form your project teams. Each team will consist of 3-4 members.
 
-Your team composition is due on Wednesday, February 24, 2027, at 2:30 PM.
+Your team composition is due on <DueDate />.
 
 ## Formation
 

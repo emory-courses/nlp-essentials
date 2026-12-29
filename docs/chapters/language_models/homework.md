@@ -2,6 +2,7 @@
 title: "HW3: Language Models"
 status: done
 sidebar_label: Homework
+due: "2027-03-03 14:30"
 points:
   quiz: 3
   programming: 6
@@ -10,32 +11,27 @@ points:
 
 # Homework
 
-This homework is due on Wednesday, March 3, 2027, at 2:30 PM.
-
-This homework has two parts: a concept quiz on the sections of this chapter, and a programming assignment in which you build a trigram model, compare its predictions with those of GPT, and use the probabilities of GPT to decide which of its answers to trust.
+<Due />
 
 ## Quiz
 
-Answer all 14 questions (Q1 to Q14) that appear throughout the sections of this chapter. Use the example discussed in class for each question: a correct answer without it receives only partial or no credit.
+Answer all 14 questions (Q1 to Q14) that appear throughout the sections of this chapter.
 
 ## Programming
 
 The training text is the first six Oz books, as in this chapter. In three tasks, you measure what more text and more context do for a model that counts, see what a much longer context does for GPT-6 Luna, and answer questions about the books by sending a book only when the model is unsure.
 
-You may use AI tools to help with the code, but write the answers to the questions yourself, from your own results.
-
 ### Getting Started
 
 1. Get the latest course files, as described in [Course Updates](/chapters/getting_started/course-updates). In [assignments/hw3/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw3), you should see [main.py](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw3/main.py) (the program) and [report.md](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw3/report.md) (the questions to answer). The books are in [dat/oz/](https://github.com/emory-courses/nlp-essentials/tree/main/dat/oz).
-2. On the OpenAI platform, create a project for this homework with an API key and a monthly spend limit of \$2, as in [Homework 1](../large_language_models/homework#getting-started), and put the key in your .env file.
-3. Write your code only in the places marked `TODO` in main.py. The comment of each function says what it receives and returns.
-4. Give the name of a task in the terminal to run it. The program prints its results, and saves them in assignments/hw3/:
+2. Write your code only in the places marked `TODO` in main.py. The comment of each function says what it receives and returns.
+3. Give the name of a task in the terminal to run it. The program prints its results, and saves them in assignments/hw3/:
 
    ```bash
    python -m assignments.hw3.main task1
    ```
 
-5. Write your answer to the question of each task in assignments/hw3/report.md, in 2-3 sentences. Use numbers or words from your own results; an answer without them does not receive full credit.
+4. Write your answer to the question of each task in assignments/hw3/report.md, in 2-3 sentences. Use numbers or words from your own results; an answer without them does not receive full credit.
 
 :::tip
 Running all three tasks once costs about \$0.06, almost all of it in Task 3. Task 1 is free, and Task 2 costs less than \$0.01.

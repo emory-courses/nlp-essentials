@@ -1,6 +1,7 @@
 ---
 title: "HW5: Distributional Semantics"
 sidebar_label: Homework
+due: "2027-04-07 14:30"
 points:
   quiz: 3
   programming: 6
@@ -9,7 +10,7 @@ points:
 
 # Homework
 
-This homework is due on Wednesday, April 7, 2027, at 2:30 PM.
+<Due />
 
 Create a [**main.py**](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw5/main.py) file in the [assignments/hw5/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw5) directory.
 

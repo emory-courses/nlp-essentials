@@ -2,6 +2,7 @@
 title: "HW2: Tokenization"
 status: done
 sidebar_label: Homework
+due: "2027-02-22 14:30"
 points:
   quiz: 2
   programming: 7
@@ -10,19 +11,15 @@ points:
 
 # Homework
 
-This homework is due on Monday, February 22, 2027, at 2:30 PM.
-
-This homework has two parts: a concept quiz on the sections of this chapter, and a programming assignment in which you train a tokenizer, compare it with that of GPT, and use the GPT tokenizer to estimate what a large task would cost.
+<Due />
 
 ## Quiz
 
-Answer all 10 questions (Q1 to Q10) that appear throughout the sections of this chapter. Use the example discussed in class for each question: a correct answer without it receives only partial or no credit.
+Answer all 10 questions (Q1 to Q10) that appear throughout the sections of this chapter.
 
 ## Programming
 
 The text for this assignment is seven books of the Oz series by L. Frank Baum: the first six, which begin with [The Wonderful Wizard of Oz](https://en.wikipedia.org/wiki/The_Wonderful_Wizard_of_Oz), and the eighth, [Tik-Tok of Oz](https://en.wikipedia.org/wiki/Tik-Tok_of_Oz). They have about 303,000 words. In three short tasks, you train a BPE tokenizer on the first six books, test it on Tik-Tok of Oz, and plan how to ask an LLM questions about all seven books without paying too much. A fourth task gives extra credit.
-
-You may use AI tools to help with the code, but write the answers to the questions yourself, from your own results.
 
 ### Getting Started
 

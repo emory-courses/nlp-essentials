@@ -1,10 +1,11 @@
 ---
 title: Final Report
+due: "2027-05-05 14:30"
 ---
 
 # Final Report
 
-Both the team report and the individual report are due on Wednesday, May 5, 2027, at 2:30 PM. Late submissions are not accepted.
+Both the team report and the individual report are due on <DueDate />. Late submissions are not accepted.
 
 ## Proposal
 

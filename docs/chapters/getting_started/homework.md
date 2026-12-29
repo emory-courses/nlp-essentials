@@ -1,6 +1,7 @@
 ---
 title: "HW0: Getting Started"
 sidebar_label: Homework
+due: "2027-01-25 14:30"
 points:
   total: 1
 status: done
@@ -8,7 +9,7 @@ status: done
 
 # Homework
 
-This homework is due on Monday, January 25, 2027, at 2:30 PM.
+<Due />
 
 ## Task: Getting Started
 

@@ -1,6 +1,7 @@
 ---
 title: "HW6: Sequence Modeling"
 sidebar_label: Homework
+due: "2027-04-26 14:30"
 points:
   quiz: 3
   programming: 6
@@ -9,7 +10,7 @@ points:
 
 # Homework
 
-This homework is due on Monday, April 26, 2027, at 2:30 PM.
+<Due />
 
 ## Quiz
 

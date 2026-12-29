@@ -4,7 +4,7 @@ Answer each question in 2-4 sentences, with numbers or words from your own resul
 
 ## Task 1: Predict What GPT Writes
 
-In which request does the probability of the best token change most between *Original* and *Expected*, in which does it not change at all, and why? Where is the distance between your expected probabilities and the tokens that GPT-6 Luna wrote the largest, and what could be a reason?
+In which request, and with which setting, does the probability of the best token change most between *Original* and *Expected*? In which request does it not change at all, and why? Where is the distance between your expected probabilities and the tokens that GPT-6 Luna wrote the largest, and what could be a reason?
 
 **Answer:**
 
@@ -16,6 +16,6 @@ Which temperature did you choose for the calculations, and which for the titles?
 
 ## Task 3: When a Vote Helps
 
-For which calculations does a vote over 15 answers do better than a single answer, and for which does it not? Would a vote over 100 answers help with those, and why or why not?
+Choose a row in which a vote over 15 answers is no better than a single answer. What would a vote over 100 answers probably return there, and what in your table tells you?
 
 **Answer:**

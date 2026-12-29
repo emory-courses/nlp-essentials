@@ -2,6 +2,7 @@
 title: "HW1: Large Language Models"
 status: done
 sidebar_label: Homework
+due: "2027-02-08 14:30"
 points:
   quiz: 3
   programming: 6
@@ -10,19 +11,15 @@ points:
 
 # Homework
 
-This homework is due on Monday, February 8, 2027, at 2:30 PM.
-
-This homework has two parts: a concept quiz on the sections of this chapter, and a programming assignment in which you improve a small LLM program step by step.
+<Due />
 
 ## Quiz
 
-Answer all 14 questions (Q1 to Q14) that appear throughout the sections of this chapter. Use the example discussed in class for each question: a correct answer without it receives only partial or no credit.
+Answer all 14 questions (Q1 to Q14) that appear throughout the sections of this chapter.
 
 ## Programming
 
 You are given a program that reads announcements like the one below and asks an LLM to turn each one into a record. At first, it makes many mistakes. In five short tasks, you improve it one step at a time, and see what each step does to its accuracy and its cost.
-
-You may use AI tools to help with the code, but write the answers to the questions yourself, from your own results.
 
 > Posted: January 25, 2027. Beginner pottery meets every Tuesday from February 2 through March 2, 6 to 7:30 pm, in Visual Arts Building 120. The fee is \$12 per meeting. Register by January 29.
 
@@ -44,11 +41,11 @@ If an announcement does not say something, such as a last day to register, the f
 ### Getting Started
 
 1. Get the latest course files, as described in [Course Updates](/chapters/getting_started/course-updates). In [assignments/hw1/](https://github.com/emory-courses/nlp-essentials/tree/main/assignments/hw1), you should see [main.py](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw1/main.py) (the program) and [report.md](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw1/report.md) (the questions to answer). The announcements are in [dat/event_series/](https://github.com/emory-courses/nlp-essentials/tree/main/dat/event_series): 15 to test on and 6 to use as examples, all with their correct records.
-2. On the OpenAI platform, [create a project](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform) for this homework and an API key in it, and put the key in your .env file.
-3. In the settings of the project, set a [monthly spend limit](https://developers.openai.com/api/docs/guides/spend-limits) of \$2 and turn on the hard limit.
+2. On the OpenAI platform, [create a project](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform) for this course and an API key in it, and put the key in your .env file. You will use both for all homeworks.
+3. In the settings of the project, set a [monthly spend limit](https://developers.openai.com/api/docs/guides/spend-limits) of \$5 and turn on **Enforce a hard limit**.
 
 :::tip
-Running everything once costs about \$0.10. The smallest amount of credits you can buy from OpenAI is \$5.
+Running everything once costs about \$0.10. The smallest amount of [credits](https://help.openai.com/en/articles/8264644-how-can-i-set-up-prepaid-billing) you can buy from OpenAI is \$5. When you buy them, turn off **Use auto-reload**, which is on by default, so that OpenAI does not charge you again without asking.
 :::
 
 ### How the Program Works
@@ -157,4 +154,5 @@ Do not change the files that the program writes, even if the results are not wha
 2. [Pricing](https://developers.openai.com/api/docs/pricing), OpenAI documentation.
 3. [Spend limits](https://developers.openai.com/api/docs/guides/spend-limits), OpenAI documentation.
 4. [Managing projects in the API platform](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform), OpenAI Help Center.
-5. [dataclasses: Data Classes](https://docs.python.org/3/library/dataclasses.html), Python documentation.
+5. [Setting up and managing prepaid API billing](https://help.openai.com/en/articles/8264644-how-can-i-set-up-prepaid-billing), OpenAI Help Center.
+6. [dataclasses: Data Classes](https://docs.python.org/3/library/dataclasses.html), Python documentation.
