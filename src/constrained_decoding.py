@@ -18,12 +18,24 @@ __author__ = 'Jinho D. Choi'
 
 import random
 
-from src.beam_search import common_starts
-from src.greedy_search import greedy_search
-from src.ngram_models import BOOKS, Bigram, bigram_estimation, read_paragraphs
+from src.ngram_models import BOOKS, read_paragraphs, top
 from src.sampling import sample
 from src.sequence_probability import INIT
 from src.trigram_model import END, Pair, Trigram, add_boundaries, join_pairs, trigram_estimation
+
+NAMES = {'Dorothy', 'Ozma', 'Tiktok', 'Tip', 'Zeb', 'Billina', 'Polychrome', 'Jinjur'}
+VERBS = {'said', 'asked', 'replied', 'answered', 'cried', 'exclaimed'}
+
+
+def to_records(paragraphs: list[list[str]]) -> list[list[str]]:
+    records = []
+    for words in paragraphs:
+        marks = [i for i, word in enumerate(words) if word == '"']
+        for begin, end in zip(marks[::2], marks[1::2]):
+            quote, after = words[begin + 1:end], words[end + 1:end + 3]
+            if quote and len(after) == 2 and after[0] in VERBS and after[1] in NAMES:
+                records.append(['{', '"speaker"', ':', '"', after[1], '"', ',', '"quote"', ':', '"'] + quote + ['"', '}'])
+    return records
 
 
 def constrain(probs: dict[Pair, float], allowed: set[Pair]) -> dict[Pair, float]:
@@ -32,77 +44,63 @@ def constrain(probs: dict[Pair, float], allowed: set[Pair]) -> dict[Pair, float]
     return {pair: prob / total for pair, prob in kept.items()}
 
 
-def greedy_no_repeat(trigrams: Trigram, start: Pair, length: int) -> list[Pair]:
-    sequence = [start]
-    while len(sequence) < length and sequence[-1] in trigrams:
-        probs = trigrams[sequence[-1]]
-        used = {curr for prev, curr in zip(sequence, sequence[1:]) if prev == sequence[-1]}
-        probs = constrain(probs, probs.keys() - used)
-        if not probs: break
-        sequence.append(max(probs, key=probs.get))
-    return sequence
+FORM = ['{', '"speaker"', ':', '"', 'NAME', '"', ',', '"quote"', ':', '"', 'FIRST', 'REST', '}', END]
 
 
-NAMES = {'Dorothy', 'Ozma', 'Tiktok', 'Tip', 'Zeb', 'Billina', 'Polychrome', 'Jinjur'}
-
-
-def next_state(state: str, word: str) -> str | None:
-    match state, word:
-        case 'start', '"': return 'quote'
-        case 'quote', '"': return 'verb'
-        case 'quote', _ if word != END: return 'quote'
-        case 'verb', 'said': return 'name'
-        case 'name', _ if word in NAMES: return 'period'
-        case 'period', '.': return 'end'
-        case 'end', '[END]': return 'done'
+def next_state(state: int, word: str) -> int | None:
+    match FORM[state]:
+        case 'NAME' if word in NAMES: return state + 1
+        case 'FIRST' if word not in NAMES | {'"', END}: return state + 1
+        case 'REST' if word not in {'"', END}: return state
+        case 'REST' if word == '"': return state + 1
+        case token if word == token: return state + 1
     return None
 
 
-def constrain_form(probs: dict[Pair, float], state: str) -> dict[Pair, float]:
-    return constrain(probs, {pair for pair in probs if next_state(state, pair[1])})
-
-
-def constrained_sample(trigrams: Trigram, bigrams: Bigram, start: Pair, rng: random.Random) -> list[Pair]:
-    sequence, state = [start], next_state('start', start[1])
-    while state != 'done':
-        prev = sequence[-1][1]
-        shorter = {(prev, curr): prob for curr, prob in bigrams[prev].items()}
-        probs = constrain_form(trigrams.get(sequence[-1], {}), state) or constrain_form(shorter, state)
-        if not probs: break
+def constrained_sample(trigrams: Trigram, start: Pair, rng: random.Random) -> list[Pair]:
+    sequence, state = [start], next_state(0, start[1])
+    while state < len(FORM):
+        probs = trigrams[sequence[-1]]
+        probs = constrain(probs, {pair for pair in probs if next_state(state, pair[1]) is not None})
         sequence.append(rng.choices(list(probs), weights=probs.values())[0])
         state = next_state(state, sequence[-1][1])
     return sequence
 
 
 def fits(sequence: list[Pair]) -> bool:
-    state = 'start'
+    state = 0
     for _, word in sequence:
         state = next_state(state, word)
         if state is None: return False
-    return state == 'done'
+    return state == len(FORM)
 
 
 if __name__ == '__main__':
-    # Allowed Words
-    training = add_boundaries(read_paragraphs(BOOKS[:6]))
+    # JSON Records
+    training = add_boundaries(to_records(read_paragraphs(BOOKS[:6])))
     trigrams = trigram_estimation(training)
-    starts = common_starts(training, 40)
-    for name, search in [('greedy', greedy_search), ('no repeat', greedy_no_repeat)]:
-        texts = [search(trigrams, start, 59) for start in starts]
-        print(f"{name:>9}: {join_pairs(search(trigrams, ('When', 'they'), 27))}")
-        print(f"{'':>9}  {sum(text[-1][1] == END for text in texts)} of {len(texts)} texts are complete")
+    start = (INIT, '{')
+    print(f'{len(training)} records, such as:')
+    print(' '.join(training[0][1:-1]))
+    print()
 
-    # Form
-    bigrams = bigram_estimation(training)
-    start = (INIT, '"')
-    rng = random.Random(1)
-    for _ in range(6): print(join_pairs(constrained_sample(trigrams, bigrams, start, rng)[1:]))
+    rng = random.Random(0)
+    print('Written by the model:')
+    for _ in range(5): print(join_pairs(sample(trigrams, start, 300, rng)[1:]))
+
+    # Allowed Words
+    probs = trigrams[':', '"']
+    names = constrain(probs, {pair for pair in probs if pair[1] in NAMES})
+    print(f"{'':>7} {'free':>5} {'only names':>10}")
+    for pair, prob in top(probs, 5): print(f'{pair[1]:>7} {prob:>5.3f} {names.get(pair, 0):>10.3f}')
+
+    rng = random.Random(0)
+    for _ in range(5): print(join_pairs(constrained_sample(trigrams, start, rng)[1:]))
 
     rng = random.Random(0)
     texts = {
-        'sampling without the form': [sample(trigrams, start, 300, rng) for _ in range(1000)],
-        'sampling with the form': [constrained_sample(trigrams, bigrams, start, rng) for _ in range(1000)],
-        'paragraphs of the books': [list(zip(words, words[1:])) for words in training]
+        'without constraint': [sample(trigrams, start, 300, rng) for _ in range(1000)],
+        'with constraint': [constrained_sample(trigrams, start, rng) for _ in range(1000)]
     }
     for name, sequences in texts.items():
-        print(f'{name:>25}: {sum(map(fits, sequences)):>3} of {len(sequences):>5,} fit')
+        print(f'{name:>18}: {sum(map(fits, sequences)):>5,} of {len(sequences):,} fit')

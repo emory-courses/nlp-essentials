@@ -42,13 +42,13 @@ function Drawing({index}) {
         return <path key={i} d={`M${LEFT} ${y1}C${mid} ${y1} ${mid} ${y2} ${right} ${y2}`} className={i < k ? styles.keptLine : styles.droppedLine} />;
       })}
       {beam.map((b, i) => (
-        <Box key={i} x={0} y={top(i)} width={LEFT} words={b.words} kept detail={`probability ${number(Math.exp(b.score))}, score ${score(b.score)}`} />
+        <Box key={i} x={0} y={top(i)} width={LEFT} words={b.words} kept detail={`score = log ${number(Math.exp(b.score))} = ${score(b.score)}`} />
       ))}
       {candidates.map((c, i) => (
         <Box key={i} x={right} y={top(i)} width={RIGHT} words={c.words} isNew={c.next !== null} kept={i < k}
           detail={c.next === null
-            ? `complete: ${number(Math.exp(c.score))}, score ${score(c.score)}`
-            : `${number(Math.exp(beam[c.parent].score))} × ${number(c.next)} = ${number(Math.exp(c.score))}, score ${score(c.score)}`} />
+            ? `complete: score = log ${number(Math.exp(c.score))} = ${score(c.score)}`
+            : `score = log(${number(Math.exp(beam[c.parent].score))} × ${number(c.next)}) = ${score(c.score)}`} />
       ))}
       <text x={right + RIGHT / 2} y={height - 4} className={styles.head}>… and {more} more, all dropped</text>
     </svg>

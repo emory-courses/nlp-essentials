@@ -27,9 +27,9 @@ from src.trigram_model import END, Pair, Trigram, add_boundaries, join_pairs, tr
 def beam_search(trigrams: Trigram, start: Pair, length: int, k: int) -> list[tuple[list[Pair], float]]:
     beams = [([start], 0.0)]
     for _ in range(length - 1):
-        candidates = [beam for beam in beams if beam[0][-1] not in trigrams]
+        candidates = [(sequence, score) for sequence, score in beams if sequence[-1][1] == END]
         candidates += [(sequence + [curr], score + math.log(prob))
-                       for sequence, score in beams if sequence[-1] in trigrams
+                       for sequence, score in beams if sequence[-1][1] != END
                        for curr, prob in trigrams[sequence[-1]].items()]
         beams = sorted(candidates, key=lambda beam: beam[1], reverse=True)[:k]
     return beams
@@ -50,11 +50,6 @@ if __name__ == '__main__':
     for pairs, score in beam_search(trigrams, start, 15, 3):
         print(f'{score:>6.2f}: {join_pairs(pairs)}')
 
-    # Complexity
-    for k in [3, 10]:
-        pairs, score = beam_search(trigrams, start, 15, k)[0]
-        print(f'k = {k:>2}: {score:.2f} {join_pairs(pairs)}')
-
     # Greedy vs. Beam
     starts = common_starts(training, 40)
     greedy = {start: join_pairs(greedy_search(trigrams, start, 15)) for start in starts}
@@ -67,6 +62,10 @@ if __name__ == '__main__':
         print(f'{name:>6}: {sum(text.endswith(END) for text in texts.values())} of {len(texts)} texts are complete')
 
     # Limits
+    for k in [3, 10, 25]:
+        pairs, score = beam_search(trigrams, ('When', 'they'), 15, k)[0]
+        print(f'k = {k:>2}: {score:.2f} {join_pairs(pairs)}')
+
     for k in [1, 5, 25, 100]:
         texts = {start: join_pairs(beam_search(trigrams, start, 15, k)[0][0]).removesuffix(' ' + END) for start in starts}
         average = sum(len(text.split()) for text in texts.values()) / len(texts)

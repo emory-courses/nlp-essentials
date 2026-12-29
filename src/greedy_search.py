@@ -17,7 +17,7 @@
 __author__ = 'Jinho D. Choi'
 
 from src.ngram_models import BOOKS, read_paragraphs, top
-from src.trigram_model import Pair, Trigram, add_boundaries, join_pairs, trigram_estimation
+from src.trigram_model import END, Pair, Trigram, add_boundaries, join_pairs, trigram_estimation
 
 
 def greedy_search(trigrams: Trigram, start: Pair, length: int) -> list[Pair]:
@@ -45,4 +45,4 @@ if __name__ == '__main__':
     last = [greedy_search(trigrams, start, 100)[-1] for start in starts]
     print(f'beginnings:    {len(starts)}')
     print(f'in the phrase: {sum(pair in phrase for pair in last) / len(last):.0%}')
-    print(f'complete:      {sum(pair not in trigrams for pair in last) / len(last):.0%}')
+    print(f'complete:      {sum(pair[1] == END for pair in last) / len(last):.0%}')

@@ -18,7 +18,7 @@
 .slider {
   display: flex;
   flex-direction: column;
-  width: 15rem;
+  width: 13.5rem;
 }
 
 .slider input {

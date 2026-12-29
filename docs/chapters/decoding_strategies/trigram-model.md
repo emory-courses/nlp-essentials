@@ -159,7 +159,7 @@ The model is ready, but it only gives probabilities. [Greedy Search](greedy-sear
 
 <Quiz hw="hw4" id="Q1">
 
-**Q1** (0.2 pts): To get longer answers, a company does not let its LLM end an answer before 500 tokens. What happens when a user asks a question with a short answer, and why?
+**Q1** (0.2 pts): After a period and a quotation mark, our model ends the text with a probability of 0.61, whatever was written before. Give an example of a text that should not end there, although its last two words are the same. What would a model have to know to see this?
 
 </Quiz>
 

@@ -72,13 +72,13 @@ whole text:     So Dorothy Gale was swept away from Kansas by a cyclone and land
 * With two words of context, GPT-6 Luna gets stuck too, although it has learned from far more text than six books.
 * With the whole text, the same strategy gives a good sentence. Greedy search is only as good as the probabilities that it gets, and these depend on how much the model can see.
 
-This is not an exact comparison. GPT-6 Luna is trained to answer messages, not to continue two words, so its choices are not those of a real trigram model.
+This is not an exact comparison. A real trigram model chooses the word that most often follows the last two in its training text. GPT-6 Luna is trained to follow instructions, so it chooses the most probable answer to our whole request, which has the instruction in addition to the two words.
 
 Greedy search can be risky for an LLM too. [Holtzman et al.](https://arxiv.org/abs/1904.09751) found that a phrase usually becomes more probable each time a neural language model repeats it, so a loop feeds itself. The makers of [Qwen3](https://huggingface.co/Qwen/Qwen3-8B), an open-weight model, warn against greedy search when the model reasons, because it can lead to "endless repetitions".
 
 ## Settings
 
-The API has a `temperature` between 0 and 2, and `top_p`. The [documentation](https://developers.openai.com/api/reference/resources/responses/methods/create) recommends changing only one of them. One answer says little about a random choice, so the function `ask_many()` sends the same request several times:
+The API has a `temperature` between 0 and 2, and `top_p`. It has no setting for top-k, which is common for open-weight models instead. The [documentation](https://developers.openai.com/api/reference/resources/responses/methods/create) recommends changing only the temperature or top-p, not both. One answer says little about a random choice, so the function `ask_many()` sends the same request several times:
 
 ```python showLineNumbers
 from concurrent.futures import ThreadPoolExecutor
@@ -130,6 +130,41 @@ temperature 2, different names: 19
 
 * At 0, all 20 answers are the same. This is not guaranteed: in another run, 6 of the 20 were different. The probabilities can differ slightly between two equal requests, which is enough if two tokens are almost equally probable.
 * The higher the temperature, the more names there are. If you do not set it, the temperature is 1, so the same question can get a different answer each time.
+
+The next run sends the same request with three values of `top_p` instead, while the temperature stays at 1:
+
+<Run>
+
+```python
+for top_p in [0.1, 0.5, 0.9]:
+    names = Counter(ask_many(client, 20, 'Reply with the name only.', 'Suggest one name for a new character in an Oz book.', top_p=top_p))
+    print(f'top_p {top_p}, different names: {len(names)}')
+    for name, count in names.most_common(3): print(f'{count:>4} {name}')
+    print()
+```
+
+```text
+top_p 0.1, different names: 4
+  11 Pipwick
+   5 Poppy Gale
+   3 Liora Gale
+
+top_p 0.5, different names: 8
+   8 Pipwick
+   5 Liora Gale
+   2 Poppy Gale
+
+top_p 0.9, different names: 17
+   4 Liora Gale
+   1 Tansy Twinkletoes
+   1 Marigold Gale
+
+```
+
+</Run>
+
+* The lower `top_p` is, the fewer names there are, because fewer tokens are left to choose from. In two more runs, there were 2 to 3 names at 0.1, 7 to 8 at 0.5, and 12 to 15 at 0.9.
+* Both settings can therefore make the answers more or less varied. If you do not set `top_p`, it is 1, and no token is removed.
 
 <Quiz hw="hw4" id="Q10">
 
@@ -237,7 +272,12 @@ for expression in ['(33 * 41 + 6) / 26', '(4817 * 293 - 66) / 47']:
 * **Second calculation, direct:** all 20 answers are different, and none is right. The share of 5% shows that the model is guessing.
 * **With steps:** the model is right much more often, and the vote is right in both cases. In the second one, it corrects 7 wrong answers.
 
-Do not rely on a single run, however. When we sent the first calculation directly in two more groups of 20 requests, 11 and 8 answers were right, and the second vote was wrong. When we sent the second calculation with steps again, only 5 answers were right in one run, and 10 agreed on the same wrong number.
+These results are not guaranteed, even for the same question, because each answer is still a random choice. We sent two of the four cases again:
+
+* **First calculation, direct:** in two more groups of 20 requests, 11 and 8 answers were right, instead of 16. In the group with 8, a wrong answer was more common, so the vote was wrong.
+* **Second calculation, with steps:** in another run, only 5 answers were right, instead of 13. 10 answers agreed on the same wrong number, so this vote was wrong too.
+
+A vote can make the right answer more likely, but it does not guarantee it.
 
 A vote also costs as much as all of its answers together. Here, one answer with steps is better than a vote over 20 direct ones, so a better prompt should come first, and the vote second.
 

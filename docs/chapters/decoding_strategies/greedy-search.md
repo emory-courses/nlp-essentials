@@ -89,11 +89,13 @@ Every text that reaches one of these pairs is caught. To see how often this happ
 <Run>
 
 ```python
+from src.trigram_model import END
+
 starts = list(trigrams)[::100]
 last = [greedy_search(trigrams, start, 100)[-1] for start in starts]
 print(f'beginnings:    {len(starts)}')
 print(f'in the phrase: {sum(pair in phrase for pair in last) / len(last):.0%}')
-print(f'complete:      {sum(pair not in trigrams for pair in last) / len(last):.0%}')
+print(f'complete:      {sum(pair[1] == END for pair in last) / len(last):.0%}')
 ```
 
 ```text
@@ -104,8 +106,10 @@ complete:      48%
 
 </Run>
 
-About half of the texts are caught in this one phrase, and almost all others come to an end.
+* `list(trigrams)` gives the keys of the dictionary, which are all pairs that the model can start from. The slice `[::100]` takes the first one and then every 100th after it, because running greedy search from all of them would take much longer.
+* `last` has the last pair of each text. If it is in `phrase`, the text was caught in the loop. If its second word is `END`, the text is complete.
 
+In 51% of the texts, greedy search repeats this one phrase until the length is reached. Another 48% stop by themselves with `END`. The remaining 1% are caught in other loops, such as a row of dashes.
 In spite of the loops, greedy search has one useful property: as long as the probabilities are the same, it always gives the same output for the same input. A result can therefore be repeated and checked.
 
 Greedy search looks at one word at a time. A word that is slightly less probable may be followed by much better ones, but greedy search never finds out. [Beam Search](beam-search) keeps more than one possibility open.

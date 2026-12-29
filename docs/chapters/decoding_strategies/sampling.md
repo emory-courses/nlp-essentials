@@ -11,39 +11,70 @@ import SamplingSliders from '@site/src/components/SamplingSliders';
 
 ## Random Choice
 
-Python can choose at random with given weights. The next run chooses 1,000 times among the words that follow a quotation mark and "_said_" in the [trigram model](trigram-model), and compares how often each word was chosen with its probability:
+To choose the next word, we need the words that can come next and their probabilities. The next run looks them up in the [trigram model](trigram-model) for a quotation mark and "_said_", and lets Python choose five times:
 
 <Run>
 
 ```python
 import random
-from collections import Counter
 from src.ngram_models import BOOKS, read_paragraphs, top
 from src.trigram_model import add_boundaries, trigram_estimation
 
 training = add_boundaries(read_paragraphs(BOOKS[:6]))
 trigrams = trigram_estimation(training)
 probs = trigrams['"', 'said']
-counts = Counter(random.Random(0).choices(list(probs), weights=probs.values(), k=1000))
-print(f"{'':>7} {'probability':>11} {'chosen':>7}")
-for pair, prob in top(probs, 5): print(f'{pair[1]:>7} {prob:>11.3f} {counts[pair] / 1000:>7.3f}')
+print(f'{len(probs)} pairs, such as:')
+for pair, prob in top(probs, 3): print(f'  {pair}: {prob:.3f}')
+
+rng = random.Random(0)
+print('5 choices:')
+for pair in rng.choices(list(probs), weights=probs.values(), k=5): print(f'  {pair}')
 ```
 
 ```text
-        probability  chosen
-    the       0.499   0.508
-Dorothy       0.181   0.175
-     he       0.052   0.058
-    Tip       0.032   0.031
- Button       0.022   0.019
+48 pairs, such as:
+  ('said', 'the'): 0.499
+  ('said', 'Dorothy'): 0.181
+  ('said', 'he'): 0.052
+5 choices:
+  ('said', 'Ozma')
+  ('said', 'Glinda')
+  ('said', 'the')
+  ('said', 'the')
+  ('said', 'Dorothy')
 ```
 
 </Run>
 
+* `probs` is a dictionary. Its keys are the pairs that can come next, and its values are their probabilities, which add up to 1.
+* [`top()`](../language_models/n-gram-models#unigram-models) returns the most probable pairs with their probabilities, here the first three.
 * `random.Random(0)` creates a [random number generator](https://docs.python.org/3/library/random.html#random.Random). The 0 is its **seed**: with the same seed, the generator makes the same choices, so you get the same output as on this page.
-* `choices()` returns a list of `k` items, chosen with the given `weights`.
+* `choices()` chooses from the list in its first argument, here the pairs. `weights` has one number for each of them, in the same order: a pair with twice the weight is chosen twice as often, on average. `k` is the number of choices. Each choice is independent of the others, so the same pair can appear more than once.
 
-The words are chosen about as often as they appear in the books. Greedy search would have taken "_the_" 1,000 times.
+Five choices are too few to see the probabilities. The next run makes 1,000, and checks whether each word is chosen as often as its probability says. For example, "_the_" has a probability of 0.499, so we expect it in about 499 of the 1,000 choices:
+
+<Run>
+
+```python
+from collections import Counter
+
+counts = Counter(rng.choices(list(probs), weights=probs.values(), k=1000))
+print(f"{'':>7} {'expected':>8} {'actual':>6}")
+for pair, prob in top(probs, 5): print(f'{pair[1]:>7} {prob:>8.3f} {counts[pair] / 1000:>6.3f}')
+```
+
+```text
+        expected actual
+    the    0.499  0.507
+Dorothy    0.181  0.174
+     he    0.052  0.059
+    Tip    0.032  0.032
+ Button    0.022  0.020
+```
+
+</Run>
+
+The `expected` column has the probability of each word, and the `actual` column how often it was chosen, divided by 1,000. The two are close: "_the_" was chosen 507 times. Greedy search would have taken "_the_" 1,000 times.
 
 ## Temperature
 
@@ -57,14 +88,15 @@ $$
 from src.trigram_model import Pair
 
 def apply_temperature(probs: dict[Pair, float], temperature: float) -> dict[Pair, float]:
-    highest = max(probs.values())
-    weights = {pair: (prob / highest) ** (1 / temperature) for pair, prob in probs.items()}
+    weights = {pair: prob ** (1 / temperature) for pair, prob in probs.items()}
     total = sum(weights.values())
     return {pair: weight / total for pair, weight in weights.items()}
 ```
 
 * L3: `probs` has the probabilities of the next pairs, whose second words are the possible next words, and `temperature` is $T$, a number above 0. The function returns the new probabilities.
-* L4-5: Divide by the highest probability first. This does not change the result, but without it, a very low temperature would round all weights to 0.
+* L4: `weights` has the top of the fraction for every pair.
+* L5: `total` is the bottom of the fraction, the sum of all weights.
+* L6: Dividing by `total` makes the new probabilities add up to 1.
 
 <Run>
 
@@ -85,20 +117,21 @@ Dorothy   0.006   0.113   0.181   0.098
 </Run>
 
 * At $T = 1$, the probabilities are those of the model.
-* A lower temperature moves probability to the top. At 0.2, "_the_" is almost certain, which is close to greedy search.
-* A higher temperature makes the probabilities more equal. At 2, "_Ozma_" is more probable than in the model, and "_the_" much less.
+* A lower temperature makes the probabilities more extreme: the highest one becomes even higher, and the low ones become even lower. At 0.2, "_the_" rises from 0.499 to 0.994, and "_Dorothy_" falls from 0.181 to 0.006. This is close to greedy search.
+* A higher temperature does the opposite, and makes the probabilities more uniform, which means closer to each other. At 2, "_the_" falls from 0.499 to 0.162, and "_Ozma_" rises from 0.021 to 0.033.
+* The formula needs a temperature above 0, because it divides by $T$. Many systems still accept a temperature of 0, and then simply take the most probable word, as greedy search does.
 
 The name comes from physics, where particles move more randomly when it is hot.
 
 <Quiz hw="hw4" id="Q5">
 
-**Q5** (0.2 pts): The temperature has almost no effect on some words of an answer, and a strong effect on others. Where in the answer of an LLM would you expect each, and why?
+**Q5** (0.2 pts): You ask an LLM to write a short story several times, each time with a higher temperature. Some words change from story to story, but others are almost always the word that you would expect after the words before them. Give an example of each kind, and explain the difference with the probabilities of the next word.
 
 </Quiz>
 
 ## Top-k and Top-p
 
-Most words that could come next are very improbable, but there are many of them. Each is rarely chosen, but together they are chosen often, and a single strange word can ruin a sentence. Two methods remove them before the choice. **Top-k** keeps the `k` most probable words:
+The temperature changes the probabilities, but every word can still be chosen. Most of these words are very improbable, but there are many of them, so together they are chosen often, and a single strange word can ruin a sentence. Two methods therefore reduce the candidates for the next word before the choice. **Top-k** keeps only the `k` most probable words:
 
 ```python showLineNumbers
 def top_k(probs: dict[Pair, float], k: int) -> dict[Pair, float]:
@@ -124,9 +157,15 @@ def top_p(probs: dict[Pair, float], p: float) -> dict[Pair, float]:
 * L1: `p` is the total probability to keep, between 0 and 1. The function returns the kept words, as in `top_k()`.
 * L3: Go through all words, from the most probable to the least probable one.
 
-The sliders show what the temperature and top-p do to the probabilities of the next word, after four pairs of words. The temperature is applied first:
+The sliders show what the temperature, top-k and top-p do to the probabilities of the next word, after four pairs of words. They are applied in this order:
 
 <SamplingSliders />
+
+All three make strange words less likely, but they treat the good words differently. Try three settings after the quotation mark and "_said_", and leave the other two sliders at their first values:
+
+* **Temperature 0.5:** "_the_" rises to 0.864, and "_Dorothy_" falls to 0.113. All 48 words can still be chosen, but the text loses variety, because the most probable word wins most of the time.
+* **Top-k 5:** Only 5 words are left. "_the_" rises to 0.635, but "_Dorothy_" rises too, to 0.230. "_the_" is still 2.8 times as probable as "_Dorothy_", as in the model, so the choice among the words that are left stays open.
+* **Top-p 0.9:** Only 13 words are left, and "_the_" is again 2.8 times as probable as "_Dorothy_". The two methods differ only in how they decide how many words to keep.
 
 The next run counts the words that remain after the same four pairs. For top-k, the table also shows how much of the probability the kept words had before:
 
@@ -163,46 +202,54 @@ The function `sample()` puts everything together. It is the loop of `greedy_sear
 ```python showLineNumbers
 from src.trigram_model import Trigram
 
-def sample(trigrams: Trigram, start: Pair, length: int, rng: random.Random, temperature: float = 1.0, p: float = 1.0) -> list[Pair]:
+def sample(trigrams: Trigram, start: Pair, length: int, rng: random.Random, temperature: float = 1.0, k: int | None = None, p: float = 1.0) -> list[Pair]:
     sequence = [start]
     while len(sequence) < length and sequence[-1] in trigrams:
-        probs = top_p(apply_temperature(trigrams[sequence[-1]], temperature), p)
+        probs = apply_temperature(trigrams[sequence[-1]], temperature)
+        if k is not None: probs = top_k(probs, k)
+        probs = top_p(probs, p)
         sequence.append(rng.choices(list(probs), weights=probs.values())[0])
     return sequence
 ```
 
 * L3: `rng` is a random number generator. The other parameters are those of [`greedy_search()`](greedy-search#generation-loop) and of the functions above. The function returns the pairs that were written, with the first one included.
-* L6: The temperature is applied first, then top-p. With the default values, both leave the probabilities as they are.
-* L7: `choices()` returns a list, here with one pair.
+* L6: The temperature is applied first, as in the sliders. A temperature of 1 leaves the probabilities as they are.
+* L7: Top-k comes next. By default, `k` is `None`, and this step is skipped.
+* L8: Top-p comes last. With a `p` of 1, it keeps all words.
+* L9: `choices()` returns a list, here with one pair.
 
-The next run continues the same two words as in [Beam Search](beam-search#beam) with six settings:
+The same setting can lead to different texts. The next run continues the same two words as in [Beam Search](beam-search#beam) three times with a low temperature, and three times with a high one:
 
 <Run>
 
 ```python
 from src.trigram_model import join_pairs
 
-settings = {'T = 0.2': (0.2, 1.0), 'T = 0.5': (0.5, 1.0), 'T = 1': (1.0, 1.0), 'T = 2': (2.0, 1.0), 'p = 0.5': (1.0, 0.5), 'p = 0.9': (1.0, 0.9)}
-for name, (temperature, p) in settings.items():
-    print(f"{name:>7}: {join_pairs(sample(trigrams, ('When', 'they'), 20, random.Random(3), temperature, p))}")
+for temperature in [0.2, 2.0]:
+    print(f'T = {temperature}:')
+    for seed in range(3): print(' ', join_pairs(sample(trigrams, ('When', 'they'), 15, random.Random(seed), temperature)))
+    print()
 ```
 
 ```text
-T = 0.2: When they were all made of flesh and blood and bone , and the Wizard , " said the Scarecrow ,
-T = 0.5: When they were , indeed , " said the King , " announced the boy . [END]
-  T = 1: When they had learned from some unknown source . Looking through this forest ? " asked Dorothy . " How ?
-  T = 2: When they had generously saved him from death . She wore a troubled face . The path came to show them
-p = 0.5: When they were now close to the Emerald City , and the poor man howled loudly for mercy and made him
-p = 0.9: When they had entered . They have n't the end of the dome they found themselves in a most gorgeous suit
+T = 0.2:
+  When they came to the Emerald City . " [END]
+  When they were so thick that it was a very good job of it . "
+  When they came to the Emerald City . " [END]
+
+T = 2.0:
+  When they passed . [END]
+  When they were too short ? " inquired Omby Amby , " Tip looked at the
+  When they arrived there both Uncle Henry borrowed some money , they lifted him tenderly in
+
 ```
 
 </Run>
 
-* Each setting is a temperature and a value of top-p. A value of 1 changes nothing.
-* At $T = 0.2$, the text slides into the loop of greedy search.
-* The other settings avoid the loop. Their sentences are more varied than those of beam search.
+* The three texts of a temperature are written with the same probabilities. Only the seed differs, so other words are chosen.
+* At $T = 0.2$, two of the three texts are the same, because few words have a real chance. At $T = 2$, all three are different, but their words fit together less well.
 
-One text for each setting says little about a random choice. The function `different_trigrams()` measures many texts by the share of trigrams that are different, which falls when the texts repeat themselves:
+A few texts say little about a random choice. The function `different_trigrams()` measures many texts by the share of trigrams that are different, which falls when the texts repeat themselves:
 
 ```python showLineNumbers
 from src.ngram_models import get_ngrams
@@ -213,18 +260,23 @@ def different_trigrams(texts: list[list[Pair]]) -> float:
 ```
 
 * L3: `texts` are sequences of pairs, as `sample()` returns them. The function returns the share of different trigrams.
-* L4: Two neighboring pairs share a word, so they are one trigram. Use only the first 5,000 of them: a longer text repeats more, so all settings must be measured on the same length.
+* L4: Two neighboring pairs share a word, so they are one trigram. Each setting generates a different number of trigrams, so only the first 5,000 of each are compared, to be fair.
 
-The next run takes 1,000 random paragraphs of the books, and writes 1,000 texts with each setting that begin with the same first words as these paragraphs:
+The next run takes 1,000 random paragraphs of the books, and writes 1,000 texts with each of eight settings that begin with the same first words as these paragraphs. Each setting is a temperature, a value of top-k and a value of top-p, and only one of them is changed at a time:
 
 <Run>
 
 ```python
+settings = {
+    'T = 0.2': (0.2, None, 1.0), 'T = 0.5': (0.5, None, 1.0), 'T = 1': (1.0, None, 1.0), 'T = 2': (2.0, None, 1.0),
+    'k = 5': (1.0, 5, 1.0), 'k = 50': (1.0, 50, 1.0),
+    'p = 0.5': (1.0, None, 0.5), 'p = 0.9': (1.0, None, 0.9)
+}
 books = [list(zip(words, words[1:])) for words in random.Random(0).sample(training, 1000)]
 results = {'books': books}
-for name, (temperature, p) in settings.items():
+for name, (temperature, k, p) in settings.items():
     rng = random.Random(0)
-    results[name] = [sample(trigrams, book[0], 300, rng, temperature, p) for book in books]
+    results[name] = [sample(trigrams, book[0], 300, rng, temperature, k, p) for book in books]
 
 print(f"{'':>7} {'different trigrams':>18} {'words per text':>14}")
 for name, texts in results.items():
@@ -238,23 +290,27 @@ T = 0.2                14%           15.5
 T = 0.5                62%           20.0
   T = 1                92%           37.4
   T = 2                98%           68.1
-p = 0.5                63%           20.5
-p = 0.9                90%           32.6
+  k = 5                59%           24.8
+ k = 50                91%           35.8
+p = 0.5                59%           19.9
+p = 0.9                90%           32.5
 ```
 
 </Run>
 
 * The lower the setting, the more the texts repeat themselves. At $T = 0.2$, there is only one different trigram for every seven that are written.
-* $T = 1$ and $p = 0.9$ come close to the books. At $T = 1$, this is no surprise, because the probabilities were counted in the same books.
-* [Beam search](beam-search#limits) prefers short texts, because it compares whole texts by their probability. Sampling chooses one word at a time, so at $T = 1$ and $p = 0.9$, its texts are almost as long as the paragraphs of the books. Lower settings make them shorter, and $T = 2$ makes them much longer.
+* $T = 1$, $k = 50$ and $p = 0.9$ come close to the books. At $T = 1$, this is no surprise, because the probabilities were counted in the same books.
+* [Beam search](beam-search#limits) prefers short texts, because it compares whole texts by their probability. Sampling chooses `END` like any other word, as often as its probability says. This probability comes from the books, so with the same three settings, the texts are almost as long as their paragraphs. At $T = 2$, `END` is chosen less often where it is the most probable word, and the texts become much longer. Lower settings make them shorter.
 
+:::info
 [Holtzman et al.](https://arxiv.org/abs/1904.09751), who introduced top-p, found the same repetition with a neural language model: temperatures below 0.9 made its texts repeat themselves much more often. With top-p at its usual values of 0.9 or more, they were much closer to texts written by people.
+:::
 
 A random choice can be right for a story, but some texts must follow a form exactly, such as a date or a JSON object. Even a small chance of a wrong character is then too high. [Constrained Decoding](constrained-decoding) removes it.
 
 <Quiz hw="hw4" id="Q7">
 
-**Q7** (0.3 pts): In the last run, the texts written at $T = 1$ repeat themselves as rarely as the books, but nobody would mistake them for a book by Baum. What does this number not measure, and how would you measure it?
+**Q7** (0.3 pts): In the last run, the texts written at $T = 1$ have as many different trigrams as the books (92%), but nobody would mistake them for a book by Baum. What does the share of different trigrams not tell us about a text, and how would you measure that?
 
 </Quiz>
 

@@ -83,6 +83,12 @@ if __name__ == '__main__':
         for name, count in names.most_common(3): print(f'{count:>4} {name}')
         print()
 
+    for top_p in [0.1, 0.5, 0.9]:
+        names = Counter(ask_many(client, 20, 'Reply with the name only.', 'Suggest one name for a new character in an Oz book.', top_p=top_p))
+        print(f'top_p {top_p}, different names: {len(names)}')
+        for name, count in names.most_common(3): print(f'{count:>4} {name}')
+        print()
+
     # Constraints
     for options in [['L. Frank Baum', 'Lewis Carroll', 'Mark Twain'], ['Lewis Carroll', 'Mark Twain', 'Jules Verne']]:
         answers = ask_many(client, 20, 'Answer the question.', 'Who wrote The Wonderful Wizard of Oz?', text=choice(options))
