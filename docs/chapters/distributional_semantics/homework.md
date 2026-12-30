@@ -1,10 +1,11 @@
 ---
 title: "HW5: Distributional Semantics"
+status: done
 sidebar_label: Homework
 due: "2027-04-07 14:30"
 points:
-  quiz: 3
-  programming: 6
+  quiz: 2.5
+  programming: 6.5
   total: 9
 ---
 
@@ -14,11 +15,11 @@ points:
 
 ## Quiz
 
-Answer all 13 questions (Q1 to Q13) that appear throughout the sections of this chapter.
+Answer all 12 questions (Q1 to Q12) that appear throughout the sections of this chapter.
 
 ## Programming
 
-In [Homework 3](../language_models/homework#task-3-when-to-trust-an-answer), GPT-6 Luna answered 24 questions about the Oz books after reading a whole book for each. In this homework, it gets only a few passages that a search has found. In three tasks, you compare two searches, answer the questions from passages, and send a whole book only when the passages are not enough. The library has seven books: the six of this chapter and Tik-Tok of Oz.
+In [Word2Vec](word2vec#limitations), fastText made vectors for new words from pieces of 3 and 4 characters. LLMs work with other pieces: the tokens of a tokenizer. In three tasks, you make word vectors from the tokens of the GPT tokenizer and of your own BPE tokenizer, choose how many merges it needs, and compare your vectors with those of an embedding model.
 
 ### Getting Started
 
@@ -33,41 +34,50 @@ In [Homework 3](../language_models/homework#task-3-when-to-trust-an-answer), GPT
 4. Write your answer to the question of each task in assignments/hw5/report.md, in 2-4 sentences. Use numbers or words from your own results; an answer without them does not receive full credit.
 
 :::tip
-All three tasks together cost about \$0.10, even if you try several settings. The program saves the embeddings and the answers of GPT-6 Luna, so running a task again with the same code costs nothing.
+All three tasks together cost less than \$0.01. Each takes about a minute or two when you run it for the first time. The program saves the trained models and the embeddings, so running a task again is faster and free.
 :::
 
-### Task 1: Keywords vs. Embeddings
+### How the Program Works
 
-The program has each of the 24 questions in two wordings. The original asks "_Which company made Tiktok?_", and the reworded one "_Who manufactured the copper man with the clockwork?_".
+The program trains the network of [Skip-gram](word2vec#skip-gram) on the first six Oz books, with the same settings as in the chapter. Only the input changes: each word is given as its pieces, as for [fastText](word2vec#limitations). All words are in lowercase. The *known words* are those that appear at least five times in the six books. The *new words* are 1,922 words of the eighth book, Tik-Tok of Oz, that are not among the known words. Words with fewer than four letters are used in training, but they are not counted as new words and cannot be neighbors.
 
-1. Complete `split_passages()`, which splits a book into passages. Unlike `read_passages()` in [Keyword Search](distributional-semantics-in-llms#keyword-search), it lets the passages overlap: each one begins with the last paragraph of the one before it.
-2. Complete `find_passages()`, which finds the passages for all questions at once by their embeddings. The keyword search with TF-IDF is already in the program.
-3. Complete `hit_rate()`, which measures how often a search finds a passage with the answer.
+### Task 1: Pieces of New Words
 
-Then run `task1`. The first table shows how many questions have the answer in the first passage, and in the first 3, 5 and 10 passages. The second table shows for each reworded question which passage is the first one with the answer. A passage counts if it is from the right book and contains the correct name or word.
+1. Complete `gpt_pieces()`, which splits a word into the tokens of the [GPT tokenizer](../tokenization/tokenization-in-llms#gpt-tokenizer).
+2. Complete `bpe_pieces()`, which splits a word with the merges of a [BPE tokenizer](../tokenization/subword-tokenization#byte-pair-encoding). The program trains the merges on the six books.
+3. Complete `word_vectors()`, which makes the vectors of words from the embeddings of their pieces.
 
-**Question:** How many percentage points does each search lose from the original to the reworded questions, if the first 10 passages count? Which one loses more, and why? Explain it with the words of a question from the second table for which only one search finds the answer.
+Then run `task1`. The first table compares Word2Vec, fastText, and the models with your two tokenizers. Your BPE tokenizer has 1,000 merges in this task; you choose the number in Task 2. A new word gets a vector if the model knows at least one of its pieces. The second table shows the nearest neighbor of ten new words among the known words, with the pieces that each tokenizer splits them into.
 
-### Task 2: Answers from Passages
+**Question:** What share of the new words gets a vector with the GPT tokenizer, and what share with our BPE? Use the first table and a new word from the second one to explain the difference. Why is this not a problem for GPT-6 Luna, which works with such tokens itself?
 
-1. Complete `build_prompt()`, which puts the passages and the question into one text for GPT-6 Luna.
-2. Set `SIZE` and `COUNT`, the size of the passages and their number for each question, and run `task2`. The program answers all 48 questions, and adds a row for this setting to the table.
-3. Try at least three settings, and leave the one that you find best in the code.
+### Task 2: Number of Merges
 
-The first row of the table is the result of Homework 3, where a whole book was sent for each question. As in that homework, its cost assumes that questions about the same book use the cache. You choose the setting on the same questions that measure it, so the result is probably a little too good, as in Homework 3.
+Is a neighbor good? To judge this for all new words, the program uses the similarity of two words according to text-embedding-3-small, the [embedding model](distributional-semantics-in-llms#text-embeddings) of the chapter.
 
-**Question:** Which setting did you choose, and how do its correct answers and cost compare with a whole book for the original questions? For each question, the program of Homework 3 was given something that a real user would not give it. What is it, and how would the comparison change without it?
+1. Complete `neighbor_score()`. It finds the nearest neighbor of each new word with your vectors, and returns how similar the two words are on average for the embedding model.
+2. Set `MERGES`, the number of merges of your tokenizer, and run `task2`. The table gets a row for each number that you try.
+3. Try at least three numbers that differ clearly from each other, and leave the one that you find best in the code.
 
-### Task 3: When the Passages Are Not Enough
+The table has two scores for each model:
 
-If the passages do not have the answer, GPT-6 Luna should write "unknown". The program can then send a whole book, which your code chooses.
+* *Any neighbor* is the score if every known word can be the neighbor.
+* *Neighbor with a different beginning* is the score if the first three letters of the two words must differ, so "_chapter_" cannot be the neighbor of "_chapters_".
 
-1. Complete `choose_book()`, which chooses the book that most of the passages come from.
-2. Complete `answer_question()`, which asks with the passages first, and with the chosen book only if the answer is "unknown".
+The first row shows the score of a neighbor that is chosen at random. A new word without a vector counts as 0, so a model with many such words can have a lower score than this. Differences of less than 0.01 can be chance.
 
-Then run `task3`, which uses your setting from Task 2. The first table compares both plans, with the passages only and with a book after "unknown". The second table lists the questions for which a book was sent, and those whose final answer is wrong.
+**Question:** Which number of merges did you choose, and which numbers support it? How do the scores change if a neighbor must have a different beginning, and what does this tell you about what the model has learned from the pieces?
 
-**Question:** For each wording, how many more correct answers does your program give when it can send a book, and how much does this add to the cost? Choose a wrong final answer from the second table, and explain why sending a book did not prevent it.
+### Task 3: Your Vectors vs. an Embedding Model
+
+The program takes the 2,156 paragraphs of the six books that have at least 40 words, and guesses which book each one comes from. As in [Classification](distributional-semantics-in-llms#classification), softmax regression learns this from labeled paragraphs.
+
+1. Complete `text_vectors()`, which makes the vector of a text as the average of the vectors of its words.
+2. Complete `classify()`, which trains softmax regression and predicts the books of new paragraphs.
+
+Then run `task3`. The first table shows how many of 656 new paragraphs are guessed correctly with 60, 300 and 1,500 labeled paragraphs. Each number is the average of three random choices of paragraphs. The bag of words and the embedding model are given, and the model with your tokenizer uses your `MERGES`. The second table lists the words with the largest weights for each book when the input is a bag of words.
+
+**Question:** How do bag of words and the embedding model compare with 60 and with 1,500 labeled paragraphs? Explain the result with words from the second table. Name a task for which you would expect the embedding model to do better than bag of words even with many labeled texts, and say why.
 
 ## Submission
 
@@ -78,11 +88,10 @@ Everything for this homework is in the folder assignments/hw5/. Commit and push 
 | quiz.json | **You**: the quiz answers that you type on your local course site |
 | main.py | **You**: your code |
 | report.md | **You**: your answers to the questions |
-| answers.json | The program: the answers of GPT-6 Luna |
 | results.json | The program: the results of the tasks |
 | results.md | The program: the tables |
 
-The program also saves the embeddings in the folder embeddings. It is large, so Git ignores it, and you do not submit it. Do not commit your .env file. Submissions containing an API key lose points, and the key must be revoked.
+The program also saves the models and embeddings in the folder embeddings. It is large, so Git ignores it, and you do not submit it. Do not commit your .env file. Submissions containing an API key lose points, and the key must be revoked.
 
 :::tip
 Do not change the files that the program writes. If you change your code, run the task again.
@@ -90,19 +99,25 @@ Do not change the files that the program writes. If you change your code, run th
 
 ## Rubric
 
-* Concept Quiz (3 points)
-* Task 1: Keywords vs. Embeddings (2 points)
-  * `split_passages()`, `find_passages()` and `hit_rate()` are correct. (1)
+* Concept Quiz (2.5 points)
+* Task 1: Pieces of New Words (2.5 points)
+  * `gpt_pieces()` is correct. (0.3)
+  * `bpe_pieces()` is correct. (0.6)
+  * `word_vectors()` is correct. (0.6)
   * Answer (1)
-* Task 2: Answers from Passages (2 points)
-  * `build_prompt()` is correct, and at least three settings are compared. (1)
+* Task 2: Number of Merges (2 points)
+  * `neighbor_score()` is correct. (0.6)
+  * At least three numbers of merges are compared. (0.4)
   * Answer (1)
-* Task 3: When the Passages Are Not Enough (2 points)
-  * `choose_book()` and `answer_question()` are correct. (1)
+* Task 3: Your Vectors vs. an Embedding Model (2 points)
+  * `text_vectors()` is correct. (0.4)
+  * `classify()` is correct. (0.6)
   * Answer (1)
 
 ## References
 
 1. Program: [assignments/hw5/main.py](https://github.com/emory-courses/nlp-essentials/blob/main/assignments/hw5/main.py).
 2. The Oz books by L. Frank Baum, from Project Gutenberg (see [Homework 2](../tokenization/homework#references)).
-3. [Pricing](https://developers.openai.com/api/docs/pricing), OpenAI documentation.
+3. [Enriching Word Vectors with Subword Information](https://arxiv.org/abs/1607.04606) (fastText), Bojanowski et al., TACL, 2017.
+4. [text-embedding-3-small](https://developers.openai.com/api/docs/models/text-embedding-3-small), OpenAI documentation.
+5. [tiktoken](https://github.com/openai/tiktoken), OpenAI.

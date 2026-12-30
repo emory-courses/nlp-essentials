@@ -268,7 +268,7 @@ LLMs also work with subwords, but not in this way. Each token of an LLM has a si
 
 The second limitation is that a word has the same vector wherever it appears. This is a problem for words with several meanings, such as "_bank_", which can be the side of a river or a company that lends money. All methods of this chapter so far give both of them a single vector. In our six books, all 10 uses mean the side of a river, but few texts are so consistent. The next chapter, [Sequence Modeling](/chapters/contextual_encoding/overview), shows how a word can get a different vector in each context.
 
-Even so, embeddings are among the most useful tools for working with LLMs. [Distributional Semantics in LLMs](distributional-semantics-in-llms) uses them to find the passages in a collection of books that an LLM needs to answer a question.
+Models related to LLMs already do this, and give even a whole text a vector of its own. [Distributional Semantics in LLMs](distributional-semantics-in-llms) uses such vectors to compare, classify and group texts.
 
 <Quiz hw="hw5" id="Q9">
 

@@ -1,0 +1,66 @@
+.starts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.drawing {
+  width: 580px;
+  margin: 0 auto;
+}
+
+.text {
+  text-align: center;
+  font-size: 0.95rem;
+  height: 1.8rem;
+}
+
+.plot {
+  display: block;
+  width: 580px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+}
+
+.first {
+  fill: #2f7cc4;
+  stroke: #2f7cc4;
+}
+
+.second {
+  fill: #d0681f;
+  stroke: #d0681f;
+}
+
+.third {
+  fill: #a04bb5;
+  stroke: #a04bb5;
+}
+
+.none {
+  fill: var(--ifm-color-emphasis-600);
+  stroke: var(--ifm-color-emphasis-600);
+}
+
+.word {
+  fill: var(--ifm-font-color-base);
+  stroke: none;
+  font-size: 14px;
+}
+
+.center {
+  fill-opacity: 0.25;
+  stroke-width: 2.5;
+}
+
+.move {
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.changed {
+  fill: none;
+  stroke-width: 2;
+}

@@ -16,103 +16,104 @@
 
 __author__ = 'Jinho D. Choi'
 
-from pathlib import Path
-
 import numpy as np
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from src.distributional_hypothesis import vocabulary
-from src.latent_semantic_analysis import document_term_matrix
-from src.ngram_models import BOOKS
+from src.distributional_hypothesis import context_vectors, vocabulary
+from src.latent_semantic_analysis import document_term_matrix, to_matrix
+from src.neural_networks import softmax, train_softmax
+from src.ngram_models import BOOKS, read_paragraphs
 from src.pattern_based_tokenization import tokenize_pattern
+from src.word2vec import analogy, skip_gram
 
 
-def read_passages(paths: list[Path], size: int) -> list[str]:
-    passages = []
-    for path in paths:
-        lines = []
-        for line in path.read_text(encoding='utf-8').splitlines():
-            if line.strip(): lines.append(line)
-            if len(' '.join(lines).split()) >= size:
-                passages.append('\n'.join(lines))
-                lines = []
-        if lines: passages.append('\n'.join(lines))
-    return passages
+def embed(client: OpenAI, texts: list[str]) -> np.ndarray:
+    vectors = []
+    for i in range(0, len(texts), 2000):
+        response = client.embeddings.create(model='text-embedding-3-small', input=texts[i:i + 2000])
+        vectors += [item.embedding for item in response.data]
+    return np.array(vectors)
 
 
 def to_words(text: str) -> list[str]:
     return [word.lower() for word in tokenize_pattern(text)]
 
 
-def idf(counts: np.ndarray) -> np.ndarray:
-    return np.log(len(counts) / (counts > 0).sum(axis=0))
+def average(vectors: np.ndarray, vocab: dict[str, int], text: str) -> np.ndarray:
+    mean = np.mean([vectors[vocab[word]] for word in to_words(text) if word in vocab], axis=0)
+    return mean / np.linalg.norm(mean)
 
 
-def search(vectors: np.ndarray, query: np.ndarray, n: int) -> list[int]:
-    similarities = vectors @ query / (np.linalg.norm(vectors, axis=1) * np.linalg.norm(query))
-    return np.argsort(-similarities)[:n].tolist()
-
-
-def embed(client: OpenAI, texts: list[str]) -> np.ndarray:
-    vectors = []
-    for i in range(0, len(texts), 500):
-        response = client.embeddings.create(model='text-embedding-3-small', input=texts[i:i + 500])
-        vectors += [item.embedding for item in response.data]
-    return np.array(vectors)
-
-
-def answer(client: OpenAI, question: str, passages: list[str]) -> str:
-    response = client.responses.create(
-        model='gpt-6-luna',
-        reasoning={'effort': 'none'},
-        instructions='Answer the question in one sentence, using only the passages. If they do not have the answer, write "unknown".',
-        input='\n\n'.join(['<passages>', *passages, '</passages>', question])
-    )
-    return response.output_text
+def kmeans(vectors: np.ndarray, k: int, rounds: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    rng = np.random.default_rng(seed)
+    centers = vectors[rng.choice(len(vectors), k, replace=False)]
+    for _ in range(rounds):
+        groups = (vectors @ centers.T).argmax(axis=1)
+        for i in range(k):
+            if (groups == i).any(): centers[i] = vectors[groups == i].mean(axis=0)
+        centers /= np.linalg.norm(centers, axis=1, keepdims=True)
+    return groups, centers
 
 
 if __name__ == '__main__':
-    # Keyword Search
-    passages = read_passages(BOOKS[:6], 150)
-    documents = [to_words(passage) for passage in passages]
-    vocab = vocabulary(documents, 1)
-    counts = document_term_matrix(documents, vocab)
-    weights = idf(counts)
-    print(f'passages: {len(passages):,}, words in the vocabulary: {len(vocab):,}')
-    for word in ['the', 'what', 'witch', 'wet', 'melting']: print(f'{word:>7}  {weights[vocab[word]]:.2f}')
-
-    keywords = counts * weights
-    words = list(vocab)
-    for question in ['Who gave the Scarecrow his brains?', 'What happens when the Wicked Witch gets wet?']:
-        query = document_term_matrix([to_words(question)], vocab)[0]
-        print(question)
-        for name, vectors, target in [('counts', counts, query), ('TF-IDF', keywords, query * weights)]:
-            best = search(vectors, target, 1)[0]
-            shares = vectors[best] * target / (vectors[best] @ target)
-            print(f'{name:>7}: passage {best}', *[f'  {words[i]:<9}  {shares[i]:>3.0%}' for i in np.argsort(-shares)[:3]])
-        print()
-
-    # Embedding Models
+    # Text Embeddings
     load_dotenv()
     client = OpenAI()
-    vectors = embed(client, ['bird', 'baseball', 'A bat flew out of the cave.', 'He swung the bat and missed the ball.'])
-    print('numbers per text:', vectors.shape[1])
-    print(f"{'bird':>43} {'baseball':>9}")
-    for sentence, vector in zip(['A bat flew out of the cave.', 'He swung the bat and missed the ball.'], vectors[2:]):
-        print(f'{sentence:<37}  {vector @ vectors[0]:.2f} {vector @ vectors[1]:>9.2f}')
+    sentences = ['A bat flew out of the cave.', 'He swung the bat and missed the ball.']
+    bird, baseball, *vectors = embed(client, ['bird', 'baseball', *sentences])
+    print('numbers per text:', len(bird))
+    print(f"{'':<37}  {'bird':>4}  {'baseball':>8}")
+    for sentence, vector in zip(sentences, vectors): print(f'{sentence:<37}  {vector @ bird:.2f}  {vector @ baseball:>8.2f}')
 
-    # Semantic Search
-    embeddings = embed(client, passages)
-    question = 'What happens when the Wicked Witch gets wet?'
-    best = search(embeddings, embed(client, [question])[0], 3)
-    print('passages:', best)
-    print('\n'.join(passages[best[0]].splitlines()[-3:]))
+    paragraphs = [[word.lower() for word in words] for words in read_paragraphs(BOOKS[:6])]
+    vocab = vocabulary(paragraphs, 5)
+    counts = to_matrix(context_vectors(paragraphs, vocab, 4), len(vocab))
+    word2vec, _ = skip_gram(np.eye(len(vocab), dtype=np.float32), counts, 50, 200, 2)
+    embeddings = embed(client, list(vocab))
+    print(f"{'':>19}  {'Word2Vec':<8}  embedding model")
+    for a, b, c in [('uncle', 'man', 'woman'), ('boy', 'he', 'she'), ('king', 'man', 'woman')]:
+        by_word2vec = analogy(word2vec, vocab, a, b, c)
+        by_model = analogy(embeddings, vocab, a, b, c)
+        print(f"{f'{a} - {b} + {c}':>19}  {by_word2vec[0]:<8}  {'  '.join(by_model[:3])}")
 
-    # Retrieval-Augmented Generation
-    for question in ['Who gave the Scarecrow his brains?', 'What happens when the Wicked Witch gets wet?']:
-        query = document_term_matrix([to_words(question)], vocab)[0] * weights
-        print(question)
-        for name, found in [('keywords', search(keywords, query, 3)), ('embeddings', search(embeddings, embed(client, [question])[0], 3))]:
-            print(f'{name:>10}:', answer(client, question, [passages[i] for i in found]))
+    # Semantic Similarity
+    def compare(text: str, others: list[str]):
+        vector, *vectors = embed(client, [text, *others])
+        print(f'{text:<32}  average  embedding model')
+        for other, v in zip(others, vectors):
+            print(f'  {other:<30}  {average(word2vec, vocab, text) @ average(word2vec, vocab, other):>7.2f}  {vector @ v:>15.2f}')
         print()
+
+    compare('The dog chased the cat.', ['A puppy ran after a kitten.', 'The king sat on his throne.', 'The cat chased the dog.', 'The cat was chased by the dog.'])
+    compare('I love it.', ['It is wonderful.', 'I hate it.'])
+
+    # Classification
+    positive = ['I love this movie.', 'What a wonderful story.', 'The acting was excellent.', 'I enjoyed every minute.']
+    negative = ['I hate this movie.', 'What a terrible story.', 'The acting was awful.', 'I regret every minute.']
+    training = positive + negative
+    Y = np.array([[1, 0]] * 4 + [[0, 1]] * 4)
+    reviews = [
+        'It moved me to tears.', 'My kids laughed the whole time.', 'A masterpiece from beginning to end.', 'Me encantó la película.',
+        'It was a waste of money.', 'I fell asleep after ten minutes.', 'The plot makes no sense.', 'Qué aburrimiento.',
+        'I did not love it.', 'I did not hate it.'
+    ]
+    review_vocab = vocabulary([to_words(text) for text in training], 1)
+    bags, new_bags = [document_term_matrix([to_words(text) for text in texts], review_vocab) for texts in (training, reviews)]
+    X, new_X = embed(client, training), embed(client, reviews)
+    by_words = softmax(new_bags @ train_softmax(bags, Y, 1000))
+    by_model = softmax(new_X @ train_softmax(X, Y, 1000))
+    print(f"{'P(positive)':<36}  bag of words  embedding model")
+    for text, a, b in zip(reviews, by_words, by_model): print(f'{text:<36}  {a[0]:>12.2f}  {b[0]:>15.2f}')
+
+    # Clustering
+    vocab = vocabulary(paragraphs, 20)
+    words, vectors = list(vocab), embed(client, list(vocab))
+    print(f'words: {len(words):,}')
+    for seed in [0, 3]:
+        groups, centers = kmeans(vectors, 30, 20, seed)
+        print(f'\nseed {seed}:')
+        for word in ['green', 'afraid', 'witch']:
+            i = groups[vocab[word]]
+            members = [words[j] for j in np.argsort(-vectors @ centers[i]) if groups[j] == i]
+            print(f"  {word:>6}: {len(members):>2} words  {'  '.join(members[:7])}")

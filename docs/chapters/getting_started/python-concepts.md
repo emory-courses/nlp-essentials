@@ -39,3 +39,4 @@ This page lists the Python concepts beyond the basics that the book explains, in
 
 * **[Latent Semantic Analysis](../distributional_semantics/latent-semantic-analysis)**: [NumPy arrays](https://numpy.org/doc/stable/user/absolute_beginners.html)
 * **[Neural Networks](../distributional_semantics/neural-networks)**: [Broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html)
+* **[Distributional Semantics in LLMs](../distributional_semantics/distributional-semantics-in-llms)**: [Starred assignment](https://docs.python.org/3/reference/simple_stmts.html#assignment-statements)

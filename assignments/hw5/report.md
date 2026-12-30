@@ -2,20 +2,20 @@
 
 Answer each question in 2-4 sentences, with numbers or words from your own results.
 
-## Task 1: Keywords vs. Embeddings
+## Task 1: Pieces of New Words
 
-How many percentage points does each search lose from the original to the reworded questions, if the first 10 passages count? Which one loses more, and why? Explain it with the words of a question from the second table for which only one search finds the answer.
-
-**Answer:**
-
-## Task 2: Answers from Passages
-
-Which setting did you choose, and how do its correct answers and cost compare with a whole book for the original questions? For each question, the program of Homework 3 was given something that a real user would not give it. What is it, and how would the comparison change without it?
+What share of the new words gets a vector with the GPT tokenizer, and what share with our BPE? Use the first table and a new word from the second one to explain the difference. Why is this not a problem for GPT-6 Luna, which works with such tokens itself?
 
 **Answer:**
 
-## Task 3: When the Passages Are Not Enough
+## Task 2: Number of Merges
 
-For each wording, how many more correct answers does your program give when it can send a book, and how much does this add to the cost? Choose a wrong final answer from the second table, and explain why sending a book did not prevent it.
+Which number of merges did you choose, and which numbers support it? How do the scores change if a neighbor must have a different beginning, and what does this tell you about what the model has learned from the pieces?
+
+**Answer:**
+
+## Task 3: Your Vectors vs. an Embedding Model
+
+How do bag of words and the embedding model compare with 60 and with 1,500 labeled paragraphs? Explain the result with words from the second table. Name a task for which you would expect the embedding model to do better than bag of words even with many labeled texts, and say why.
 
 **Answer:**

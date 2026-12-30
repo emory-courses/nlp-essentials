@@ -1,170 +1,45 @@
 ---
 title: Distributional Semantics in LLMs
+status: done
 ---
 
 # Distributional Semantics in LLMs
 
-The first thing that an LLM does with a token is to replace it with its embedding, a vector learned in training like those of [Word2Vec](word2vec). Embeddings are also useful outside an LLM, to find the texts that it needs to answer a question. An LLM knows only its training data and what is in the prompt, and a whole library does not fit into a prompt, or costs too much. This page builds a search over the Oz books, and lets GPT-6 Luna answer from the results.
+import ClusterSteps from '@site/src/components/ClusterSteps';
 
-## Keyword Search
+The first thing that an LLM does with a token is to replace it with its embedding, a vector learned in training like those of [Word2Vec](word2vec). Related models go further, and give a whole text a single vector. Everything that we have done with the vectors of words then works for sentences and documents too: we can compare them, classify them, and find groups among them.
 
-A search returns short parts of a text, called **passages**, so that the LLM does not have to read whole books. The function `read_passages()` splits the books:
+## Text Embeddings
 
-```python showLineNumbers
-from pathlib import Path
+An **embedding model** is a neural network that turns a text into one vector, so that texts with similar meanings get similar vectors. OpenAI built its [early embedding models](https://arxiv.org/abs/2201.10005) from GPT models, and trained them to give similar vectors to pieces of text that are neighbors on the internet. This is the [distributional hypothesis](distributional-hypothesis) again, for whole texts instead of words.
 
-def read_passages(paths: list[Path], size: int) -> list[str]:
-    passages = []
-    for path in paths:
-        lines = []
-        for line in path.read_text(encoding='utf-8').splitlines():
-            if line.strip(): lines.append(line)
-            if len(' '.join(lines).split()) >= size:
-                passages.append('\n'.join(lines))
-                lines = []
-        if lines: passages.append('\n'.join(lines))
-    return passages
-```
-
-* L3: `paths` are the files to read, and `size` is the smallest number of words in a passage. The function returns the passages as strings.
-* L8-11: Collect whole paragraphs until they have enough words, then start a new passage.
-* L12: The rest of a book becomes a passage too, even if it is shorter.
-
-A classic search compares the words of the question with those of each passage. Not all words are equally useful for this: almost every passage has "_the_", but only a few have "_melting_". The **inverse document frequency** (IDF) gives a word $w$ a weight that depends on the number of passages with this word, where $N$ is the number of all passages:
-
-$$
-\mathrm{IDF}(w) = \log \frac{N}{\text{number of passages with } w}
-$$
+The function `embed()` uses text-embedding-3-small, a small model of OpenAI, with the `client` from [LLM API](../large_language_models/llm-api#first-request):
 
 ```python showLineNumbers
 import numpy as np
-
-def idf(counts: np.ndarray) -> np.ndarray:
-    return np.log(len(counts) / (counts > 0).sum(axis=0))
-```
-
-* L3: `counts` is a [document-term matrix](latent-semantic-analysis#document-term-matrix) with one row per passage. The function returns one weight for each word.
-* L4: `counts > 0` marks the words that appear in each passage, and `sum(axis=0)` counts the passages for each word.
-
-The helper `to_words()` splits a text into words in lowercase:
-
-```python showLineNumbers
-from src.pattern_based_tokenization import tokenize_pattern
-
-def to_words(text: str) -> list[str]:
-    return [word.lower() for word in tokenize_pattern(text)]
-```
-
-* L3: `text` is a passage or a question. The function returns its words and punctuation marks.
-
-<Run>
-
-```python
-from src.distributional_hypothesis import vocabulary
-from src.latent_semantic_analysis import document_term_matrix
-from src.ngram_models import BOOKS
-
-passages = read_passages(BOOKS[:6], 150)
-documents = [to_words(passage) for passage in passages]
-vocab = vocabulary(documents, 1)
-counts = document_term_matrix(documents, vocab)
-weights = idf(counts)
-print(f'passages: {len(passages):,}, words in the vocabulary: {len(vocab):,}')
-for word in ['the', 'what', 'witch', 'wet', 'melting']: print(f'{word:>7}  {weights[vocab[word]]:.2f}')
-```
-
-```text
-passages: 1,439, words in the vocabulary: 9,447
-    the  0.00
-   what  1.00
-  witch  2.60
-    wet  4.56
-melting  6.58
-```
-
-</Run>
-
-The counts are in [dense notation](latent-semantic-analysis#document-term-matrix), so the same search will also work for embeddings. A real search engine keeps the counts sparse.
-
-A count multiplied by the weight of its word is called **TF-IDF**, where TF stands for term frequency. The function `search()` finds the vectors that are most similar to the vector of a question:
-
-```python showLineNumbers
-def search(vectors: np.ndarray, query: np.ndarray, n: int) -> list[int]:
-    similarities = vectors @ query / (np.linalg.norm(vectors, axis=1) * np.linalg.norm(query))
-    return np.argsort(-similarities)[:n].tolist()
-```
-
-* L1: `vectors` has one row per passage, `query` is the vector of the question, and `n` is the number of passages to find. The function returns their positions, the most similar one first.
-* L2: The [cosine similarity](distributional-hypothesis#cosine-similarity) of each passage with the question, as in [`most_similar()`](latent-semantic-analysis#word-embeddings-from-books).
-
-The next run searches with plain counts and with TF-IDF. For the best passage, it prints which words contribute most to the dot product with the question:
-
-<Run>
-
-```python
-keywords = counts * weights
-words = list(vocab)
-for question in ['Who gave the Scarecrow his brains?', 'What happens when the Wicked Witch gets wet?']:
-    query = document_term_matrix([to_words(question)], vocab)[0]
-    print(question)
-    for name, vectors, target in [('counts', counts, query), ('TF-IDF', keywords, query * weights)]:
-        best = search(vectors, target, 1)[0]
-        shares = vectors[best] * target / (vectors[best] @ target)
-        print(f'{name:>7}: passage {best}', *[f'  {words[i]:<9}  {shares[i]:>3.0%}' for i in np.argsort(-shares)[:3]])
-    print()
-```
-
-```text
-Who gave the Scarecrow his brains?
- counts: passage 293   the        73%   his        10%   scarecrow  10%
- TF-IDF: passage 109   brains     83%   scarecrow  14%   who         3%
-
-What happens when the Wicked Witch gets wet?
- counts: passage 293   the        88%   when        4%   what        4%
- TF-IDF: passage 106   witch      34%   gets       33%   wicked     29%
-
-```
-
-</Run>
-
-* With plain counts, both questions lead to the same passage, one with many uses of "_the_".
-* With TF-IDF, the first question finds a passage in which the Scarecrow asks Oz for brains.
-* For the second question, TF-IDF finds a passage with "_witch_", "_gets_" and "_wicked_", but it is about the plan to kill her. The scene that we want has neither "_gets_" nor "_wet_": Dorothy pours water over the Witch, "_wetting her from head to foot_".
-
-<Quiz hw="hw5" id="Q10">
-
-**Q10** (0.2 pts): Suppose that you search a collection of medical reports, but use the IDF weights of the Oz books. What would go wrong? Name a word whose weight would be misleading, and explain why.
-
-</Quiz>
-
-## Embedding Models
-
-An **embedding model** is a neural network that turns a whole text into one vector, so that texts with similar meanings get similar vectors. OpenAI offers some through its API. The function `embed()` uses text-embedding-3-small, the smallest one, with the `client` from [LLM API](../large_language_models/llm-api#first-request):
-
-```python showLineNumbers
 from openai import OpenAI
 
 def embed(client: OpenAI, texts: list[str]) -> np.ndarray:
     vectors = []
-    for i in range(0, len(texts), 500):
-        response = client.embeddings.create(model='text-embedding-3-small', input=texts[i:i + 500])
+    for i in range(0, len(texts), 2000):
+        response = client.embeddings.create(model='text-embedding-3-small', input=texts[i:i + 2000])
         vectors += [item.embedding for item in response.data]
     return np.array(vectors)
 ```
 
-* L3: `texts` are the texts to embed. The function returns a matrix with one row per text.
-* L5: Send 500 texts at a time, because a request can have [at most 300,000 tokens](https://developers.openai.com/api/reference/resources/embeddings/methods/create) in total.
+* L4: `texts` are the texts to embed, which can be single words. The function returns a matrix with one row per text.
+* L6: Send 2,000 texts at a time, because a request can have [at most 2,048](https://developers.openai.com/api/reference/resources/embeddings/methods/create).
 
 The word "_bat_" can be an animal or a piece of sports equipment. Let us compare two sentences with the words "_bird_" and "_baseball_":
 
 <Run>
 
 ```python
-vectors = embed(client, ['bird', 'baseball', 'A bat flew out of the cave.', 'He swung the bat and missed the ball.'])
-print('numbers per text:', vectors.shape[1])
-print(f"{'bird':>43} {'baseball':>9}")
-for sentence, vector in zip(['A bat flew out of the cave.', 'He swung the bat and missed the ball.'], vectors[2:]):
-    print(f'{sentence:<37}  {vector @ vectors[0]:.2f} {vector @ vectors[1]:>9.2f}')
+sentences = ['A bat flew out of the cave.', 'He swung the bat and missed the ball.']
+bird, baseball, *vectors = embed(client, ['bird', 'baseball', *sentences])
+print('numbers per text:', len(bird))
+print(f"{'':<37}  {'bird':>4}  {'baseball':>8}")
+for sentence, vector in zip(sentences, vectors): print(f'{sentence:<37}  {vector @ bird:.2f}  {vector @ baseball:>8.2f}')
 ```
 
 ```text
@@ -176,118 +51,265 @@ He swung the bat and missed the ball.  0.18      0.34
 
 </Run>
 
-* These embeddings have a [length of 1](https://developers.openai.com/api/docs/guides/embeddings), so the dot product `@` is already the cosine similarity.
+* `embed()` returns one vector for each text, which represents the whole text, whether it is a single word such as "_bird_" or a sentence.
+* In `[..., *sentences]`, the `*` puts the items of `sentences` into the new list one by one. On the left side of `=`, it does [the opposite](https://docs.python.org/3/reference/simple_stmts.html#assignment-statements): `bird` and `baseball` get the first two vectors, and `*vectors` collects the rest in a list.
+* These embeddings have a length of 1, so the dot product `@` is already the cosine similarity.
 * The first sentence is closer to "_bird_", and the second to "_baseball_", although both have the word "_bat_". The model takes the whole sentence into account.
-* The similarities are lower than those between the words of our Word2Vec, but this does not mean that the model is worse. What counts is which of the two numbers in a row is higher.
 
-<Quiz hw="hw5" id="Q11">
-
-**Q11** (0.2 pts): A company has stored the embeddings of a million documents, and wants to switch to a better embedding model. Can it use the new model only for the questions of its users, and keep the stored embeddings? Why or why not?
-
-</Quiz>
-
-## Semantic Search
-
-A search that compares embeddings instead of words is called **semantic search**. We only have to replace the vectors, and can use the same function `search()`:
+[Vector arithmetic](word2vec#vector-arithmetic) works with these vectors as well. We train the embeddings of [Word2Vec](word2vec#skip-gram) again, and give the same three calculations to both:
 
 <Run>
 
 ```python
-embeddings = embed(client, passages)
-question = 'What happens when the Wicked Witch gets wet?'
-best = search(embeddings, embed(client, [question])[0], 3)
-print('passages:', best)
-print('\n'.join(passages[best[0]].splitlines()[-3:]))
+from src.distributional_hypothesis import context_vectors, vocabulary
+from src.latent_semantic_analysis import to_matrix
+from src.ngram_models import BOOKS, read_paragraphs
+from src.word2vec import analogy, skip_gram
+
+paragraphs = [[word.lower() for word in words] for words in read_paragraphs(BOOKS[:6])]
+vocab = vocabulary(paragraphs, 5)
+counts = to_matrix(context_vectors(paragraphs, vocab, 4), len(vocab))
+word2vec, _ = skip_gram(np.eye(len(vocab), dtype=np.float32), counts, 50, 200, 2)
+embeddings = embed(client, list(vocab))
+print(f"{'':>19}  {'Word2Vec':<8}  embedding model")
+for a, b, c in [('uncle', 'man', 'woman'), ('boy', 'he', 'she'), ('king', 'man', 'woman')]:
+    by_word2vec = analogy(word2vec, vocab, a, b, c)
+    by_model = analogy(embeddings, vocab, a, b, c)
+    print(f"{f'{a} - {b} + {c}':>19}  {by_word2vec[0]:<8}  {'  '.join(by_model[:3])}")
 ```
 
 ```text
-passages: [135, 136, 133]
-This made Dorothy so very angry that she picked up the bucket of water that stood near and dashed it over the Witch, wetting her from head to foot.
-Instantly the wicked woman gave a loud cry of fear, and then, as Dorothy looked at her in wonder, the Witch began to shrink and fall away.
-"See what you have done!" she screamed. "In a minute I shall melt away."
+                     Word2Vec  embedding model
+uncle - man + woman  aunt      aunt  niece  grandmother
+     boy - he + she  girl      boys  girl  girls
+ king - man + woman  witch     queen  leader  chief
 ```
 
 </Run>
 
-* The last lines of the first passage have the answer, although they share few words with the question.
-* Embedding all six books costs less than \$0.01, because the model costs \$0.02 per million tokens (December 2026). It is done only once. After that, each question needs only an embedding of its own.
+* The embedding model has learned from far more text than six books, so it finds "_queen_", where our Word2Vec finds "_witch_".
+* It is not better everywhere: for "_boy_", the plural "_boys_" comes before "_girl_".
 
-:::info
-For millions of passages, comparing the question with every vector becomes slow. A **vector database** stores embeddings in a way that finds the most similar ones without looking at all of them, at the cost of missing one now and then.
+:::tip
+Embedding all 3,606 words of the vocabulary costs about \$0.0001, because they are only 6,034 tokens, and the model costs \$0.02 per million (December 2026). Once you have saved the embeddings, you can use them for many purposes without paying again.
 :::
 
-<Quiz hw="hw5" id="Q12">
+## Semantic Similarity
 
-**Q12** (0.2 pts): For what kind of question would you still choose keyword search over semantic search, and why?
-
-</Quiz>
-
-## Retrieval-Augmented Generation
-
-A search finds passages, but the user wants an answer. In [**retrieval-augmented generation**](https://arxiv.org/abs/2005.11401) (RAG), a program puts the passages into the prompt, and an LLM writes the answer from them:
-
-![A question and the passages of the books are turned into embeddings, a search finds the best passages, and an LLM gets them with the question and writes the answer](/img/distributional_semantics/rag.svg)
-
-The function `answer()` performs the last step:
+How similar two texts are in meaning is called their **semantic similarity**. With word embeddings, the simplest vector for a sentence is the average of the vectors of its words. The function `average()` calculates it, with the words that `to_words()` finds in the sentence:
 
 ```python showLineNumbers
-def answer(client: OpenAI, question: str, passages: list[str]) -> str:
-    response = client.responses.create(
-        model='gpt-6-luna',
-        reasoning={'effort': 'none'},
-        instructions='Answer the question in one sentence, using only the passages. If they do not have the answer, write "unknown".',
-        input='\n\n'.join(['<passages>', *passages, '</passages>', question])
-    )
-    return response.output_text
+from src.pattern_based_tokenization import tokenize_pattern
+
+def to_words(text: str) -> list[str]:
+    return [word.lower() for word in tokenize_pattern(text)]
+
+def average(vectors: np.ndarray, vocab: dict[str, int], text: str) -> np.ndarray:
+    mean = np.mean([vectors[vocab[word]] for word in to_words(text) if word in vocab], axis=0)
+    return mean / np.linalg.norm(mean)
 ```
 
-* L1: `question` is the question of the user, and `passages` are the texts that the search has found. The function returns the answer.
-* L5: Without this instruction, the model could answer from its training data, and we would not know whether the search has worked.
-* L6: The tags show the model where the passages begin and end.
+* L3: `text` is a sentence. The function returns its words and punctuation marks in lowercase.
+* L6: `vectors` has the embedding of each word of `vocab`. The function returns one vector for the whole text.
+* L7: Words that are not in the vocabulary are left out.
+* L8: Divide the vector by its length, so that it has a length of 1, like the vectors of the embedding model.
 
-The next run answers both questions, with the three best passages of each search:
+The function `compare()` prints how similar a sentence is to several others, for this average and for the embedding model:
 
-<Run>
-
-```python
-for question in ['Who gave the Scarecrow his brains?', 'What happens when the Wicked Witch gets wet?']:
-    query = document_term_matrix([to_words(question)], vocab)[0] * weights
-    print(question)
-    for name, found in [('keywords', search(keywords, query, 3)), ('embeddings', search(embeddings, embed(client, [question])[0], 3))]:
-        print(f'{name:>10}:', answer(client, question, [passages[i] for i in found]))
+```python showLineNumbers
+def compare(text: str, others: list[str]):
+    vector, *vectors = embed(client, [text, *others])
+    print(f'{text:<32}  average  embedding model')
+    for other, v in zip(others, vectors):
+        print(f'  {other:<30}  {average(word2vec, vocab, text) @ average(word2vec, vocab, other):>7.2f}  {vector @ v:>15.2f}')
     print()
 ```
 
-```text
-Who gave the Scarecrow his brains?
-  keywords: The Wizard of Oz gave the Scarecrow his brains.
-embeddings: Oz gave the Scarecrow his brains.
+* L1: `text` is compared with each sentence in `others`. The function prints one row for each of them, and returns nothing.
+* L5: The first number compares the averages, made from our Word2Vec, and the second the vectors of the embedding model.
 
-What happens when the Wicked Witch gets wet?
-  keywords: unknown
-embeddings: She shrinks and melts away into a shapeless brown mass, then disappears.
+We use it for two sentences:
+
+<Run>
+
+```python
+compare('The dog chased the cat.', ['A puppy ran after a kitten.', 'The king sat on his throne.', 'The cat chased the dog.', 'The cat was chased by the dog.'])
+compare('I love it.', ['It is wonderful.', 'I hate it.'])
+```
+
+```text
+The dog chased the cat.           average  embedding model
+  A puppy ran after a kitten.        0.84             0.71
+  The king sat on his throne.        0.74             0.09
+  The cat chased the dog.            1.00             0.95
+  The cat was chased by the dog.     0.96             0.87
+
+I love it.                        average  embedding model
+  It is wonderful.                   0.84             0.54
+  I hate it.                         0.84             0.55
 
 ```
 
 </Run>
 
-* Both searches are good enough for the first question. For the second, the LLM can only answer with the passages from the semantic search. The LLM is the same in all four cases, so an answer is only as good as the search.
-* In three runs, the last answer had different words each time, but always said that she melts away.
+* "_A puppy ran after a kitten_" has no word in common with "_The dog chased the cat_", but both methods find them similar. A bag of words would only see that they share a period. Our vocabulary does not have "_chased_" and "_puppy_", so the average leaves them out.
+* For the average, the sentence about a king is almost as similar as the one about a puppy (0.74 and 0.84). For the embedding model, the two are far apart (0.09 and 0.71), so it separates related from unrelated sentences much more clearly.
+* The average ignores the order of the words, so it cannot tell who chased whom. The embedding model gives the two sentences different vectors, but it is not reliable either: the opposite sentence gets 0.95, and "_The cat was chased by the dog_", which has the same meaning, only 0.87.
+* Only compare numbers within a column. That 0.71 is lower than 0.84 does not make the embedding model worse.
 
-Each request has three passages, about 700 tokens, instead of six books with about 320,000 tokens. The program also knows which passages it has sent, so it can show them to the user as sources. An application that answers from the documents of a company, or from pages on the web, can work in this way.
+:::info
+Semantic similarity is also used to search. In **semantic search**, a program embeds a question, and finds the texts with the most similar vectors. If an LLM then writes the answer from these texts, this is called [**retrieval-augmented generation**](https://arxiv.org/abs/2005.11401) (RAG).
+:::
 
-<Quiz hw="hw5" id="Q13">
+<Quiz hw="hw5" id="Q10">
 
-**Q13** (0.2 pts): A RAG system gives a wrong answer. How do you find out whether the search or the LLM is at fault, and what would you change in each case?
+**Q10** (0.2 pts): For the embedding model, "I love it" is about as similar to "I hate it" as to "It is wonderful". Why does this happen, and why can softmax regression still learn to tell praise from complaints from these embeddings?
 
 </Quiz>
 
+## Classification
+
+In [Neural Networks](neural-networks#training), softmax regression learned from bags of words whether a sentence is positive or negative. Its input can be any matrix with one row per sentence, so embeddings work without changing the function. We train it on eight sentences about movies, and test it on ten others. All of them were made up for this page:
+
+<Run>
+
+```python
+from src.latent_semantic_analysis import document_term_matrix
+from src.neural_networks import softmax, train_softmax
+
+positive = ['I love this movie.', 'What a wonderful story.', 'The acting was excellent.', 'I enjoyed every minute.']
+negative = ['I hate this movie.', 'What a terrible story.', 'The acting was awful.', 'I regret every minute.']
+training = positive + negative
+Y = np.array([[1, 0]] * 4 + [[0, 1]] * 4)
+reviews = [
+    'It moved me to tears.', 'My kids laughed the whole time.', 'A masterpiece from beginning to end.', 'Me encantó la película.',
+    'It was a waste of money.', 'I fell asleep after ten minutes.', 'The plot makes no sense.', 'Qué aburrimiento.',
+    'I did not love it.', 'I did not hate it.'
+]
+review_vocab = vocabulary([to_words(text) for text in training], 1)
+bags, new_bags = [document_term_matrix([to_words(text) for text in texts], review_vocab) for texts in (training, reviews)]
+X, new_X = embed(client, training), embed(client, reviews)
+by_words = softmax(new_bags @ train_softmax(bags, Y, 1000))
+by_model = softmax(new_X @ train_softmax(X, Y, 1000))
+print(f"{'P(positive)':<36}  bag of words  embedding model")
+for text, a, b in zip(reviews, by_words, by_model): print(f'{text:<36}  {a[0]:>12.2f}  {b[0]:>15.2f}')
+```
+
+```text
+P(positive)                           bag of words  embedding model
+It moved me to tears.                         0.50             0.82
+My kids laughed the whole time.               0.50             0.87
+A masterpiece from beginning to end.          0.50             0.95
+Me encantó la película.                       0.50             0.98
+It was a waste of money.                      0.50             0.04
+I fell asleep after ten minutes.              0.50             0.24
+The plot makes no sense.                      0.50             0.05
+Qué aburrimiento.                             0.50             0.08
+I did not love it.                            0.99             0.22
+I did not hate it.                            0.01             0.39
+```
+
+</Run>
+
+* Each row of `Y` is the class of a training sentence: `[1, 0]` for positive, and `[0, 1]` for negative. The first number of a result, such as `a[0]`, is therefore the probability of positive.
+* The first four sentences are positive, and the next four negative. With bags of words, the model can only guess, because the training sentences have none of their words that matter. With embeddings, it gets all eight right.
+* "_Me encantó la película_" ("I loved the movie") and "_Qué aburrimiento_" ("How boring") are Spanish, but all training sentences are English. The embeddings of both languages are similar enough for the same weights to work.
+* The last two sentences have "_not_". Bags of words get both wrong. With embeddings, the first is right, but "_I did not hate it_" is still taken for negative.
+
+In 100 trainings, each with a different choice of eight sentences from a list of 20, the model with embeddings got at least eight of the ten right each time. "_I did not hate it_" was wrong in 94 of them. Embeddings do not solve every problem, but they let a small model learn from very few examples, because the embedding model has already learned from a large amount of text which sentences are alike. Using what a model has learned from one task for another is called **transfer learning**.
+
+An LLM could also classify the sentences from a prompt, without any training. Embeddings are an alternative when there are many texts: each one is embedded once, and the same vectors can be used for many tasks.
+
+<Quiz hw="hw5" id="Q11">
+
+**Q11** (0.2 pts): A company has trained a classifier on the embeddings of one model, and wants to switch to a better embedding model. Can it keep the weights of its classifier? Why or why not?
+
+</Quiz>
+
+## Clustering
+
+Classification needs examples with labels. **Clustering** needs none: it divides vectors into groups, called **clusters**, so that similar ones are together. A simple method is **k-means**. It starts with $k$ random vectors as the centers of the groups, and repeats two steps: put every vector into the group with the most similar center, and move each center to the average of its group.
+
+The animation shows both steps for 18 words. Their embeddings are reduced to two numbers with [SVD](latent-semantic-analysis), so that we can draw each word as a point. Go through the rounds with the first start, and then with the second:
+
+<ClusterSteps />
+
+With the first start, some colors first join the feelings and others the animals, but the centers move until the colors, the animals and the feelings are apart. With the second start, two of the centers are colors. They divide the colors between them, and the animals and the feelings have to share the third.
+
+The function `kmeans()` does the same with all numbers of the embeddings. The closest center is then the one with the highest cosine similarity:
+
+```python showLineNumbers
+def kmeans(vectors: np.ndarray, k: int, rounds: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    rng = np.random.default_rng(seed)
+    centers = vectors[rng.choice(len(vectors), k, replace=False)]
+    for _ in range(rounds):
+        groups = (vectors @ centers.T).argmax(axis=1)
+        for i in range(k):
+            if (groups == i).any(): centers[i] = vectors[groups == i].mean(axis=0)
+        centers /= np.linalg.norm(centers, axis=1, keepdims=True)
+    return groups, centers
+```
+
+* L1: `vectors` has one embedding of length 1 per row, `k` is the number of groups, `rounds` is how often both steps are repeated, and `seed` makes the random choice repeatable. The function returns the group of each vector, as a number from 0 to `k - 1`, and the center of each group.
+* L3: Choose `k` different vectors as the first centers.
+* L4: The animation stops when no word changes its group. To keep the code simple, the function always runs all `rounds`.
+* L5: The first step: the similarity of every vector with every center. `argmax(axis=1)` returns the position of the highest one in each row.
+* L6-7: The second step: move each center to the average of its group. A center whose group has become empty stays where it is, because there is nothing to average.
+* L8: Divide the centers by their lengths, so that the dot product stays the cosine similarity.
+
+We divide the words that appear at least 20 times in the six Oz books into 30 groups. The run uses two seeds, and prints the groups of three words, beginning with the words closest to the center:
+
+<Run>
+
+```python
+vocab = vocabulary(paragraphs, 20)
+words, vectors = list(vocab), embed(client, list(vocab))
+print(f'words: {len(words):,}')
+for seed in [0, 3]:
+    groups, centers = kmeans(vectors, 30, 20, seed)
+    print(f'\nseed {seed}:')
+    for word in ['green', 'afraid', 'witch']:
+        i = groups[vocab[word]]
+        members = [words[j] for j in np.argsort(-vectors @ centers[i]) if groups[j] == i]
+        print(f"  {word:>6}: {len(members):>2} words  {'  '.join(members[:7])}")
+```
+
+```text
+words: 1,331
+
+seed 0:
+   green: 43 words  blue  red  white  gray  brown  purple  golden
+  afraid: 42 words  afraid  bad  unhappy  frightened  dreadful  feared  awful
+   witch: 32 words  adventurers  servants  beasts  creatures  enemies  travelers  enemy
+
+seed 3:
+   green: 25 words  blue  purple  pink  red  bright  color  white
+  afraid: 17 words  fear  afraid  courage  brave  feared  dare  worry
+   witch: 16 words  sorceress  sorcerer  fairy  magic  wizard  magical  witch
+```
+
+</Run>
+
+* Nobody told the program about colors or feelings, but in both runs, it finds a group for each.
+* With seed 0, "_witch_" is among people and creatures, and with seed 3 among words about magic. The result depends on the random start, and on the number of groups that we choose.
+* The API can return slightly different numbers for the same text, so a few words may change their group when you run this again, even with the same seed.
+
+The same function works for longer texts, such as the reviews of a product or the answers to a survey. A common use is to find out what a large collection is about before reading it. An LLM can then read a few texts of each group, and suggest a name for it.
+
 The embedding model understood which "_bat_" was meant, while Word2Vec has only one vector for this word. To do this, a network has to change the vector of a word depending on the words around it. [Sequence Modeling](/chapters/contextual_encoding/overview) shows how.
+
+<Quiz hw="hw5" id="Q12">
+
+**Q12** (0.2 pts): A company groups its customer complaints with k-means, and two runs with different seeds give different groups. How would you decide which grouping to use, and why can you not simply measure which one is correct?
+
+</Quiz>
 
 ## References
 
 1. Source: [src/distributional_semantics_in_llms.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/distributional_semantics_in_llms.py).
-2. [Vector embeddings](https://developers.openai.com/api/docs/guides/embeddings), OpenAI documentation.
-3. [Create embeddings](https://developers.openai.com/api/reference/resources/embeddings/methods/create), OpenAI API reference.
-4. [text-embedding-3-small](https://developers.openai.com/api/docs/models/text-embedding-3-small), OpenAI documentation.
-5. [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401), Lewis et al., NeurIPS, 2020.
+2. [Text and Code Embeddings by Contrastive Pre-Training](https://arxiv.org/abs/2201.10005), Neelakantan et al., arXiv, 2022.
+3. [Vector embeddings](https://developers.openai.com/api/docs/guides/embeddings), OpenAI documentation.
+4. [Create embeddings](https://developers.openai.com/api/reference/resources/embeddings/methods/create), OpenAI API reference.
+5. [text-embedding-3-small](https://developers.openai.com/api/docs/models/text-embedding-3-small), OpenAI documentation.
+6. [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401), Lewis et al., NeurIPS, 2020.
+7. [Assignment statements](https://docs.python.org/3/reference/simple_stmts.html#assignment-statements), Python documentation.
