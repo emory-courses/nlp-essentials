@@ -10,22 +10,18 @@ sidebar_label: Syllabus
 * GitHub: [https://github.com/emory-courses/nlp-essentials](https://github.com/emory-courses/nlp-essentials)
 * Book: [https://emory-courses.github.io/nlp-essentials](https://emory-courses.github.io/nlp-essentials)
 * Time: MW 2:30 - 3:45 PM
-* Location: MSC W201
+* Location: White Hall 111
 
 ## Instructors
 
-* [Jinho Choi](mailto:)
+* [Jinho Choi](mailto:jinho.choi@emory.edu)
   * Associate Professor of Computer Science, Data and Decision Sciences, Linguistics
   * Office Hours and Location: MW 4:00 - 5:00 PM, Emerson Hall 500
   * GitHub: jdchoi77
-* [Noah Sturgill](mailto:noah.sturgill@emory.edu)
+* [Abhya Reddy Ambati](mailto:abhya.reddy.ambati@emory.edu)
   * Ph.D. Student in Computer Science and Informatics
-  * Office Hours and Location: MW 1:00 - 2:30 PM, Computer Lab on the 3rd floor of MSC
-  * GitHub: nsturgill78
-* [Winston Zeng](mailto:winston.zeng@emory.edu)
-  * Ph.D. Student in Computer Science and Informatics
-  * Office Hours and Location: TuTh 1:00 - 2:30 PM, Computer Lab on the 3rd floor of MSC
-  * GitHub: wczeng01
+  * Office Hours and Location: TBA
+  * GitHub: abhyaambati
 
 
 ## Grading
