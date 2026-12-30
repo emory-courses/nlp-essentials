@@ -118,17 +118,17 @@ from src.ngram_models import top
 
 probs = trigrams[':', '"']
 names = constrain(probs, {pair for pair in probs if pair[1] in NAMES})
-print(f"{'':>7} {'free':>5} {'only names':>10}")
-for pair, prob in top(probs, 5): print(f'{pair[1]:>7} {prob:>5.3f} {names.get(pair, 0):>10.3f}')
+print(f"{'':>7}  {'free':>5}  {'only names':>10}")
+for pair, prob in top(probs, 5): print(f'{pair[1]:>7}  {prob:>5.3f}  {names.get(pair, 0):>10.3f}')
 ```
 
 ```text
-         free only names
-Dorothy 0.316      0.630
-      I 0.072      0.000
-    Tip 0.051      0.102
-   Ozma 0.040      0.081
-Billina 0.034      0.068
+          free  only names
+Dorothy  0.316       0.630
+      I  0.072       0.000
+    Tip  0.051       0.102
+   Ozma  0.040       0.081
+Billina  0.034       0.068
 ```
 
 </Run>

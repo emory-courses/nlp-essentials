@@ -224,16 +224,16 @@ Interpolation also treats these words differently from each other. The next run 
 <Run>
 
 ```python
-print(f"{'':>22}  {'Laplace':>7} {'interpolation':>13}")
+print(f"{'':>22}  {'Laplace':>7}  {'interpolation':>13}")
 for curr in ['at', 'carpet']:
     label = f'P({curr} | Polychrome)'
-    print(f"{label:>22}: {smoothed_bigram(smoothed, 'Polychrome', curr):.5f} {interpolated_bigram(unsmoothed, after, 'Polychrome', curr):>13.5f}")
+    print(f"{label:>22}: {smoothed_bigram(smoothed, 'Polychrome', curr):.5f}  {interpolated_bigram(unsmoothed, after, 'Polychrome', curr):>13.5f}")
 ```
 
 ```text
-                        Laplace interpolation
-    P(at | Polychrome): 0.00009       0.00203
-P(carpet | Polychrome): 0.00009       0.00003
+                        Laplace  interpolation
+    P(at | Polychrome): 0.00009        0.00203
+P(carpet | Polychrome): 0.00009        0.00003
 ```
 
 </Run>

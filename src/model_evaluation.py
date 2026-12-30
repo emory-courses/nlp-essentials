@@ -44,9 +44,9 @@ if __name__ == '__main__':
         print(f'{name:>11}: {sum(len(words) for words in paragraphs):>7,} words')
 
     # Model Comparison
-    print(f"{'':<18} {'training':>8} {'development':>11}")
+    print(f"{'':<18}  {'training':>8}  {'development':>11}")
     for name, model in build_models(training).items():
-        print(f'{name:<18} {perplexity(model, training):>8.0f} {perplexity(model, development):>11.0f}')
+        print(f'{name:<18}  {perplexity(model, training):>8.0f}  {perplexity(model, development):>11.0f}')
 
     models = build_models(training)
     names = ['unigram, Laplace', 'bigram, Laplace', 'bigram, weight 0.7']
@@ -57,6 +57,6 @@ if __name__ == '__main__':
 
     # Final Evaluation
     five, six = build_models(training), build_models(training + development)
-    print(f"{'':<18} {'5 books':>7} {'6 books':>7}")
+    print(f"{'':<18}  {'5 books':>7}  {'6 books':>7}")
     for name in names:
-        print(f'{name:<18} {perplexity(five[name], evaluation):>7.0f} {perplexity(six[name], evaluation):>7.0f}')
+        print(f'{name:<18}  {perplexity(five[name], evaluation):>7.0f}  {perplexity(six[name], evaluation):>7.0f}')

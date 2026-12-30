@@ -170,16 +170,16 @@ def count_input(client: OpenAI, text: str) -> int:
 <Run>
 
 ```python
-print(f"{'':<8} {'o200k_base':>10} {'GPT-6 Luna':>10}")
+print(f"{'':<8}  {'o200k_base':>10}  {'GPT-6 Luna':>10}")
 for name, text in [('sentence', sentence), ('number', '1234567'), ('article', article)]:
-    print(f'{name:<8} {len(tokenizer.encode(text)):>10} {count_input(client, text):>10}')
+    print(f'{name:<8}  {len(tokenizer.encode(text)):>10}  {count_input(client, text):>10}')
 ```
 
 ```text
-         o200k_base GPT-6 Luna
-sentence          9         15
-number            3          9
-article         432        438
+          o200k_base  GPT-6 Luna
+sentence           9          15
+number             3           9
+article          432         438
 ```
 
 </Run>

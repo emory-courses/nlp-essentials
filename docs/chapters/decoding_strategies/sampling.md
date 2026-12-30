@@ -59,17 +59,17 @@ Five choices are too few to see the probabilities. The next run makes 1,000, and
 from collections import Counter
 
 counts = Counter(rng.choices(list(probs), weights=probs.values(), k=1000))
-print(f"{'':>7} {'expected':>8} {'actual':>6}")
-for pair, prob in top(probs, 5): print(f'{pair[1]:>7} {prob:>8.3f} {counts[pair] / 1000:>6.3f}')
+print(f"{'':>7}  {'expected':>8}  {'actual':>6}")
+for pair, prob in top(probs, 5): print(f'{pair[1]:>7}  {prob:>8.3f}  {counts[pair] / 1000:>6.3f}')
 ```
 
 ```text
-        expected actual
-    the    0.499  0.507
-Dorothy    0.181  0.174
-     he    0.052  0.059
-    Tip    0.032  0.032
- Button    0.022  0.020
+         expected  actual
+    the     0.499   0.507
+Dorothy     0.181   0.174
+     he     0.052   0.059
+    Tip     0.032   0.032
+ Button     0.022   0.020
 ```
 
 </Run>
@@ -172,19 +172,19 @@ The next run counts the words that remain after the same four pairs. For top-k, 
 <Run>
 
 ```python
-print(f"{'':>11} {'all words':>9} {'top-k (k = 5)':>17} {'top-p (p = 0.9)':>15}")
+print(f"{'':>11}  {'all words':>9}  {'top-k (k = 5)':>17}  {'top-p (p = 0.9)':>15}")
 for start in [('the', 'Emerald'), ('looked', 'at'), ('"', 'said'), ('of', 'the')]:
     after = trigrams[start]
     covered = sum(after[pair] for pair in top_k(after, 5))
-    print(f"{' '.join(start):>11} {len(after):>9} {len(top_k(after, 5)):>10} ({covered:>4.0%}) {len(top_p(after, 0.9)):>15}")
+    print(f"{' '.join(start):>11}  {len(after):>9}  {len(top_k(after, 5)):>10} ({covered:>4.0%})  {len(top_p(after, 0.9)):>15}")
 ```
 
 ```text
-            all words     top-k (k = 5) top-p (p = 0.9)
-the Emerald         2          2 (100%)               1
-  looked at        17          5 ( 71%)               9
-     " said        48          5 ( 79%)              13
-     of the       657          5 ( 10%)             476
+             all words      top-k (k = 5)  top-p (p = 0.9)
+the Emerald          2           2 (100%)                1
+  looked at         17           5 ( 71%)                9
+     " said         48           5 ( 79%)               13
+     of the        657           5 ( 10%)              476
 ```
 
 </Run>
@@ -278,22 +278,22 @@ for name, (temperature, k, p) in settings.items():
     rng = random.Random(0)
     results[name] = [sample(trigrams, book[0], 300, rng, temperature, k, p) for book in books]
 
-print(f"{'':>7} {'different trigrams':>18} {'words per text':>14}")
+print(f"{'':>7}  {'different trigrams':>18}  {'words per text':>14}")
 for name, texts in results.items():
-    print(f'{name:>7} {different_trigrams(texts):>18.0%} {sum(len(text) - 1 for text in texts) / len(texts):>14.1f}')
+    print(f'{name:>7}  {different_trigrams(texts):>18.0%}  {sum(len(text) - 1 for text in texts) / len(texts):>14.1f}')
 ```
 
 ```text
-        different trigrams words per text
-  books                92%           38.2
-T = 0.2                14%           15.5
-T = 0.5                62%           20.0
-  T = 1                92%           37.4
-  T = 2                98%           68.1
-  k = 5                59%           24.8
- k = 50                91%           35.8
-p = 0.5                59%           19.9
-p = 0.9                90%           32.5
+         different trigrams  words per text
+  books                 92%            38.2
+T = 0.2                 14%            15.5
+T = 0.5                 62%            20.0
+  T = 1                 92%            37.4
+  T = 2                 98%            68.1
+  k = 5                 59%            24.8
+ k = 50                 91%            35.8
+p = 0.5                 59%            19.9
+p = 0.9                 90%            32.5
 ```
 
 </Run>

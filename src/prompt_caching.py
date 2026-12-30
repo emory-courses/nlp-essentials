@@ -45,10 +45,10 @@ if __name__ == '__main__':
     persona = read('dat/pirate_captain.txt')
     questions = ['Who is your first mate?', 'What does the cook put in the stew?', 'Where is the ship going?']
 
-    print(f"{'input':>6} {'cached':>6} {'write':>6}")
+    print(f"{'input':>6}  {'cached':>6}  {'write':>6}")
     for question in questions:
         usage = ask(client, persona, question).usage
-        print(f'{usage.input_tokens:>6} {usage.input_tokens_details.cached_tokens:>6} {usage.input_tokens_details.cache_write_tokens:>6}')
+        print(f'{usage.input_tokens:>6}  {usage.input_tokens_details.cached_tokens:>6}  {usage.input_tokens_details.cache_write_tokens:>6}')
 
     # A 12-hour lifetime; the changed start makes a new prefix to write
     response = client.responses.create(

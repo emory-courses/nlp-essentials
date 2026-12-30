@@ -72,8 +72,8 @@ if __name__ == '__main__':
     for pair in rng.choices(list(probs), weights=probs.values(), k=5): print(f'  {pair}')
 
     counts = Counter(rng.choices(list(probs), weights=probs.values(), k=1000))
-    print(f"{'':>7} {'expected':>8} {'actual':>6}")
-    for pair, prob in top(probs, 5): print(f'{pair[1]:>7} {prob:>8.3f} {counts[pair] / 1000:>6.3f}')
+    print(f"{'':>7}  {'expected':>8}  {'actual':>6}")
+    for pair, prob in top(probs, 5): print(f'{pair[1]:>7}  {prob:>8.3f}  {counts[pair] / 1000:>6.3f}')
 
     # Temperature
     temperatures = [0.2, 0.5, 1.0, 2.0]
@@ -82,11 +82,11 @@ if __name__ == '__main__':
         print(f'{word:>7}', *[f"{apply_temperature(probs, t)['said', word]:>7.3f}" for t in temperatures])
 
     # Top-k and Top-p
-    print(f"{'':>11} {'all words':>9} {'top-k (k = 5)':>17} {'top-p (p = 0.9)':>15}")
+    print(f"{'':>11}  {'all words':>9}  {'top-k (k = 5)':>17}  {'top-p (p = 0.9)':>15}")
     for start in [('the', 'Emerald'), ('looked', 'at'), ('"', 'said'), ('of', 'the')]:
         after = trigrams[start]
         covered = sum(after[pair] for pair in top_k(after, 5))
-        print(f"{' '.join(start):>11} {len(after):>9} {len(top_k(after, 5)):>10} ({covered:>4.0%}) {len(top_p(after, 0.9)):>15}")
+        print(f"{' '.join(start):>11}  {len(after):>9}  {len(top_k(after, 5)):>10} ({covered:>4.0%})  {len(top_p(after, 0.9)):>15}")
 
     # Text Quality
     for temperature in [0.2, 2.0]:
@@ -105,6 +105,6 @@ if __name__ == '__main__':
         rng = random.Random(0)
         results[name] = [sample(trigrams, book[0], 300, rng, temperature, k, p) for book in books]
 
-    print(f"{'':>7} {'different trigrams':>18} {'words per text':>14}")
+    print(f"{'':>7}  {'different trigrams':>18}  {'words per text':>14}")
     for name, texts in results.items():
-        print(f'{name:>7} {different_trigrams(texts):>18.0%} {sum(len(text) - 1 for text in texts) / len(texts):>14.1f}')
+        print(f'{name:>7}  {different_trigrams(texts):>18.0%}  {sum(len(text) - 1 for text in texts) / len(texts):>14.1f}')

@@ -77,20 +77,20 @@ Let us train the models on the training set, and measure their [perplexity](entr
 ```python
 from src.entropy_and_perplexity import perplexity
 
-print(f"{'':<18} {'training':>8} {'development':>11}")
+print(f"{'':<18}  {'training':>8}  {'development':>11}")
 for name, model in build_models(training).items():
-    print(f'{name:<18} {perplexity(model, training):>8.0f} {perplexity(model, development):>11.0f}')
+    print(f'{name:<18}  {perplexity(model, training):>8.0f}  {perplexity(model, development):>11.0f}')
 ```
 
 ```text
-                   training development
-unigram, Laplace        475         567
-bigram, Laplace         666        1008
-bigram, weight 0.1      162         326
-bigram, weight 0.3       86         229
-bigram, weight 0.5       60         196
-bigram, weight 0.7       47         188
-bigram, weight 0.9       39         215
+                    training  development
+unigram, Laplace         475          567
+bigram, Laplace          666         1008
+bigram, weight 0.1       162          326
+bigram, weight 0.3        86          229
+bigram, weight 0.5        60          196
+bigram, weight 0.7        47          188
+bigram, weight 0.9        39          215
 ```
 
 </Run>
@@ -134,16 +134,16 @@ We chose 0.7 because it fits the development set best, so the perplexity there n
 
 ```python
 five, six = build_models(training), build_models(training + development)
-print(f"{'':<18} {'5 books':>7} {'6 books':>7}")
+print(f"{'':<18}  {'5 books':>7}  {'6 books':>7}")
 for name in names:
-    print(f'{name:<18} {perplexity(five[name], evaluation):>7.0f} {perplexity(six[name], evaluation):>7.0f}')
+    print(f'{name:<18}  {perplexity(five[name], evaluation):>7.0f}  {perplexity(six[name], evaluation):>7.0f}')
 ```
 
 ```text
-                   5 books 6 books
-unigram, Laplace       667     665
-bigram, Laplace       1216    1188
-bigram, weight 0.7     251     237
+                    5 books  6 books
+unigram, Laplace        667      665
+bigram, Laplace        1216     1188
+bigram, weight 0.7      251      237
 ```
 
 </Run>

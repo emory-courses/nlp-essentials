@@ -77,9 +77,9 @@ if __name__ == '__main__':
     # The client reads OPENAI_API_KEY from the environment
     load_dotenv()
     client = OpenAI()
-    print(f"{'':<8} {'o200k_base':>10} {'GPT-6 Luna':>10}")
+    print(f"{'':<8}  {'o200k_base':>10}  {'GPT-6 Luna':>10}")
     for name, text in [('sentence', sentence), ('number', '1234567'), ('article', article)]:
-        print(f'{name:<8} {len(TOKENIZER.encode(text)):>10} {count_input(client, text):>10}')
+        print(f'{name:<8}  {len(TOKENIZER.encode(text)):>10}  {count_input(client, text):>10}')
 
     # Morphologically Rich Languages
     words = {

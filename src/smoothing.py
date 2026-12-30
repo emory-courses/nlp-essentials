@@ -83,7 +83,7 @@ if __name__ == '__main__':
     print(f' all words after "said": {total:.4f}')
     print(f'      seen after "said": {seen:.4f}')
     print(f'never seen after "said": {total - seen:.4f}')
-    print(f"{'':>22}  {'Laplace':>7} {'interpolation':>13}")
+    print(f"{'':>22}  {'Laplace':>7}  {'interpolation':>13}")
     for curr in ['at', 'carpet']:
         label = f'P({curr} | Polychrome)'
-        print(f"{label:>22}: {smoothed_bigram(smoothed, 'Polychrome', curr):.5f} {interpolated_bigram(unsmoothed, after, 'Polychrome', curr):>13.5f}")
+        print(f"{label:>22}: {smoothed_bigram(smoothed, 'Polychrome', curr):.5f}  {interpolated_bigram(unsmoothed, after, 'Polychrome', curr):>13.5f}")

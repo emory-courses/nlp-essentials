@@ -91,8 +91,8 @@ if __name__ == '__main__':
     # Allowed Words
     probs = trigrams[':', '"']
     names = constrain(probs, {pair for pair in probs if pair[1] in NAMES})
-    print(f"{'':>7} {'free':>5} {'only names':>10}")
-    for pair, prob in top(probs, 5): print(f'{pair[1]:>7} {prob:>5.3f} {names.get(pair, 0):>10.3f}')
+    print(f"{'':>7}  {'free':>5}  {'only names':>10}")
+    for pair, prob in top(probs, 5): print(f'{pair[1]:>7}  {prob:>5.3f}  {names.get(pair, 0):>10.3f}')
 
     rng = random.Random(0)
     for _ in range(5): print(join_pairs(constrained_sample(trigrams, start, rng)[1:]))
