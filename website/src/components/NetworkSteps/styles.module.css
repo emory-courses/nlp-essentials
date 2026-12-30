@@ -1,0 +1,141 @@
+.frame {
+  width: 760px;
+  margin: 0 auto;
+}
+
+.drawing {
+  display: block;
+  width: 760px;
+}
+
+/* Room for three lines, so that the page does not jump from view to view. On a narrow screen,
+   the text stays in view while the drawing scrolls. */
+.text {
+  position: sticky;
+  left: 0;
+  max-width: calc(100vw - 2rem);
+  min-height: 4.8rem;
+  margin: 0.25rem 0 0;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.head,
+.matrix,
+.note,
+.error,
+.value {
+  text-anchor: middle;
+}
+
+.head {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--ifm-font-color-base);
+}
+
+.matrix,
+.note,
+.detail {
+  font-size: 13px;
+  fill: var(--ifm-color-emphasis-700);
+}
+
+/* An outline in the color of the page keeps the labels readable where lines cross them. */
+.note,
+.error {
+  paint-order: stroke;
+  stroke: var(--network-page);
+  stroke-width: 4px;
+}
+
+.name {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 14px;
+  text-anchor: end;
+  fill: var(--ifm-font-color-base);
+}
+
+.label,
+.value {
+  font-size: 14px;
+  fill: var(--ifm-font-color-base);
+}
+
+.error,
+.errorLabel {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--network-error);
+}
+
+.frame,
+.key {
+  --network-error: #a3338f;
+  --network-page: white;
+}
+
+[data-theme='dark'] .frame,
+[data-theme='dark'] .key {
+  --network-error: #e583d3;
+  --network-page: var(--ifm-background-color);
+}
+
+.onNode,
+.offNode,
+.errorNode {
+  fill: var(--network-page);
+  stroke-width: 2;
+}
+
+.onNode {
+  stroke: var(--ifm-font-color-base);
+}
+
+.offNode {
+  stroke: var(--ifm-color-emphasis-400);
+}
+
+.errorNode {
+  stroke: var(--network-error);
+}
+
+.positiveLine {
+  stroke: #3f83cf;
+}
+
+.negativeLine {
+  stroke: #d5752f;
+}
+
+.errorLine {
+  stroke: var(--network-error);
+}
+
+.arrow {
+  fill: var(--network-error);
+}
+
+.faint {
+  opacity: 0.18;
+}
+
+.key {
+  display: inline-block;
+  width: 1.2rem;
+  height: 0.25rem;
+  border-radius: 2px;
+  vertical-align: 0.2rem;
+}
+
+.positiveKey {
+  background: #3f83cf;
+}
+
+.negativeKey {
+  background: #d5752f;
+}
+
+.errorKey {
+  background: var(--network-error);
+}

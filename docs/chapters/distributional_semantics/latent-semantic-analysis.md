@@ -1,254 +1,287 @@
 ---
 title: Latent Semantic Analysis
+status: done
 ---
 
 # Latent Semantic Analysis
 
-**Latent Semantic Analysis** (LSA) \[1] analyzes relationships between a set of documents and the terms they contain. It is based on the idea that words that are used in similar contexts tend to have similar meanings, which is in line with the [distributional hypothesis](distributional-hypothesis.md).
+[**Latent semantic analysis**](https://doi.org/10.1002/(SICI)1097-4571(199009)41:6%3C391::AID-ASI1%3E3.0.CO;2-9) (LSA) turns word counts into short vectors for both documents and words. It counts which words appear in which documents, and then finds a small number of patterns that explain most of these counts. The patterns are called latent, which means hidden, because nobody names them in advance.
 
 ## Document-Term Matrix
 
-LSA starts with a matrix representation of the documents in a corpus and the terms (words) they contain. This matrix, known as the **document-term matrix**, has documents as rows and terms as columns, with each cell representing the frequency of a term in a document.
+LSA starts from a **document-term matrix**, which has a row for each document and a column for each word, also called a term. Each cell says how often the word appears in the document, so a row is the [bag of words](distributional-hypothesis#text-as-vectors) of its document. The matrix of context vectors is different: it has a row for each word, and counts its neighbors.
 
-Let us define a function that reads a corpus, and returns a list $$D$$ of all documents in the corpus and a dictionary $$T$$ whose keys and values are terms and their unique indices, respectively:
+In a large collection of texts, almost all cells are 0, because a document has only a few of all words. The [sparse notation](distributional-hypothesis#text-as-vectors) of our Counters leaves out these zeros. The **dense notation** stores every number, also the zeros. We use it here, because it allows [NumPy](https://numpy.org/doc/stable/user/absolute_beginners.html), a package for calculations with matrices, to work with the whole matrix at once. Install it in the terminal of VS Code:
 
-```python showLineNumbers
-from src.types import Document, Vocab
-
-def retrieve(filename: str) -> tuple[list[Document], Vocab]:
-    documents = [line.split() for line in open(filename)]
-    t = {word for document in documents for word in document}
-    terms = {term: j for j, term in enumerate(sorted(list(t)))}
-    return documents, terms
+```bash
+pip install numpy
 ```
 
-We then define a function that takes $$D$$ and $$T$$, and returns the document-term matrix $$X \in \mathbb{R}^{\lvert D \rvert \times \lvert T \rvert}$$ such that $$X_{i,j}$$ indicates the frequency of the $$j$$'th term in $$T$$ within the $$i$$'th document:
+The function `to_matrix()` turns the vectors of [Distributional Hypothesis](distributional-hypothesis) into a matrix of NumPy:
 
 ```python showLineNumbers
+from collections import Counter
+
 import numpy as np
 
-def document_term_matrix(documents: list[Document], terms: Vocab) -> np.array:
-    def doc_vector(document: list[str]) -> list[int]:
-        v = [0] * len(terms)
-        for term in document:
-            v[terms[term]] += 1
-        return v
-    return np.array([doc_vector(document) for document in documents])
+def to_matrix(vectors: list[Counter[int]], size: int) -> np.ndarray:
+    matrix = np.zeros((len(vectors), size), dtype=np.float32)
+    for i, vector in enumerate(vectors):
+        for j, count in vector.items(): matrix[i, j] = count
+    return matrix
 ```
 
-* L1: The [numpy](https://numpy.org/doc/stable/) package.
-* L3: [numpy.array](https://numpy.org/doc/stable/reference/generated/numpy.array.html)
+* L5: `vectors` are the results of `bag_of_words()` or `context_vectors()`, and `size` is the number of words in the vocabulary. The function returns a matrix with one row per vector.
+* L6: Start with a matrix of zeros. `np.float32` stores each number in 4 bytes instead of 8, which saves memory.
+* L7-8: Put each count in the row of its vector and the column of its word. `matrix[i, j]` is the number in row `i` and column `j`.
 
-Let us create a document-term matrix from the corpus, [dat/chronicles\_of\_narnia.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/chronicles_of_narnia.txt):
-
-```python showLineNumbers title="Run"
-import time
-
-D, T = retrieve('dat/chronicles_of_narnia.txt')
-
-st = time.time()
-X = document_term_matrix(D, T)
-et = time.time()
-print("|D| = {}, |T| = {}, Process Time (sec) = {:.2f}".format(len(X), len(X[0]), et - st))
-```
-
-* L1: [Basic date and time types](https://docs.python.org/3/library/datetime.html).
-* L3: [time.time()](https://docs.python.org/3/library/time.html#time.time)
-
-```python title="Output"
-|D| = 22603, |T| = 12361, Process Time (sec) = 17.87
-```
-
-With this current implementation, it takes over 17 seconds to create the document-term matrix, which is unacceptably slow given the small size of the corpus. Let us improve this function by first creating a 2D matrix in NumPy and then updating the frequency values:
+The function `document_term_matrix()` creates the matrix from the documents:
 
 ```python showLineNumbers
-def document_term_matrix_np(documents: list[Document], terms: Vocab) -> np.array:
-    X = np.zeros((len(documents), len(vocab)), dtype=int)
-    for i, document in enumerate(documents):
-        for term in document:
-            X[i, vocab[term]] += 1
-    return X
+from src.distributional_hypothesis import bag_of_words
+
+def document_term_matrix(documents: list[list[str]], vocab: dict[str, int]) -> np.ndarray:
+    return to_matrix([bag_of_words(words, vocab) for words in documents], len(vocab))
 ```
 
-Using this updated function, we see a noticeable enhancement in speed, about 0.5 seconds, to create the document-term matrix:
+* L3: `documents` are the texts as lists of words, and `vocab` has the position of each word, from [`vocabulary()`](distributional-hypothesis#text-as-vectors). The function returns the matrix with one row per document.
 
-```python showLineNumbers title="Run"
-st = time.time()
-X = document_term_matrix_np(D, T)
-et = time.time()
-print("|D| = {}, |T| = {}, Process Time (sec) = {:.2f}".format(len(X), len(X[0]), et - st))
+To see what LSA does, we use the 12 tiny documents of [latent_semantic_analysis.txt](https://github.com/emory-courses/nlp-essentials/blob/main/dat/latent_semantic_analysis.txt), made up for this page. Each one combines a feeling, an animal with its sound, and in most cases a color. The matrix is small enough to print all of it:
+
+<Run>
+
+```python
+from src.distributional_hypothesis import vocabulary
+
+with open('dat/latent_semantic_analysis.txt') as fin:
+    documents = [line.split() for line in fin]
+vocab = vocabulary(documents, 1)
+matrix = document_term_matrix(documents, vocab)
+print(' ' * 20, *[f' {word}' for word in vocab])
+for words, row in zip(documents, matrix): print(f"{' '.join(words):>20}", *[f'{count:>{len(word) + 1}.0f}' for word, count in zip(vocab, row)])
 ```
 
-```python title="Output"
-|D| = 22603, |T| = 12361, Process Time (sec) =  0.55
+```text
+                      barks  black  cat  dog  hate  love  meows  white
+love white cat meows      0      0    1    0     0     1      1      1
+love black cat meows      0      1    1    0     0     1      1      0
+      love cat meows      0      0    1    0     0     1      1      0
+hate white cat meows      0      0    1    0     1     0      1      1
+hate black cat meows      0      1    1    0     1     0      1      0
+      hate cat meows      0      0    1    0     1     0      1      0
+love white dog barks      1      0    0    1     0     1      0      1
+love black dog barks      1      1    0    1     0     1      0      0
+      love dog barks      1      0    0    1     0     1      0      0
+hate white dog barks      1      0    0    1     1     0      0      1
+hate black dog barks      1      1    0    1     1     0      0      0
+      hate dog barks      1      0    0    1     1     0      0      0
 ```
 
-The $$i$$'th row of $$X$$ is considered the document vector of the $$i$$'th document in the corpus, while the transpose of $$j$$'th column of $$X$$ is considered the term vector of the $$j$$'th term in the vocabulary.
+</Run>
 
-:::warning
-**Q3**: Why is the performance of **document\_term\_matrix()** significantly slower than **document\_term\_matrix\_np()**?
-:::
+## Singular Value Decomposition
 
-## **Dimensionality Reduction**
+The eight columns repeat a lot of information: a document with "_cat_" always has "_meows_" too, and never "_dog_". LSA uses a method from linear algebra, the **singular value decomposition** (SVD), to describe the same matrix with fewer columns. It splits the matrix $X$ into three parts, whose product gives $X$ back:
 
-LSA applies **Singular Value Decomposition** (SVD) \[2] to decompose the document-term matrix $$X$$ into three matrices, $$U$$, $$\Sigma$$, and $$V$$, where $$U, V \in \mathbb{R}^{\lvert D \rvert \times \sigma}$$ are orthogonal matrices and $$\Sigma \in \mathbb{R}^{\sigma \times \sigma}$$ is a diagonal matrix containing singular values, such that $$X = U\Sigma V^T$$.
+$$
+X = U S V^T
+$$
 
-* An [orthogonal matrix](https://en.wikipedia.org/wiki/Orthogonal_matrix)  is a square matrix whose rows and columns are orthogonal such that $$O O^T = O^T O = I$$, where $$I$$ is the identity matrix.
-* [Singular values](https://en.wikipedia.org/wiki/Singular_value) are non-negative values listed in decreasing order that represent the importance of each topic.
+In a **matrix product** $AB$, the number in row $i$ and column $j$ is the dot product of row $i$ of $A$ and column $j$ of $B$. Each row of $A$ must therefore be as long as each column of $B$, and the result has the rows of $A$ and the columns of $B$. For example, a matrix with 12 rows and 8 columns times one with 8 rows and 5 columns gives 12 rows and 5 columns. In NumPy, this is `A @ B`.
 
-For simplicity, let us create a document-term matrix from a small corpus consisting of only eight documents and apply SVD to it:
+The three parts are:
 
-<details>
+* $U$ has a row for each document.
+* $S$ has the **singular values**, sorted from the largest to the smallest. Each one says how much of the matrix its pattern explains. In the formula, $S$ is a matrix with these values on the diagonal and 0 everywhere else. NumPy returns only the values.
+* $V^T$ has a column for each word. The $T$ means that rows and columns are swapped, so $V$ has a row for each word.
 
-<summary><a href="https://github.com/emory-courses/nlp-essentials/tree/main/dat/latent_semantic_analysis.txt">dat/latent_semantic_analysis.txt</a></summary>
+The first column of $U$, the first singular value and the first row of $V^T$ belong to the first pattern, the second ones to the second pattern, and so on.
 
+NumPy calculates all three:
+
+<Run>
+
+```python
+U, S, Vt = np.linalg.svd(matrix, full_matrices=False)
+print('U: ', U.shape)
+print('S: ', S.shape)
+print('Vt:', Vt.shape)
+print('same matrix:', np.allclose(U * S @ Vt, matrix, atol=1e-5))
+print('S:', ' '.join(f'{value:.2f}' for value in S))
 ```
-love white cat
-love black cat
-hate white cat
-hate black cat
-love white dog
-love black dog
-hate white dog
-hate black dog
+
+```text
+U:  (12, 8)
+S:  (8,)
+Vt: (8, 8)
+same matrix: True
+S: 4.57 3.46 2.45 2.00 1.07 0.00 0.00 0.00
 ```
 
-</details>
+</Run>
+
+* `full_matrices=False` leaves out columns that would not be used. `U * S` multiplies each column of `U` by its singular value.
+* `np.allclose()` checks that the product is the original matrix, except for tiny rounding errors.
+* The last three singular values are 0, so these patterns explain nothing. The fifth is the smallest of the others, and only separates documents with a color from those without. Without these four patterns, four numbers per document are left.
+
+The function `lsa()` keeps only the `k` strongest patterns:
 
 ```python showLineNumbers
-D, T = retrieve('dat/latent_semantic_analysis.txt')
-X = document_term_matrix_np(D, T)
-U, S, Vt = np.linalg.svd(X, full_matrices=False)
-S = np.diag(S)
+def lsa(matrix: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
+    U, S, Vt = np.linalg.svd(matrix, full_matrices=False)
+    return U[:, :k] * S[:k], Vt[:k].T * S[:k]
 ```
 
-* L3: [numpy.linalg.svd()](https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html)
-* L4: [numpy.diag()](https://numpy.org/doc/stable/reference/generated/numpy.diag.html)
+* L1: `matrix` is the document-term matrix, and `k` is the number of columns to keep. The function returns two matrices, one with a vector for each document and one with a vector for each word.
+* L3: The patterns are sorted from the strongest to the weakest, so `U[:, :k]` keeps the first `k` columns of `U`, and `Vt[:k]` the first `k` rows of `Vt`. `.T` swaps the rows and columns, so that each word gets a row. Both matrices are multiplied by the singular values, so that a stronger pattern has larger numbers.
 
-This results $$U \in \mathbb{R}^{8 \times 6}$$, $$\Sigma \in \mathbb{R}^{6 \times 6}$$, and $$V^T \in \mathbb{R}^{6 \times 6}$$ such that:
+## Interpretable Vectors
 
-* In $$U$$, each row represents a document and each column represent a topic.
-* In $$\Sigma$$, each diagonal cell represents the weight of the corresponding topic.
-* In $$V^T$$, each column represents a term and each row represents a topic.
+Let us print the vectors of the documents:
 
-```python showLineNumbers title="Run"
-def print_np(matrix: np.array):
-    print(matrix.shape)
-    for row in matrix:
-        print(' '.join(['{:8.4f}'.format(c) for c in row]))
+<Run>
 
-print_np(U)
-print_np(S)
-print_np(Vt)
+```python
+document_vectors, word_vectors = lsa(matrix, 4)
+for words, vector in zip(documents, document_vectors): print(f"{' '.join(words):>20}", *[f'{value + 0:>5.1f}' for value in vector.round(1)])
 ```
 
-```text title="U"
-(8, 6)
- -0.3536  -0.4969  -0.0552   0.3536  -0.6648  -0.0396
- -0.3536  -0.4969  -0.0552  -0.3536   0.3750   0.5911
- -0.3536  -0.0552   0.4969   0.3536   0.4847  -0.3598
- -0.3536  -0.0552   0.4969  -0.3536  -0.1949  -0.1917
- -0.3536   0.0552  -0.4969   0.3536   0.3187  -0.1450
- -0.3536   0.0552  -0.4969  -0.3536  -0.0289  -0.4065
- -0.3536   0.4969   0.0552   0.3536  -0.1386   0.5444
- -0.3536   0.4969   0.0552  -0.3536  -0.1512   0.0071
+```text
+love white cat meows  -1.4  -1.0   0.7   0.7
+love black cat meows  -1.4  -1.0   0.7  -0.7
+      love cat meows  -1.1  -1.0   0.7   0.0
+hate white cat meows  -1.4  -1.0  -0.7   0.7
+hate black cat meows  -1.4  -1.0  -0.7  -0.7
+      hate cat meows  -1.1  -1.0  -0.7   0.0
+love white dog barks  -1.4   1.0   0.7   0.7
+love black dog barks  -1.4   1.0   0.7  -0.7
+      love dog barks  -1.1   1.0   0.7   0.0
+hate white dog barks  -1.4   1.0  -0.7   0.7
+hate black dog barks  -1.4   1.0  -0.7  -0.7
+      hate dog barks  -1.1   1.0  -0.7   0.0
 ```
 
-```text title="S"
-(6, 6)
-  3.4641   0.0000   0.0000   0.0000   0.0000   0.0000
-  0.0000   2.0000   0.0000   0.0000   0.0000   0.0000
-  0.0000   0.0000   2.0000   0.0000   0.0000   0.0000
-  0.0000   0.0000   0.0000   2.0000   0.0000   0.0000
-  0.0000   0.0000   0.0000   0.0000   0.0000   0.0000
-  0.0000   0.0000   0.0000   0.0000   0.0000   0.0000
+</Run>
+
+In the code, `round(1)` can give -0.0 for a tiny negative number, and adding 0 turns it into 0.0.
+
+Nobody told LSA about animals, feelings or colors, but we can read them in the columns:
+
+* **Column 1** has the same sign for all documents, so it does not separate them into groups. It mostly shows their number of words: -1.4 for four words, and -1.1 for three.
+* **Column 2** is the animal: -1.0 for cats, and 1.0 for dogs.
+* **Column 3** is the feeling: 0.7 for "_love_", and -0.7 for "_hate_".
+* **Column 4** is the color: 0.7 for "_white_", -0.7 for "_black_", and 0.0 without a color.
+
+The words get vectors with the same four columns:
+
+<Run>
+
+```python
+for word, vector in zip(vocab, word_vectors): print(f'{word:>5}', *[f'{value + 0:>5.1f}' for value in vector.round(1)])
 ```
 
-```text title="Vt"
-(6, 6)
- -0.4082  -0.4082  -0.4082  -0.4082  -0.4082  -0.4082
-  0.0000  -0.5522   0.5522   0.4417  -0.4417   0.0000
-  0.0000   0.4417  -0.4417   0.5522  -0.5522   0.0000
- -0.7071  -0.0000  -0.0000  -0.0000  -0.0000   0.7071
- -0.2614  -0.3151  -0.3151   0.5765   0.5765  -0.2614
- -0.5148   0.4838   0.4838   0.0310   0.0310  -0.5148
+```text
+barks  -1.7   1.7   0.0   0.0
+black  -1.2   0.0   0.0  -1.4
+  cat  -1.7  -1.7   0.0   0.0
+  dog  -1.7   1.7   0.0   0.0
+ hate  -1.7   0.0  -1.7   0.0
+ love  -1.7   0.0   1.7   0.0
+meows  -1.7  -1.7   0.0   0.0
+white  -1.2   0.0   0.0   1.4
 ```
 
-:::info
-The last two singular values in $$\Sigma$$ are actually non-negative values, $$3.72393692 \times 10^{−16}$$ and $$2.29674157 \times 10^{−16}$$, respectively.
+</Run>
+
+* "_cat_" and "_meows_" have the same vector, because they always appear together.
+* "_love_" and "_hate_" differ only in the column of the feeling, and "_white_" and "_black_" only in the column of the color.
+
+:::tip
+The signs of a column may be reversed on your computer, with cats at 1.0 and dogs at -1.0. Both are correct, because only the difference between the two sides has a meaning.
 :::
 
-The first four singular values in $$\Sigma$$ appear to be sufficiently larger than the others; thus, let us reduce their dimensions to $$k = 4$$ such that $$U' \in \mathbb{R}^{8 \times 4}$$, $$\Sigma' \in \mathbb{R}^{4 \times 4}$$, and $$V'^{T} \in \mathbb{R}^{4 \times 6}$$:
+An **embedding** is a short vector that represents a word or a text, with numbers learned from data so that similar words or texts get similar vectors. The vectors of LSA are embeddings, while a bag of words is not: it has a position for every word of the vocabulary, and its numbers are only counts. In our example, we can still say what each number of an embedding stands for, which makes these embeddings **interpretable**.
+
+<Quiz hw="hw5" id="Q3">
+
+**Q3** (0.2 pts): In our example, we can name what each column stands for. Would you expect this if you ran LSA on thousands of news articles, and why or why not?
+
+</Quiz>
+
+## Word Embeddings from Books
+
+The same functions work for real text. The documents are now the paragraphs of the first six Oz books:
+
+<Run>
+
+```python
+from src.ngram_models import BOOKS, read_paragraphs
+
+paragraphs = [[word.lower() for word in words] for words in read_paragraphs(BOOKS[:6])]
+vocab = vocabulary(paragraphs, 5)
+matrix = document_term_matrix(paragraphs, vocab)
+nonzero = np.count_nonzero(matrix)
+print('shape: ', matrix.shape)
+print(f'dense:  {matrix.size:>10,} numbers')
+print(f'sparse: {nonzero:>10,} numbers ({nonzero / matrix.size:.2%})')
+```
+
+```text
+shape:  (8499, 3606)
+dense:  30,647,394 numbers
+sparse:    228,172 numbers (0.74%)
+```
+
+</Run>
+
+* `matrix.size` is the number of all cells, and `np.count_nonzero()` counts those that are not 0. The Counters of `bag_of_words()` store only these, together with their positions.
+* In dense notation, more than 99% of the memory is spent on zeros, and a program also spends time on multiplying and adding them.
+
+For six books, this is no problem: the matrix takes 123 MB. But the waste grows with the collection. With a million documents and a million words, the matrix would have a trillion numbers in dense notation, about 4,000 GB. In sparse notation, its size depends only on how many different words each document really has. Programs that work with such vectors, such as search engines, therefore store them in sparse notation.
+
+LSA turns each word into 50 numbers, almost none of which is 0. Such short vectors are called **dense vectors**, and NumPy compares all of them at once. The function `most_similar()` does the same as [`nearest()`](distributional-hypothesis#cosine-similarity), but for the rows of a dense matrix:
 
 ```python showLineNumbers
-k = 4
-U = U[:, :k]
-S = S[:k, :k]
-Vt = Vt[:k, :]
+def most_similar(vectors: np.ndarray, vocab: dict[str, int], target: np.ndarray, n: int) -> list[tuple[str, float]]:
+    similarities = vectors @ target / (np.linalg.norm(vectors, axis=1) * np.linalg.norm(target))
+    words = list(vocab)
+    return [(words[i], similarities[i]) for i in np.argsort(-similarities)[:n]]
 ```
 
-:::warning
-**Q4**: What is the maximum number of **topics** that LSA can identify? What are the **limitations** associated with discovering topics using this approach?
-:::
+* L1: `vectors` has the vector of each word of `vocab` in its rows, `target` is the vector to compare them with, and `n` is the number of words to find. The function returns the words with their similarities, the most similar one first.
+* L2: This is the formula of the cosine similarity for all rows at once. `vectors @ target` gives the dot product of each row with the target, `np.linalg.norm()` calculates the length of a vector, and `axis=1` that of each row.
+* L4: `np.argsort()` returns the positions of the numbers from the smallest to the largest. The minus sign reverses this order.
 
-## Document Embedding
+Let us reduce the matrix to 50 columns, and find the nearest neighbors of five words:
 
-Given the LSA results, an embedding of the $$i$$'th document can be obtained as $$d_i = U_{i,*} \cdot \Sigma \in \mathbb{R}^{1 \times 4}$$:
+<Run>
 
-```python showLineNumbers title="Run"
-for i, document in enumerate(D):
-    t = np.dot(U[i], S)
-    print('{}: {}'.format(' '.join(document), ['{:5.2f}'.format(f) for f in t]))
+```python
+_, word_vectors = lsa(matrix, 50)
+for word in ['road', 'river', 'happy', 'witch', 'king']:
+    found = most_similar(word_vectors, vocab, word_vectors[vocab[word]], 5)[1:]
+    print(f'{word:>5}:', '  '.join(f'{other:<11}  {similarity:.2f}' for other, similarity in found))
 ```
 
-* [numpy.dot()](https://numpy.org/doc/stable/reference/generated/numpy.dot.html)
-
-```python title="Output"
-love white cat: [-1.22, -0.99, -0.11,  0.71]
-love black cat: [-1.22, -0.99, -0.11, -0.71]
-hate white cat: [-1.22, -0.11,  0.99,  0.71]
-hate black cat: [-1.22, -0.11,  0.99, -0.71]
-love white dog: [-1.22,  0.11, -0.99,  0.71]
-love black dog: [-1.22,  0.11, -0.99, -0.71]
-hate white dog: [-1.22,  0.99,  0.11,  0.71]
-hate black dog: [-1.22,  0.99,  0.11, -0.71]
+```text
+ road: along        0.80  started      0.77  until        0.77  farther      0.76
+river: until        0.69  mountain     0.68  the          0.68  road         0.67
+happy: contented    0.78  kindness     0.73  people       0.71  free         0.71
+witch: wicked       0.89  shoes        0.76  wished       0.70  herself      0.70
+ king: nome         0.96  roquat       0.89  general      0.85  underground  0.82
 ```
 
-From the output, although interpreting the meaning of the first topic (column) is challenging, we can infer that the second, third, and fourth topics represent "animal", "sentiment", and "color", respectively. This reveals a limitation of LSA, as higher singular values do not necessarily guarantee the discovery of more meaningful topics.
+</Run>
 
-:::warning
-**Q5**: By discarding the first topic, you can observe **document embeddings that are opposite** (e.g., documents 4 and 5). What are the characteristics of these documents that are opposite to each other?
-:::
+* This run takes about 5 seconds, because NumPy calculates all 3,606 patterns, although we keep only 50.
+* "_river_" is no longer close to "_kitten_", but to "_mountain_" and "_road_", although "_until_" and "_the_" are still among its neighbors.
+* Many neighbors come from the stories. The witch in the books is wicked and wants Dorothy's shoes, and the king of the Nomes is called Roquat and lives underground.
 
-## Word Embedding
-
-Finally, an embedding of the $$j$$'th term can be achieved as $$t_j = \Sigma \cdot V^T_{*,j} = V_{j,*} \cdot \Sigma^T \in \mathbb{R}^{1 \times 4}$$:
-
-```python showLineNumbers title="Run"
-V = Vt.transpose()
-for term, j in sorted(T.items(), key=lambda x: x[1]):
-    t = np.dot(V[j], S)
-    print('{:>5}: {}'.format(term, ['{:5.2f}'.format(f) for f in t]))
-```
-
-```python title="Output"
-black: [-1.41,  0.00,  0.00, -1.41]
-  cat: [-1.41, -1.10,  0.88, -0.00]
-  dog: [-1.41,  1.10, -0.88, -0.00]
- hate: [-1.41,  0.88,  1.10, -0.00]
- love: [-1.41, -0.88, -1.10, -0.00]
-white: [-1.41,  0.00,  0.00,  1.41]
-```
-
-From the output, we can infer that the fourth topic still represents "color", whereas the meanings of "animal" and "sentiment" are distributed across the second and third topics. This suggests that each column does not necessarily represent a unique topic; rather, it is a combination across multiple columns that may represent a set of topics.
-
-:::warning
-**Q6**: $$\Sigma$$ is not **transposed** in L3 of the above code. Should we use `S.transpose()` instead?
-:::
+LSA finds its vectors in one calculation on the whole table. To learn from more text, the table has to grow, and usually the whole calculation is repeated. [Neural Networks](neural-networks) introduces another way to find good numbers: start with random ones, and improve them step by step.
 
 ## References
 
-Source: [latent\_semantic\_analysis.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/latent_semantic_analysis.py)
-
-1. [Latent Semantic Analysis](https://en.wikipedia.org/wiki/Latent_semantic_analysis), Wikipedia.
-2. [Singular Value Decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition), Wikipedia.
+1. Source: [src/latent_semantic_analysis.py](https://github.com/emory-courses/nlp-essentials/blob/main/src/latent_semantic_analysis.py).
+2. [Indexing by Latent Semantic Analysis](https://doi.org/10.1002/(SICI)1097-4571(199009)41:6%3C391::AID-ASI1%3E3.0.CO;2-9), Deerwester et al., Journal of the American Society for Information Science, 41(6), 1990.
+3. [numpy.linalg.svd()](https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html), NumPy documentation.
+4. [NumPy: the absolute basics for beginners](https://numpy.org/doc/stable/user/absolute_beginners.html), NumPy documentation.

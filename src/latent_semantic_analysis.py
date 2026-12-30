@@ -1,5 +1,5 @@
 # ========================================================================
-# Copyright 2024 Emory University
+# Copyright 2027 Emory University
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,76 +16,69 @@
 
 __author__ = 'Jinho D. Choi'
 
-import time
+from collections import Counter
 
 import numpy as np
 
-from src.bag_of_words_model import Document, Vocab
+from src.distributional_hypothesis import bag_of_words, vocabulary
+from src.ngram_models import BOOKS, read_paragraphs
 
 
-def retrieve(filename: str) -> tuple[list[Document], Vocab]:
-    documents = [line.split() for line in open(filename)]
-    t = {word for document in documents for word in document}
-    terms = {term: j for j, term in enumerate(sorted(list(t)))}
-    return documents, terms
+def to_matrix(vectors: list[Counter[int]], size: int) -> np.ndarray:
+    matrix = np.zeros((len(vectors), size), dtype=np.float32)
+    for i, vector in enumerate(vectors):
+        for j, count in vector.items(): matrix[i, j] = count
+    return matrix
 
 
-def document_term_matrix(documents: list[Document], terms: Vocab) -> np.array:
-    def doc_vector(document: list[str]) -> list[int]:
-        v = [0] * len(terms)
-        for term in document:
-            v[terms[term]] += 1
-        return v
-
-    return np.array([doc_vector(document) for document in documents])
+def document_term_matrix(documents: list[list[str]], vocab: dict[str, int]) -> np.ndarray:
+    return to_matrix([bag_of_words(words, vocab) for words in documents], len(vocab))
 
 
-def document_term_matrix_np(documents: list[Document], terms: Vocab) -> np.array:
-    X = np.zeros((len(documents), len(terms)), dtype=int)
-    for i, document in enumerate(documents):
-        for term in document:
-            X[i, terms[term]] += 1
-    return X
+def lsa(matrix: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
+    U, S, Vt = np.linalg.svd(matrix, full_matrices=False)
+    return U[:, :k] * S[:k], Vt[:k].T * S[:k]
 
 
-def print_np(matrix: np.array):
-    print(matrix.shape)
-    for row in matrix:
-        print(' '.join(['{:8.4f}'.format(c) for c in row]))
+def most_similar(vectors: np.ndarray, vocab: dict[str, int], target: np.ndarray, n: int) -> list[tuple[str, float]]:
+    similarities = vectors @ target / (np.linalg.norm(vectors, axis=1) * np.linalg.norm(target))
+    words = list(vocab)
+    return [(words[i], similarities[i]) for i in np.argsort(-similarities)[:n]]
 
 
 if __name__ == '__main__':
-    # D, T = retrieve('dat/chronicles_of_narnia.txt')
+    # Document-Term Matrix
+    with open('dat/latent_semantic_analysis.txt') as fin:
+        documents = [line.split() for line in fin]
+    vocab = vocabulary(documents, 1)
+    matrix = document_term_matrix(documents, vocab)
+    print(' ' * 20, *[f' {word}' for word in vocab])
+    for words, row in zip(documents, matrix): print(f"{' '.join(words):>20}", *[f'{count:>{len(word) + 1}.0f}' for word, count in zip(vocab, row)])
 
-    # st = time.time()
-    # X = document_term_matrix(D, T)
-    # et = time.time()
-    # print("|D| = {}, |T| = {}, Process Time (sec) = {:.2f}".format(len(X), len(X[0]), et - st))
+    # Singular Value Decomposition
+    U, S, Vt = np.linalg.svd(matrix, full_matrices=False)
+    print('U: ', U.shape)
+    print('S: ', S.shape)
+    print('Vt:', Vt.shape)
+    print('same matrix:', np.allclose(U * S @ Vt, matrix, atol=1e-5))
+    print('S:', ' '.join(f'{value:.2f}' for value in S))
 
-    # st = time.time()
-    # X = document_term_matrix_np(D, T)
-    # et = time.time()
-    # print("|D| = {}, |T| = {}, Process Time (sec) = {:.2f}".format(len(X), len(X[0]), et - st))
+    # Interpretable Vectors
+    document_vectors, word_vectors = lsa(matrix, 4)
+    for words, vector in zip(documents, document_vectors): print(f"{' '.join(words):>20}", *[f'{value + 0:>5.1f}' for value in vector.round(1)])
 
-    D, T = retrieve('dat/latent_semantic_analysis.txt')
-    X = document_term_matrix_np(D, T)
-    U, S, Vt = np.linalg.svd(X, full_matrices=False)
-    S = np.diag(S)
+    for word, vector in zip(vocab, word_vectors): print(f'{word:>5}', *[f'{value + 0:>5.1f}' for value in vector.round(1)])
 
-    print_np(U)
-    print_np(S)
-    print_np(Vt)
+    # Word Embeddings from Books
+    paragraphs = [[word.lower() for word in words] for words in read_paragraphs(BOOKS[:6])]
+    vocab = vocabulary(paragraphs, 5)
+    matrix = document_term_matrix(paragraphs, vocab)
+    nonzero = np.count_nonzero(matrix)
+    print('shape: ', matrix.shape)
+    print(f'dense:  {matrix.size:>10,} numbers')
+    print(f'sparse: {nonzero:>10,} numbers ({nonzero / matrix.size:.2%})')
 
-    k = 4
-    U = U[:, :k]
-    S = S[:k, :k]
-    Vt = Vt[:k, :]
-
-    for i, document in enumerate(D):
-        t = np.dot(U[i], S)
-        print('{}: [{}]'.format(' '.join(document), ', '.join(['{:5.2f}'.format(f) for f in t])))
-
-    V = Vt.transpose()
-    for term, j in sorted(T.items(), key=lambda x: x[1]):
-        t = np.dot(V[j], S)
-        print('{:>5}: [{}]'.format(term, ', '.join(['{:5.2f}'.format(f) for f in t])))
+    _, word_vectors = lsa(matrix, 50)
+    for word in ['road', 'river', 'happy', 'witch', 'king']:
+        found = most_similar(word_vectors, vocab, word_vectors[vocab[word]], 5)[1:]
+        print(f'{word:>5}:', '  '.join(f'{other:<11}  {similarity:.2f}' for other, similarity in found))

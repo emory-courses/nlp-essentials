@@ -34,3 +34,8 @@ This page lists the Python concepts beyond the basics that the book explains, in
 * **[Sampling](../decoding_strategies/sampling)**: [Random number generators](https://docs.python.org/3/library/random.html#random.Random)
 * **[Constrained Decoding](../decoding_strategies/constrained-decoding)**: [Guards in match statements](https://docs.python.org/3/tutorial/controlflow.html#match-statements)
 * **[Decoding Strategies in LLMs](../decoding_strategies/decoding-strategies-in-llms)**: [Keyword arguments](https://docs.python.org/3/tutorial/controlflow.html#keyword-arguments), [ThreadPoolExecutor](https://docs.python.org/3/library/concurrent.futures.html#threadpoolexecutor)
+
+## Distributional Semantics
+
+* **[Latent Semantic Analysis](../distributional_semantics/latent-semantic-analysis)**: [NumPy arrays](https://numpy.org/doc/stable/user/absolute_beginners.html)
+* **[Neural Networks](../distributional_semantics/neural-networks)**: [Broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html)

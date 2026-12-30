@@ -1,0 +1,114 @@
+.drawing {
+  display: grid;
+  grid-template-columns: 285px 285px;
+  justify-content: center;
+  gap: 2rem;
+  min-width: 602px;
+}
+
+.head {
+  text-align: left;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.85rem;
+  height: 1.7rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.2rem;
+}
+
+.name {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.85rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  height: 0.8rem;
+}
+
+.zero {
+  position: absolute;
+  left: 50%;
+  top: -0.45rem;
+  bottom: -0.45rem;
+  border-left: 1px solid var(--ifm-color-emphasis-400);
+}
+
+.positive,
+.negative {
+  position: absolute;
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.positive,
+.positiveKey {
+  background: #2563a8;
+}
+
+.negative,
+.negativeKey {
+  background: #c2611f;
+}
+
+.curve {
+  display: block;
+  width: 285px;
+}
+
+.axis,
+.line,
+.slope {
+  fill: none;
+}
+
+.axis {
+  stroke: var(--ifm-color-emphasis-400);
+}
+
+.line {
+  stroke: var(--ifm-color-emphasis-600);
+  stroke-width: 2;
+}
+
+.slope {
+  stroke: var(--ifm-font-color-base);
+  stroke-width: 2;
+}
+
+.arrow,
+.point {
+  fill: var(--ifm-font-color-base);
+}
+
+.tick,
+.tickY {
+  font-size: 12px;
+  text-anchor: middle;
+  fill: var(--ifm-color-emphasis-700);
+}
+
+.tickY {
+  text-anchor: end;
+}
+
+.number {
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.key {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  vertical-align: -0.1rem;
+}

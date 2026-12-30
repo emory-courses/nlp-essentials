@@ -12,7 +12,7 @@ The **hidden state** is a vector representing the network's internal memory of t
 
 Given an input sequence $$X = [x_1, \ldots, x_n]$$ where $$x_i \in \mathbb{R}^{d \times 1}$$, an RNN for sequence tagging defines two functions, $$f$$ and $$g$$:
 
-* $$f$$ takes the current input $$x_i \in X$$ and the hidden state $$h_{i-1}$$ of the previous input $$x_{i-1}$$, and returns a hidden state $$h_i \in \mathbb{R}^{e \times 1}$$ such that $$f(x_i, h_{i-1}) = \alpha(W^x x_i + W^h h_{i-1}) = h_i$$, where $$W^x \in \mathbb{R}^{e \times d}$$, $$W^h \in \mathbb{R}^{e \times e}$$, and $$\alpha$$ is an [activation function](/chapters/distributional_semantics/neural-networks#activation-functions).
+* $$f$$ takes the current input $$x_i \in X$$ and the hidden state $$h_{i-1}$$ of the previous input $$x_{i-1}$$, and returns a hidden state $$h_i \in \mathbb{R}^{e \times 1}$$ such that $$f(x_i, h_{i-1}) = \alpha(W^x x_i + W^h h_{i-1}) = h_i$$, where $$W^x \in \mathbb{R}^{e \times d}$$, $$W^h \in \mathbb{R}^{e \times e}$$, and $$\alpha$$ is an [activation function](/chapters/distributional_semantics/neural-networks#hidden-layer).
 * $$g$$ takes the hidden state $$h_i$$ and returns an output $$y_i \in \mathbb{R}^{o \times 1}$$ such that $$g(h_i) = W^o h_i = y_i$$, where $$W^o \in \mathbb{R}^{o \times e}$$.
 
 Figure 1 shows an example of an RNN for sequence tagging, such as part-of-speech tagging:

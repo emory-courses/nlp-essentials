@@ -90,10 +90,10 @@ const sidebars = {
       items: [
         'chapters/distributional_semantics/overview',
         'chapters/distributional_semantics/distributional-hypothesis',
-        'chapters/distributional_semantics/word-representations',
         'chapters/distributional_semantics/latent-semantic-analysis',
         'chapters/distributional_semantics/neural-networks',
-        'chapters/distributional_semantics/neural-language-models',
+        'chapters/distributional_semantics/word2vec',
+        'chapters/distributional_semantics/distributional-semantics-in-llms',
         'chapters/distributional_semantics/homework',
       ],
     },

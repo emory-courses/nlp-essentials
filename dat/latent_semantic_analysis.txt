@@ -1,8 +1,12 @@
-love white cat
-love black cat
-hate white cat
-hate black cat
-love white dog
-love black dog
-hate white dog
-hate black dog
+love white cat meows
+love black cat meows
+love cat meows
+hate white cat meows
+hate black cat meows
+hate cat meows
+love white dog barks
+love black dog barks
+love dog barks
+hate white dog barks
+hate black dog barks
+hate dog barks
